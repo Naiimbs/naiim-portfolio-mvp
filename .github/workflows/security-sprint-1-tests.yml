@@ -23,3 +23,12 @@ jobs:
           deno-version: v2.x
       - name: Run security helper tests
         run: deno test supabase/functions/_shared
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build production bundle
+        run: npm run build
