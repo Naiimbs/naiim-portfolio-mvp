@@ -62,6 +62,46 @@ function errorMessage(reason: string | null) {
   return "Please provide a valid email address.";
 }
 
+
+/**
+ * Rate-limit public CV tracking separately from full resource lead capture.
+ * The main lead_and_download action has its own existing IP/email limits.
+ */
+async function enforcePublicActionRateLimit(req: Request, supabaseAdmin: ReturnType<typeof createClient>, email: string) {
+  const secret = Deno.env.get("INGEST_HMAC_SECRET");
+  if (!secret) return { ok: false, status: 503, error: "rate_limit_unavailable" };
+
+  const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const encoder = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(rawIp));
+  const hashedIp = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  const checks = [
+    { p_key: `rl_public_ip_${hashedIp}`, p_limit: 10, p_window_minutes: 10 },
+    { p_key: `rl_public_email_${email}`, p_limit: 5, p_window_minutes: 30 },
+  ];
+
+  for (const params of checks) {
+    const { data, error } = await supabaseAdmin.rpc("check_rate_limit", params);
+    if (error || typeof data !== "boolean") {
+      console.error("Public action rate limit failed:", error);
+      return { ok: false, status: 503, error: "rate_limit_unavailable" };
+    }
+    if (!data) return { ok: false, status: 429, error: "rate_limited" };
+  }
+
+  return { ok: true, status: 200, error: null };
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
@@ -107,6 +147,13 @@ Deno.serve(async (req) => {
       const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
       const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+      const rateLimit = await enforcePublicActionRateLimit(req, supabaseAdmin, validation.email);
+      if (!rateLimit.ok) {
+        return new Response(JSON.stringify({ error: rateLimit.error }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: rateLimit.status,
+        });
+      }
       const now = new Date().toISOString();
       const email = validation.email;
       const { data: lead, error: leadError } = await supabaseAdmin
@@ -143,42 +190,8 @@ Deno.serve(async (req) => {
     }
 
     if (action !== "lead_and_download") {
-      if (action === "check_lead") {
-        const validation = await validateEmailAddress(payload.email);
-        if (!validation.valid) {
-          return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 422,
-          });
-        }
-
-        const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-        const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-          auth: { autoRefreshToken: false, persistSession: false },
-        });
-        const { data: lead, error: leadError } = await supabaseAdmin
-          .from("marketing_leads")
-          .select("id, name, role, company")
-          .eq("email", validation.email)
-          .limit(1)
-          .maybeSingle();
-
-        if (leadError) throw leadError;
-        return new Response(JSON.stringify({
-          known: Boolean(lead),
-          lead: lead || null,
-        }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 200,
-        });
-      }
-
       return new Response(
-        JSON.stringify({
-          error: "invalid_request",
-          message: "Missing or invalid action",
-        }),
+        JSON.stringify({ error: "invalid_request", message: "Missing or invalid action" }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 400,
