@@ -503,18 +503,43 @@ const jhead = { ...CORS, "Content-Type": "application/json" };
 function rpcResult(id: any, result: any) { return new Response(JSON.stringify({ jsonrpc: "2.0", id, result }), { headers: jhead }); }
 function rpcError(id: any, code: number, message: string) { return new Response(JSON.stringify({ jsonrpc: "2.0", id, error: { code, message } }), { headers: jhead }); }
 
-async function isAuthorized(req: Request, url: URL): Promise<boolean> {
+function isAllowedOAuthRedirectUri(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.username || parsed.password) return false;
+    if (parsed.protocol === "https:") return true;
+    return parsed.protocol === "http:"
+      && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function getOAuthClient(clientId: string, redirectUri: string) {
+  const client = await verifyToken(clientId);
+  if (!client || client.typ !== "oauth_client" || !Array.isArray(client.redirect_uris)) return null;
+  if (!client.redirect_uris.includes(redirectUri)) return null;
+  return client;
+}
+
+async function isAuthorized(req: Request, _url: URL): Promise<boolean> {
   if (!MCP_TOKEN) return false;
   const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   const apikey = (req.headers.get("x-api-key") || "").trim();
-  const qtok = (url.searchParams.get("token") || url.searchParams.get("apikey") || "").trim();
-  if (bearer === MCP_TOKEN || apikey === MCP_TOKEN || qtok === MCP_TOKEN) return true;
-  if (bearer) { const p = await verifyToken(bearer); if (p && p.typ === "access") return true; }
+  // Credentials in URLs are intentionally unsupported: URLs are commonly logged.
+  if (bearer === MCP_TOKEN || apikey === MCP_TOKEN) return true;
+  if (bearer) {
+    const payload = await verifyToken(bearer);
+    if (payload && payload.typ === "access") return true;
+  }
   return false;
 }
 
 function authorizeForm(params: Record<string, string>, error = ""): Response {
-  const hidden = Object.entries(params).map(([k, v]) => `<input type="hidden" name="${k}" value="${(v || "").replace(/"/g, "&quot;")}">`).join("");
+  const escapeHtml = (value: string) => String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[char] || char));
+  const hidden = Object.entries(params).map(([k, v]) => '<input type="hidden" name="' + escapeHtml(k) + '" value="' + escapeHtml(v) + '">').join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authorize NaiimB CMS</title>
 <style>body{font-family:system-ui,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px}h1{font-size:1.2rem}input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0}button{width:100%;padding:10px;border:0;border-radius:8px;background:#087f66;color:#fff;font-weight:600;cursor:pointer}.e{color:#c0392b;font-size:.9rem}</style></head>
 <body><h1>Authorize access to NaiimB CMS</h1><p>Enter your CMS admin token to let this client manage your blog.</p>
@@ -549,12 +574,27 @@ Deno.serve(async (req: Request) => {
 
   // ---- Dynamic client registration (public) ----
   if (sub === "/register" && req.method === "POST") {
+    if (!MCP_TOKEN) return new Response(JSON.stringify({ error: "server_error" }), { status: 503, headers: jhead });
     let body: any = {};
-    try { body = await req.json(); } catch { /* ignore */ }
+    try { body = await req.json(); } catch { return new Response(JSON.stringify({ error: "invalid_client_metadata" }), { status: 400, headers: jhead }); }
+    const redirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
+    if (
+      redirectUris.length < 1 ||
+      redirectUris.length > 10 ||
+      redirectUris.some((uri: unknown) => typeof uri !== "string" || !isAllowedOAuthRedirectUri(uri))
+    ) {
+      return new Response(JSON.stringify({ error: "invalid_redirect_uri" }), { status: 400, headers: jhead });
+    }
+    const uniqueRedirectUris = [...new Set(redirectUris)];
+    const clientId = await signToken({
+      typ: "oauth_client",
+      redirect_uris: uniqueRedirectUris,
+      exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
+    });
     return new Response(JSON.stringify({
-      client_id: `cms-mcp-${b64url(crypto.getRandomValues(new Uint8Array(8)))}`,
+      client_id: clientId,
       client_id_issued_at: Math.floor(Date.now() / 1000),
-      redirect_uris: body.redirect_uris || [],
+      redirect_uris: uniqueRedirectUris,
       grant_types: ["authorization_code"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
@@ -563,40 +603,89 @@ Deno.serve(async (req: Request) => {
 
   // ---- Authorization endpoint ----
   if (sub === "/authorize") {
-    const p = (k: string) => url.searchParams.get(k) || "";
+    const p = (key: string) => url.searchParams.get(key) || "";
     if (req.method === "GET") {
-      return authorizeForm({ client_id: p("client_id"), redirect_uri: p("redirect_uri"), code_challenge: p("code_challenge"), code_challenge_method: p("code_challenge_method"), state: p("state"), scope: p("scope"), resource: p("resource") });
+      const clientId = p("client_id");
+      const redirectUri = p("redirect_uri");
+      const client = await getOAuthClient(clientId, redirectUri);
+      if (!client || !isAllowedOAuthRedirectUri(redirectUri) || p("code_challenge_method") !== "S256" || !p("code_challenge") || !p("state")) {
+        return new Response(JSON.stringify({ error: "invalid_request" }), { status: 400, headers: jhead });
+      }
+      return authorizeForm({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        code_challenge: p("code_challenge"),
+        code_challenge_method: "S256",
+        state: p("state"),
+        scope: p("scope"),
+        resource: p("resource"),
+      });
     }
     if (req.method === "POST") {
       const form = await req.formData();
-      const g = (k: string) => String(form.get(k) || "");
-      const redirect_uri = g("redirect_uri");
-      if (g("admin_token") !== MCP_TOKEN) {
-        return authorizeForm({ client_id: g("client_id"), redirect_uri, code_challenge: g("code_challenge"), code_challenge_method: g("code_challenge_method"), state: g("state"), scope: g("scope"), resource: g("resource") }, "Invalid admin token.");
+      const g = (key: string) => String(form.get(key) || "");
+      const clientId = g("client_id");
+      const redirectUri = g("redirect_uri");
+      const state = g("state");
+      const client = await getOAuthClient(clientId, redirectUri);
+      if (!client || !isAllowedOAuthRedirectUri(redirectUri) || g("code_challenge_method") !== "S256" || !g("code_challenge") || !state) {
+        return new Response(JSON.stringify({ error: "invalid_request" }), { status: 400, headers: jhead });
       }
-      const code = await signToken({ typ: "code", cc: g("code_challenge"), ru: redirect_uri, exp: Math.floor(Date.now() / 1000) + 300 });
-      const sep = redirect_uri.includes("?") ? "&" : "?";
-      const loc = `${redirect_uri}${sep}code=${encodeURIComponent(code)}${g("state") ? `&state=${encodeURIComponent(g("state"))}` : ""}`;
-      return new Response(null, { status: 302, headers: { ...CORS, Location: loc } });
+      if (g("admin_token") !== MCP_TOKEN) {
+        return authorizeForm({
+          client_id: clientId,
+          redirect_uri: redirectUri,
+          code_challenge: g("code_challenge"),
+          code_challenge_method: "S256",
+          state,
+          scope: g("scope"),
+          resource: g("resource"),
+        }, "Invalid admin token.");
+      }
+      const code = await signToken({
+        typ: "code",
+        cid: clientId,
+        cc: g("code_challenge"),
+        ru: redirectUri,
+        exp: Math.floor(Date.now() / 1000) + 300,
+      });
+      const redirect = new URL(redirectUri);
+      redirect.searchParams.set("code", code);
+      redirect.searchParams.set("state", state);
+      return new Response(null, { status: 302, headers: { ...CORS, Location: redirect.toString() } });
     }
   }
 
   // ---- Token endpoint ----
   if (sub === "/token" && req.method === "POST") {
     let params: Record<string, string> = {};
-    const ct = req.headers.get("content-type") || "";
-    if (ct.includes("application/json")) { try { params = await req.json(); } catch { /* */ } }
-    else { const f = await req.formData(); for (const [k, v] of f.entries()) params[k] = String(v); }
-    if (params.grant_type !== "authorization_code") return new Response(JSON.stringify({ error: "unsupported_grant_type" }), { status: 400, headers: jhead });
-    const codePayload = await verifyToken(params.code || "");
-    if (!codePayload || codePayload.typ !== "code") return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
-    if (codePayload.ru && params.redirect_uri && codePayload.ru !== params.redirect_uri) return new Response(JSON.stringify({ error: "invalid_grant", error_description: "redirect_uri mismatch" }), { status: 400, headers: jhead });
-    if (codePayload.cc) {
-      const challenge = await sha256b64url(params.code_verifier || "");
-      if (challenge !== codePayload.cc) return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE failed" }), { status: 400, headers: jhead });
+    const contentType = req.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      try { params = await req.json(); } catch { /* invalid body handled below */ }
+    } else {
+      const form = await req.formData();
+      for (const [key, value] of form.entries()) params[key] = String(value);
     }
-    const access = await signToken({ typ: "access", exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 90 });
-    return new Response(JSON.stringify({ access_token: access, token_type: "Bearer", expires_in: 60 * 60 * 24 * 90 }), { headers: jhead });
+    if (params.grant_type !== "authorization_code") {
+      return new Response(JSON.stringify({ error: "unsupported_grant_type" }), { status: 400, headers: jhead });
+    }
+    const codePayload = await verifyToken(params.code || "");
+    if (!codePayload || codePayload.typ !== "code" || !codePayload.cid || !codePayload.ru) {
+      return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
+    }
+    const client = await getOAuthClient(codePayload.cid, codePayload.ru);
+    if (!client || params.redirect_uri !== codePayload.ru) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "redirect_uri mismatch" }), { status: 400, headers: jhead });
+    }
+    if (!codePayload.cc || !params.code_verifier) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE required" }), { status: 400, headers: jhead });
+    }
+    const challenge = await sha256b64url(params.code_verifier);
+    if (challenge !== codePayload.cc) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE failed" }), { status: 400, headers: jhead });
+    }
+    const access = await signToken({ typ: "access", cid: codePayload.cid, exp: Math.floor(Date.now() / 1000) + 60 * 60 });
+    return new Response(JSON.stringify({ access_token: access, token_type: "Bearer", expires_in: 60 * 60 }), { headers: jhead });
   }
 
   // ---- MCP JSON-RPC endpoint (requires auth) ----
