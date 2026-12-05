@@ -183,3 +183,43 @@ The last item is the remaining direct bypass of the new post-view Edge Function.
 The object-level comparison supports that most local migration effects are present, but the standard migration history remains incomplete: the database records only the three timestamped remote migrations, while the repository also contains 25 legacy numbered migrations. Do not run db push or migration repair yet. Before any repair, produce a final per-file evidence ledger (including data effects for migrations 008–013 and 017–018/025), then rehearse the chosen repair on a disposable clone. The recovered remote migrations are now in the standard local directory, but this does not make the 25 legacy migrations safe to replay.
 
 No Production schema, data, Storage, or Edge Function deployment was changed during this second pass.
+
+
+### Per-file evidence ledger — refined pass (read-only, 2026-12-05)
+
+This table separates observed live outcomes from historical execution claims. A present-day object does not prove which script created it; a missing seed may have been removed after deployment. The 25 local files still have no corresponding remote migration-history entries.
+
+| Local file | Intended effect (from its SQL) | Live evidence | Status |
+| --- | --- | --- | --- |
+| 001_initial_cms.sql | Core profiles/media/projects/case-study tables, is_admin(), initial RLS policies. | Tables exist; RLS enabled; public read/admin policies exist. | EFFECTS PRESENT |
+| 002_cms_public_renderer.sql | Public portfolio-media bucket and Storage policies. | portfolio-media bucket is public; public-read and admin-manage policies exist. | EFFECTS PRESENT |
+| 003_agents_cms.sql | Agents, agent case studies, sections, and blocks. | All four tables exist with RLS enabled. | EFFECTS PRESENT |
+| 004_agent_runtime_mcp.sql | MCP connections and agent runtime configuration. | Both tables exist with RLS; runtime config policies exist. | EFFECTS PRESENT |
+| 005_mcp_connections_v2.sql | Extend MCP connection transport/auth/server metadata fields. | transport, auth_type, server_url, metadata, and other expected columns exist. | EFFECTS PRESENT |
+| 006_site_cms_foundation.sql | Pages, page sections, navigation, site settings, timestamp helper/triggers. | All four tables and timestamp triggers exist; helper has empty search_path. | EFFECTS PRESENT |
+| 007_cms_registry.sql | content_registry, content type/status constraints, RLS. | Registry exists; constraints include current content types/statuses; RLS enabled. | EFFECTS PRESENT |
+| 008_migrate_case_study_content_to_registry.sql | Migrate legacy case-study records and their content to content_registry. | 9 legacy case_studies and 11 registry case-study records exist. | DATA OUTCOME PARTIAL / exact row mapping not yet proven |
+| 009_site_cms_navigation_and_about_registry.sql | About page registry and navigation records. | About page registry row and header/footer navigation records exist. | EFFECTS PRESENT |
+| 010_phase18_1_cms_integrity.sql | Allow page type, ensure About and draft Blog records, ensure header/footer navigation. | content type constraint includes page; About and draft/private Blog registry records exist; navigation records exist. | EFFECTS PRESENT |
+| 011_phase19_content_operations.sql | Editorial statuses and initial blog seed records. | Status enum and registry status constraint include in_review/ready; the two seeded blog slugs in this file are absent. | SCHEMA EFFECTS PRESENT; SEED OUTCOME UNRESOLVED |
+| 012_phase19_2_navigation_blog.sql | Header/footer Blog navigation. | Header and footer Blog links exist and are visible. | EFFECTS PRESENT |
+| 013_resources_system.sql | Allow resource type and seed app-ui-ux-auditor. | Resource type is allowed; 13 resource records exist, but app-ui-ux-auditor seed slug is absent. | SCHEMA EFFECT PRESENT; SEED OUTCOME UNRESOLVED |
+| 014_marketing_leads_downloads_donations.sql | Lead, download, donation tables and initial RLS. | All three tables exist with RLS. | EFFECTS PRESENT |
+| 015_rls_security_hardening.sql | Admin policies for leads/downloads/donations, anonymous column grants, service-role donations policy. | Leads/downloads/donations admin policies target authenticated; service policy targets service_role; anon INSERT is denied. | EFFECTS PRESENT |
+| 016_secure_resource_ingestion.sql | Rate-limit table/RPC, revoke anonymous lead/download writes, service-only RPC. | Table/RPC exist; RLS enabled; RPC ACL limited to postgres/service_role; anon INSERT denied. | EFFECTS PRESENT |
+| 017_seed_home_page_cms.sql | Home CMS page and composite sections. | Home page is published and has 10 sections including home_hero, copilot_career, lab, home_about, and home_contact. | CONTENT EFFECTS PRESENT |
+| 018_seed_work_page_cms.sql | Work CMS page and work_catalog section. | Work page is published and has one work_catalog section. | CONTENT EFFECTS PRESENT |
+| 019_blog_engagement.sql | post_views/post_feedback tables and public RPCs. | Tables, RLS, both functions, public aggregate/feedback policies exist; increment RPC remains publicly executable. | EFFECTS PRESENT; ACL RISK OPEN |
+| 020_feedback_admin_read.sql | Admin read policy for post_feedback. | Admin can read feedback policy exists. | EFFECT PRESENT |
+| 021_page_published_snapshot.sql | pages.published_snapshot column. | Column exists; Home, Work, and About have snapshots. | EFFECT PRESENT |
+| 022_fix_blog_route_sync.sql | Align Blog page and registry route to /blog. | Blog canonical URL and registry route are /blog. | EFFECT PRESENT |
+| 023_fix_page_registry_routes.sql | Normalize known CMS page routes and mirrored metadata. | Home, About, Work, and Blog routes match expected paths for inspected rows. | EFFECTS PRESENT FOR INSPECTED ROWS |
+| 024_normalize_registry_sort_order.sql | Backfill distinct sort_order values. | Existing non-zero values are present, but several records created after 2026-10-15 have zero/duplicate sort_order values. | HISTORICAL EFFECT NOT PROVEN; LATER WRITE-PATH REGRESSION POSSIBLE |
+| 025_seed_about_page_cms.sql | About page's nine modular proposal sections. | All nine about_* sections exist; two additional sections are also present. | CONTENT EFFECTS PRESENT |
+
+### Final migration-history interpretation
+
+- The exact three timestamped Production migrations have matching live object-level outcomes and are now represented in the standard local migration directory.
+- The 25 legacy numbered migrations are **not** in the remote migration history. Their present-day effects are mixed: many schema/policy/content outcomes are present, but migration 011 and 013 seed rows are absent, migration 008 row mapping is not proven, and migration 024's ordering invariant is not maintained for all current records.
+- It is therefore unsafe to mark all 25 as applied in one blanket repair, and unsafe to replay them with db push. The correct next step is a disposable Production clone plus a migration-by-migration dry-run/repair plan that accounts for missing or subsequently edited seed content.
+- No remote history repair, DDL, data edits, Storage edits, or Edge Function deployment was performed.
