@@ -1,6 +1,6 @@
 # Privacy notice — implementation draft
 
-> **Not for publication yet.** This draft records data flows visible in the current application code. Complete the items marked **OWNER CONFIRMATION REQUIRED**, review the applicable Tunisian and international privacy requirements, and translate the approved notice into English, French, and Arabic before exposing a public route.
+> **Not for publication yet.** This draft records data flows visible in the current application code. Complete the items marked **OWNER CONFIRMATION REQUIRED** and review the applicable Tunisian and international privacy requirements. Working French and Arabic translations are available in `privacy-notice-draft.fr.md` and `privacy-notice-draft.ar.md`; all language versions remain drafts until the owner confirms the facts and approves legal review.
 
 ## 1. Data controller
 
