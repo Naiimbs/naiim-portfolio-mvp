@@ -11,6 +11,7 @@ Deno.test("redirect URI validation rejects unsafe or ambiguous destinations", ()
   for (const uri of [
     "http://example.com/callback",
     "https://example.com/callback#fragment",
+    "https://example.com/callback#",
     "https://user:pass@example.com/callback",
     "javascript:alert(1)",
     "blob:https://example.com/id",
