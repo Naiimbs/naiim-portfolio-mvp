@@ -96,18 +96,42 @@ async function sha256b64url(s: string): Promise<string> {
 function validateRedirectUris(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length === 0 || value.length > 10) return null;
   const uris: string[] = [];
+  const blockedProtocols = new Set(["javascript:", "data:", "file:", "about:", "vbscript:", "blob:", "filesystem:", "ftp:", "mailto:", "ws:", "wss:"]);
   for (const item of value) {
     if (typeof item !== "string" || item.length > 2048 || item.includes("*")) return null;
     try {
       const parsed = new URL(item);
-      if (parsed.hash || !parsed.protocol || ["javascript:", "data:", "file:", "about:", "vbscript:"].includes(parsed.protocol)) return null;
-      if ((parsed.protocol === "http:" || parsed.protocol === "https:") && !parsed.hostname) return null;
-      if (!["http:", "https:"].includes(parsed.protocol) && !/^[a-z][a-z0-9+.-]*:$/.test(parsed.protocol)) return null;
+      if (parsed.hash || !parsed.protocol || parsed.username || parsed.password || blockedProtocols.has(parsed.protocol)) return null;
+      if (parsed.protocol === "https:") {
+        if (!parsed.hostname) return null;
+      } else if (parsed.protocol === "http:") {
+        const host = parsed.hostname.toLowerCase();
+        if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) return null;
+      } else if (!/^[a-z][a-z0-9+.-]*:$/.test(parsed.protocol)) {
+        return null;
+      }
       if (uris.includes(item)) return null;
       uris.push(item);
     } catch { return null; }
   }
   return uris;
+}
+
+function isValidPkce(challenge: string, method: string): boolean {
+  return method === "S256" && /^[A-Za-z0-9_-]{43}$/.test(challenge);
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => {
+    switch (char) {
+      case "&": return "&amp;";
+      case "<": return "&lt;";
+      case ">": return "&gt;";
+      case '"': return "&quot;";
+      case "'": return "&#39;";
+      default: return char;
+    }
+  });
 }
 
 async function getRegisteredClient(clientId: string): Promise<{ redirect_uris: string[] } | null> {
@@ -539,11 +563,11 @@ async function isAuthorized(req: Request, url: URL): Promise<boolean> {
 }
 
 function authorizeForm(params: Record<string, string>, error = ""): Response {
-  const hidden = Object.entries(params).map(([k, v]) => `<input type="hidden" name="${k}" value="${(v || "").replace(/"/g, "&quot;")}">`).join("");
+  const hidden = Object.entries(params).map(([k, v]) => `<input type="hidden" name="${escapeHtml(k)}" value="${escapeHtml(v)}">`).join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authorize NaiimB CMS</title>
 <style>body{font-family:system-ui,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px}h1{font-size:1.2rem}input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0}button{width:100%;padding:10px;border:0;border-radius:8px;background:#087f66;color:#fff;font-weight:600;cursor:pointer}.e{color:#c0392b;font-size:.9rem}</style></head>
 <body><h1>Authorize access to NaiimB CMS</h1><p>Enter your CMS admin token to let this client manage your blog.</p>
-${error ? `<p class="e">${error}</p>` : ""}
+${error ? `<p class="e">${escapeHtml(error)}</p>` : ""}
 <form method="POST"><input type="password" name="admin_token" placeholder="Admin token" autofocus required>${hidden}<button type="submit">Authorize</button></form></body></html>`;
   return new Response(html, { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -601,10 +625,15 @@ Deno.serve(async (req: Request) => {
       const clientId = p("client_id");
       const redirectUri = p("redirect_uri");
       const client = await getRegisteredClient(clientId);
+      const codeChallenge = p("code_challenge");
+      const codeChallengeMethod = p("code_challenge_method");
       if (!client || !client.redirect_uris.includes(redirectUri)) {
         return new Response(JSON.stringify({ error: "invalid_client", error_description: "Unregistered redirect_uri." }), { status: 400, headers: jhead });
       }
-      return authorizeForm({ client_id: clientId, redirect_uri: redirectUri, code_challenge: p("code_challenge"), code_challenge_method: p("code_challenge_method"), state: p("state"), scope: p("scope"), resource: p("resource") });
+      if (!isValidPkce(codeChallenge, codeChallengeMethod)) {
+        return new Response(JSON.stringify({ error: "invalid_request", error_description: "A valid S256 PKCE challenge is required." }), { status: 400, headers: jhead });
+      }
+      return authorizeForm({ client_id: clientId, redirect_uri: redirectUri, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod, state: p("state"), scope: p("scope"), resource: p("resource") });
     }
     if (req.method === "POST") {
       const form = await req.formData();
@@ -614,6 +643,9 @@ Deno.serve(async (req: Request) => {
       const client = await getRegisteredClient(clientId);
       if (!client || !client.redirect_uris.includes(redirect_uri)) {
         return new Response(JSON.stringify({ error: "invalid_client", error_description: "Unregistered redirect_uri." }), { status: 400, headers: jhead });
+      }
+      if (!isValidPkce(g("code_challenge"), g("code_challenge_method"))) {
+        return new Response(JSON.stringify({ error: "invalid_request", error_description: "A valid S256 PKCE challenge is required." }), { status: 400, headers: jhead });
       }
       if (g("admin_token") !== MCP_TOKEN) {
         return authorizeForm({ client_id: clientId, redirect_uri, code_challenge: g("code_challenge"), code_challenge_method: g("code_challenge_method"), state: g("state"), scope: g("scope"), resource: g("resource") }, "Invalid admin token.");
