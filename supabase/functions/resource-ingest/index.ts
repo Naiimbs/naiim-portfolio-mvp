@@ -64,7 +64,7 @@ function errorMessage(reason: string | null) {
 }
 
 
-async function checkRateLimitKey(supabaseAdmin: ReturnType<typeof createClient>, key: string, limit: number, windowMinutes: number) {
+async function checkRateLimitKey(supabaseAdmin: any, key: string, limit: number, windowMinutes: number) {
   const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
     p_key: key,
     p_limit: limit,
