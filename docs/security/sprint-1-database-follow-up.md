@@ -223,3 +223,34 @@ This table separates observed live outcomes from historical execution claims. A 
 - The 25 legacy numbered migrations are **not** in the remote migration history. Their present-day effects are mixed: many schema/policy/content outcomes are present, but migration 011 and 013 seed rows are absent, migration 008 row mapping is not proven, and migration 024's ordering invariant is not maintained for all current records.
 - It is therefore unsafe to mark all 25 as applied in one blanket repair, and unsafe to replay them with db push. The correct next step is a disposable Production clone plus a migration-by-migration dry-run/repair plan that accounts for missing or subsequently edited seed content.
 - No remote history repair, DDL, data edits, Storage edits, or Edge Function deployment was performed.
+
+
+## Supabase Security Advisor — live Production snapshot (2026-12-05)
+
+Read-only security issue checks completed successfully. No critical security findings were returned. The following warnings remain:
+
+| Finding | Live evidence | Sprint 1 handling |
+| --- | --- | --- |
+| increment_post_view(text) callable by anon/authenticated as SECURITY DEFINER | The function writes the aggregate counter without checking whether the slug is a published public article. The frontend has been moved to the new post-view Edge Function, but the old RPC grant remains. | MUST FIX in a coordinated DB migration after isolated rehearsal. |
+| is_admin() callable by anon/authenticated as SECURITY DEFINER | It only returns a boolean for the caller's auth.uid(), but multiple older RLS policies invoke it with target role {public}. | Do not revoke the grant in isolation. First replace/partition affected policies and verify public reads plus admin CRUD. |
+| get_post_rating_summary(text) callable by anon/authenticated as SECURITY DEFINER | It returns only aggregate rating/count for a slug and is intentionally used by the public blog UI. | Review as an intentional public aggregate API; keep only if the public exposure is approved and its query remains limited to aggregate output. |
+| Leaked password protection disabled | Supabase Auth's compromised-password check is disabled in project configuration. | Enable in Supabase Auth dashboard/configuration and test signup/password update flows; this is not a SQL migration. |
+
+Two additional informational findings report RLS enabled without policies:
+- resource_ingest_rate_limits: expected by design; ACL is limited to postgres and service_role, and the table is accessed by the service-side rate-limit RPC.
+- iqra_admin_grants: expected by design; ACL is limited to postgres and service_role, and iqra_private.is_admin() checks membership without exposing the grant table to browser roles.
+
+The IQRA private helper iqra_private.is_admin() uses auth.jwt()->app_metadata.iqra_role plus an explicit row in iqra_admin_grants, is SECURITY DEFINER, has an empty search_path, and is executable only by authenticated, postgres, and service_role. This is separate from the older public.is_admin() helper used by legacy CMS policies.
+
+### Live Edge Function deployment state
+
+Production currently reports:
+- resource-ingest: version 13
+- cms-mcp: version 6
+- post-view: not deployed
+
+The PR branch contains the hardened versions, but none of these changes has been deployed. This is intentional. After approval and deployment, Manus must register a new OAuth client and complete an end-to-end authorization/token test.
+
+### Isolated rehearsal requirement
+
+No local PostgreSQL, Docker, psql, or Supabase CLI executable is available in the connected execution environment. There is no existing disposable Supabase development branch. Supabase offers managed development branches, but creation has a metered hourly cost; obtain explicit owner approval for the quoted amount before creating one. Until then, keep the migration-history reconciliation read-only and do not modify Production.
