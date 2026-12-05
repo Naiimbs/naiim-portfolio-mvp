@@ -1,0 +1,46 @@
+name: Security Hardening
+
+on:
+  push:
+    branches:
+      - 'sprint-1/security-trust-hardening'
+  pull_request:
+    branches:
+      - 'migration/react-phase-1'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build and security regression checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate translations
+        run: npm run validate:i18n
+
+      - name: Run security regression checks
+        run: npm run test:security-hardening
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Supabase Edge Functions
+        run: deno check supabase/functions/resource-ingest/index.ts supabase/functions/cms-mcp/index.ts
