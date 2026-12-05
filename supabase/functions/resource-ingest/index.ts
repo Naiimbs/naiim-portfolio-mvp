@@ -134,8 +134,8 @@ Deno.serve(async (req) => {
     const payload = await req.json();
     const { action, lead, download } = payload;
 
-    // Public lookup and CV-download endpoints are rate-limited independently.
-    // The resource lead submission path has its own IP + email limits below.
+    // CV downloads are limited by IP and normalized email. Resource submissions
+    // have their own IP + email limits below.
     if (action === "cv_download") {
       const rateLimit = await checkPublicActionRateLimit(req, action);
       if (rateLimit.unavailable) {
@@ -151,15 +151,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === "cv_download") {
-      const validation = await validateEmailAddress(payload.email);
-      if (!validation.valid) {
-        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 422,
-        });
-      }
-
-      const emailRateLimit = await checkPublicEmailRateLimit(validation.email, "cv_download");
+      const candidateEmail = String(payload.email || "").trim().toLowerCase();
+      const emailRateLimit = await checkPublicEmailRateLimit(candidateEmail, "cv_download");
       if (emailRateLimit.unavailable) {
         return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
@@ -171,6 +164,14 @@ Deno.serve(async (req) => {
         });
       }
 
+      const validation = await validateEmailAddress(candidateEmail);
+      if (!validation.valid) {
+        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 422,
+        });
+      }
+
       const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
       const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -178,7 +179,7 @@ Deno.serve(async (req) => {
       const email = validation.email;
       const { data: existingConsent, error: consentLookupError } = await supabaseAdmin
         .from("marketing_leads")
-        .select("marketing_consent, consent_at")
+        .select("name, role, company, marketing_consent, consent_at")
         .eq("email", email)
         .maybeSingle();
       if (consentLookupError) throw consentLookupError;
@@ -188,9 +189,9 @@ Deno.serve(async (req) => {
         .from("marketing_leads")
         .upsert({
           email,
-          name: email,
-          role: null,
-          company: null,
+          name: existingConsent?.name || email,
+          role: existingConsent?.role || null,
+          company: existingConsent?.company || null,
           marketing_consent: consentGranted,
           consent_at: consentAt,
           last_seen_at: now,
