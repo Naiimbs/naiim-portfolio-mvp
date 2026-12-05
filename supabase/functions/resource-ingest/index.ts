@@ -375,7 +375,8 @@ Deno.serve(async (req) => {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    const hashedEmail = await hashRateLimitIdentifier(secret, email);\n    const rlKey = `rl_email_${hashedEmail}`;
+    const hashedEmail = await hashRateLimitIdentifier(secret, email);
+    const rlKey = `rl_email_${hashedEmail}`;
     const rlIpKey = `rl_ip_${hashedIp}`;
 
     const now = new Date().toISOString();
