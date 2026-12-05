@@ -125,3 +125,61 @@ The first two remote migrations are **not** equivalent to local migrations 015/0
 Recovery of the SQL payloads does not by itself resolve the broader local/remote migration-history drift. Next, compare the three exact remote SQL payloads with the current live schema and the 25 numbered local migration files, identify duplicate/overlapping DDL and any local migration effects already present in Production, then prepare a migration mapping ledger. Continue to avoid `db push`, `migration repair`, `db reset`, or any Production DDL until that comparison and a disposable-database rehearsal are complete.
 
 No Production schema or data was changed during recovery.
+
+## Live schema comparison — second pass (read-only, 2026-12-05)
+
+The recovered remote SQL was compared with the live Production catalog, including schemas, tables, functions, ACLs, triggers, RLS policies, and Storage buckets.
+
+### Exact remote migration outcomes
+
+| Remote migration | Live evidence | Result |
+| --- | --- | --- |
+| 20261110072535_security_hardening_phase_1 | get_post_rating_summary(text) and increment_post_view(text) both have empty search_path; rls_auto_enable() is executable only by postgres and service_role; profile self-read policy targets authenticated and uses (SELECT auth.uid()) = id. | MATCHES |
+| 20261110072557_function_search_path_hardening | update_updated_at_column() has empty search_path; CMS timestamp triggers call it. | MATCHES |
+| 20261122134320_iqra_lms_core | iqra_private schema and its private helpers exist; all IQRA tables are present in public; attempt-validation and timestamp triggers exist; iqra-course-assets bucket is private with the expected PDF/image MIME allowlist; IQRA RLS policies target authenticated. | MATCHES at object/policy level |
+
+The three recovered SQL files are now preserved in both:
+- supabase/recovered-production-migrations/ (forensic copy), and
+- supabase/migrations/ (the exact remote versions in the standard migration directory).
+
+The IQRA migration remains the same recovered payload (36,114 characters). No migration was executed during this comparison.
+
+### Local migration effects — 25-file inventory
+
+The remote migration history still contains only the three timestamped records above. The 25 local files 001–025 are not represented by matching history rows. The following is an effect-level comparison, not proof of the exact date or method each local file was applied.
+
+| Local files | Live Production evidence | Assessment |
+| --- | --- | --- |
+| 001–007 | Core CMS, media, project, case-study, agent, MCP, page-builder, navigation, settings, and content-registry tables exist; RLS is enabled on the public tables; public read/admin policies exist. | Core effects present |
+| 008–013 | Registry currently contains 11 case studies, 9 blog records, 8 pages, and 13 resources; registry fields and related CMS structures exist. | Data/model effects present; exact historical transformation not provable from current state alone |
+| 014 | marketing_leads, resource_downloads, and donations exist with RLS. | Core effects present |
+| 015 | Leads/downloads/donations admin policies target authenticated; donations service policy targets service_role; admin predicate uses the hardened function. | Targeted policy effects present |
+| 016 | resource_ingest_rate_limits exists with RLS; check_rate_limit(text,integer,integer) is SECURITY DEFINER with empty search_path and executable only by postgres / service_role; anon cannot insert leads or downloads. | Core effects present |
+| 017–018, 025 | Home, Work, and About page records exist in the CMS page registry; published snapshots exist for those pages. | Seed/content effects present; exact seed revision not proven |
+| 019 | post_views, post_feedback, increment_post_view(text), and get_post_rating_summary(text) exist with RLS and expected feedback policies. | Core effects present; direct view RPC grant remains open (see below) |
+| 020 | Admin can read feedback policy exists. | Effect present |
+| 021 | pages.published_snapshot exists; current pages include populated snapshots. | Effect present |
+| 022–023 | Blog route/canonical URL is /blog; About, Home, and Work registry routes match their expected top-level routes. | Route effects present for inspected records |
+| 024 | Sort-order backfill is represented in existing non-zero values, but newer registry records (created after the migration file's 2026-10-15 commit) include zero/duplicate sort orders. | Invariant is not maintained for later inserts; investigate write path separately |
+
+### Confirmed residual database permissions
+
+Read-only privilege checks returned:
+- anon cannot INSERT into marketing_leads or resource_downloads.
+- anon cannot SELECT from resource_ingest_rate_limits.
+- service_role can access the rate-limit table.
+- anon and authenticated can still EXECUTE increment_post_view(text); service_role can also execute it.
+
+The last item is the remaining direct bypass of the new post-view Edge Function. Keep the planned REVOKE/GRANT change behind the migration reconciliation gate.
+
+### Additional policy and application follow-ups
+
+1. Several older CMS admin policies on mcp_connections, media, navigation_items, page_sections, pages, post_feedback, profiles, projects, section_blocks, and site_settings still have target role {public} and call public.is_admin(). Do not revoke public execution of is_admin() independently. If tightening these policies, replace them with authenticated-targeted policies and regression-test admin CRUD plus public reads first.
+2. The client helper submitCmsForm() currently writes directly to marketing_leads using the browser Supabase client. Production currently denies anon INSERT on that table and has no public insert policy, so any public CMS form using this helper will fail to persist until it is routed through a dedicated server-side ingestion endpoint. This is a separate functional follow-up; do not re-open anon INSERT as a workaround.
+3. The local migration 024 backfill was committed on 2026-10-15. Several zero/duplicate sort-order records were created later, including records dated 2026-10-21 through 2026-11-13. This points to a later write path that can reintroduce default/duplicate values; it does not, by itself, prove migration 024 was never applied.
+
+### Reconciliation decision
+
+The object-level comparison supports that most local migration effects are present, but the standard migration history remains incomplete: the database records only the three timestamped remote migrations, while the repository also contains 25 legacy numbered migrations. Do not run db push or migration repair yet. Before any repair, produce a final per-file evidence ledger (including data effects for migrations 008–013 and 017–018/025), then rehearse the chosen repair on a disposable clone. The recovered remote migrations are now in the standard local directory, but this does not make the 25 legacy migrations safe to replay.
+
+No Production schema, data, Storage, or Edge Function deployment was changed during this second pass.
