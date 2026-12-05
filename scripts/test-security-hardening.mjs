@@ -12,7 +12,7 @@ const [ingest, modal, cms, clarity, policy] = await Promise.all([
 
 assert.equal(ingest.includes('action === "check_lead"'), false, 'Public lead lookup must be removed');
 assert.equal(ingest.includes('.select("id, name, role, company")'), false, 'Public endpoint must not select lead PII');
-assert.ok(ingest.includes('enforcePublicActionRateLimit(req, supabaseAdmin, validation.email)'), 'CV tracking must be rate limited');
+assert.ok(ingest.includes('enforcePublicActionRateLimit(req, supabaseAdmin, rawEmail)'), 'CV tracking must be rate limited');
 assert.ok(ingest.includes('p_limit: 10') && ingest.includes('p_limit: 5'), 'Rate limit thresholds must be defined');
 
 assert.ok(modal.includes('marketingConsent: false'), 'Marketing consent must default to false');
