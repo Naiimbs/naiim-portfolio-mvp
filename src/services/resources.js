@@ -78,7 +78,7 @@ export const SEED_RESOURCES = [
     how_to_use: `### Step 1: Triggering the Audit
 Provide Antigravity with a URL and define the desired scope:
 \`\`\`text
-Audit https://cms-unifyapps-dev.modhs.med.sa for both UI and UX with PDF and Excel export.
+Audit https://your-app.example.com for both UI and UX with PDF and Excel export.
 \`\`\`
 
 ### Step 2: Autonomous Execution Pipeline
