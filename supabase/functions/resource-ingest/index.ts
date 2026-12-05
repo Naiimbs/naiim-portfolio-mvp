@@ -62,6 +62,32 @@ function errorMessage(reason: string | null) {
   return "Please provide a valid email address.";
 }
 
+
+async function checkPublicActionRateLimit(req: Request, action: string) {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const secret = Deno.env.get("INGEST_HMAC_SECRET");
+  if (!supabaseUrl || !supabaseServiceKey || !secret) return { allowed: false, unavailable: true };
+
+  const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const encoder = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(rawIp));
+  const hashedIp = Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
+    p_key: `rl_public_${action}_${hashedIp}`,
+    p_limit: 10,
+    p_window_minutes: 10,
+  });
+  if (error || typeof data !== "boolean") return { allowed: false, unavailable: true };
+  return { allowed: data, unavailable: false };
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
@@ -94,6 +120,22 @@ Deno.serve(async (req) => {
     }
     const payload = await req.json();
     const { action, lead, download } = payload;
+
+    // Public lookup and CV-download endpoints are rate-limited independently.
+    // The resource lead submission path has its own IP + email limits below.
+    if (action === "check_lead" || action === "cv_download") {
+      const rateLimit = await checkPublicActionRateLimit(req, action);
+      if (rateLimit.unavailable) {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
+        });
+      }
+      if (!rateLimit.allowed) {
+        return new Response(JSON.stringify({ error: "rate_limited" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "600" }, status: 429,
+        });
+      }
+    }
 
     if (action === "cv_download") {
       const validation = await validateEmailAddress(payload.email);
@@ -159,7 +201,7 @@ Deno.serve(async (req) => {
         });
         const { data: lead, error: leadError } = await supabaseAdmin
           .from("marketing_leads")
-          .select("id, name, role, company")
+          .select("id")
           .eq("email", validation.email)
           .limit(1)
           .maybeSingle();
@@ -167,7 +209,6 @@ Deno.serve(async (req) => {
         if (leadError) throw leadError;
         return new Response(JSON.stringify({
           known: Boolean(lead),
-          lead: lead || null,
         }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 200,
