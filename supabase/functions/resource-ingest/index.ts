@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -62,15 +63,6 @@ function errorMessage(reason: string | null) {
   return "Please provide a valid email address.";
 }
 
-
-async function hashRateLimitIdentifier(secret: string, value: string) {
-  const encoder = new TextEncoder();
-  const cryptoKey = await crypto.subtle.importKey(
-    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
-  );
-  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(value));
-  return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 async function checkRateLimitKey(supabaseAdmin: ReturnType<typeof createClient>, key: string, limit: number, windowMinutes: number) {
   const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
