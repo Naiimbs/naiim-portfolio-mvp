@@ -507,6 +507,7 @@ function isAllowedOAuthRedirectUri(value: string): boolean {
   try {
     const parsed = new URL(value);
     if (parsed.username || parsed.password) return false;
+    if (parsed.hash) return false;
     if (parsed.protocol === "https:") return true;
     return parsed.protocol === "http:"
       && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
@@ -540,9 +541,12 @@ function authorizeForm(params: Record<string, string>, error = ""): Response {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char] || char));
   const hidden = Object.entries(params).map(([k, v]) => '<input type="hidden" name="' + escapeHtml(k) + '" value="' + escapeHtml(v) + '">').join("");
+  let redirectHost = "";
+  try { redirectHost = new URL(params.redirect_uri || "").host; } catch { /* invalid URI is rejected before this form */ }
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authorize NaiimB CMS</title>
-<style>body{font-family:system-ui,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px}h1{font-size:1.2rem}input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0}button{width:100%;padding:10px;border:0;border-radius:8px;background:#087f66;color:#fff;font-weight:600;cursor:pointer}.e{color:#c0392b;font-size:.9rem}</style></head>
+<style>body{font-family:system-ui,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px}h1{font-size:1.2rem}input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0}button{width:100%;padding:10px;border:0;border-radius:8px;background:#087f66;color:#fff;font-weight:600;cursor:pointer}.e{color:#c0392b;font-size:.9rem}.redirect{padding:10px;background:#f4f7f6;border-radius:8px;overflow-wrap:anywhere;font-size:.9rem}</style></head>
 <body><h1>Authorize access to NaiimB CMS</h1><p>Enter your CMS admin token to let this client manage your blog.</p>
+${redirectHost ? `<p class="redirect">Redirect destination: <strong>${escapeHtml(redirectHost)}</strong></p>` : ""}
 ${error ? `<p class="e">${error}</p>` : ""}
 <form method="POST"><input type="password" name="admin_token" placeholder="Admin token" autofocus required>${hidden}<button type="submit">Authorize</button></form></body></html>`;
   return new Response(html, { headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
