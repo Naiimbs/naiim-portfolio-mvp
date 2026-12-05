@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { captureLeadAndDownload, getLeadByEmail, validateResourceEmail } from '../../services/marketing';
+import { captureLeadAndDownload, validateResourceEmail } from '../../services/marketing';
 import { getAssetDownloadUrl, getResourceDownloadAsset } from '../../services/resources';
 import ResourceSupportCard from './ResourceSupportCard';
 
@@ -10,7 +10,7 @@ const EMPTY_FORM = {
   firstName: '',
   lastName: '',
   role: '',
-  marketingConsent: true,
+  marketingConsent: false,
 };
 
 export default function ResourceLeadFormModal({
@@ -101,7 +101,7 @@ export default function ResourceLeadFormModal({
     }
   };
 
-  const handleEmailContinue = async (event) => {
+  const handleEmailContinue = (event) => {
     event.preventDefault();
     setError('');
     const validation = validateResourceEmail(formData.email);
@@ -112,21 +112,10 @@ export default function ResourceLeadFormModal({
       return;
     }
 
-    setLoading(true);
-    try {
-      const result = await getLeadByEmail(validation.email);
-      setFormData((current) => ({ ...current, email: validation.email }));
-      if (result.known && result.data) {
-        await completeDownload({ knownLead: true, existingLead: result.data });
-      } else {
-        setStep(2);
-      }
-    } catch (err) {
-      console.error('[ResourceLeadFormModal] Email check error:', err);
-      setError(t('resourceDetail.downloadModal.emailCheckError'));
-    } finally {
-      setLoading(false);
-    }
+    // Always collect the minimum profile directly from the visitor.
+    // Do not reveal whether an email address already exists in the lead database.
+    setFormData((current) => ({ ...current, email: validation.email }));
+    setStep(2);
   };
 
   const handleProfileSubmit = async (event) => {
