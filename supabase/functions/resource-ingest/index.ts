@@ -64,6 +64,32 @@ function errorMessage(reason: string | null) {
 }
 
 
+async function readLimitedBody(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 async function checkRateLimitKey(supabaseAdmin: any, key: string, limit: number, windowMinutes: number) {
   const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
     p_key: key,
@@ -131,8 +157,23 @@ Deno.serve(async (req) => {
         status: 413,
       });
     }
-    const payload = await req.json();
-    const { action, lead, download } = payload;
+    const rawBody = await readLimitedBody(req, 32_768);
+    if (rawBody === null) {
+      return new Response(JSON.stringify({ error: "payload_too_large" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 413,
+      });
+    }
+    let payload: any;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return new Response(JSON.stringify({ error: "invalid_json" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+    const { action, lead, download } = payload || {};
 
     // CV downloads are limited by IP and normalized email. Resource submissions
     // have their own IP + email limits below.
@@ -183,8 +224,8 @@ Deno.serve(async (req) => {
         .eq("email", email)
         .maybeSingle();
       if (consentLookupError) throw consentLookupError;
-      const consentGranted = Boolean(payload.marketing_consent) || Boolean(existingConsent?.marketing_consent);
-      const consentAt = payload.marketing_consent ? now : (existingConsent?.consent_at || null);
+      const consentGranted = payload.marketing_consent === true || Boolean(existingConsent?.marketing_consent);
+      const consentAt = payload.marketing_consent === true ? now : (existingConsent?.consent_at || null);
       const { data: lead, error: leadError } = await supabaseAdmin
         .from("marketing_leads")
         .upsert({
@@ -334,7 +375,7 @@ Deno.serve(async (req) => {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    const rlKey = `rl_${email}`;
+    const hashedEmail = await hashRateLimitIdentifier(secret, email);\n    const rlKey = `rl_email_${hashedEmail}`;
     const rlIpKey = `rl_ip_${hashedIp}`;
 
     const now = new Date().toISOString();
@@ -450,8 +491,8 @@ Deno.serve(async (req) => {
 
     // 2. Upsert Lead
     let leadId = null;
-    const consentGranted = Boolean(lead.marketing_consent) || Boolean(existingConsent?.marketing_consent);
-    const consentAt = lead.marketing_consent ? now : (existingConsent?.consent_at || null);
+    const consentGranted = lead.marketing_consent === true || Boolean(existingConsent?.marketing_consent);
+    const consentAt = lead.marketing_consent === true ? now : (existingConsent?.consent_at || null);
     const { data: upsertedLead, error: leadUpsertError } = await supabaseAdmin
       .from("marketing_leads")
       .upsert(
