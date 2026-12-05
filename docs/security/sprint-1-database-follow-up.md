@@ -102,3 +102,26 @@ A fresh Production query confirmed these effective EXECUTE grants:
 The same read-only inspection found numerous existing admin policies on public tables whose target roles are `{public}` and whose expressions call `is_admin()`. Therefore, tightening `is_admin()` privileges is **not** a standalone REVOKE task. It requires a coordinated policy migration and regression checks; the current PR does not attempt it. The dedicated `iqra_private.is_admin()` policies are separate and target `authenticated`.
 
 The current highest-priority standalone database restriction remains `increment_post_view(text)`, whose public direct-execution path is confirmed. Its grant change must still wait for the migration-history recovery gate described above.
+
+
+## Exact remote migration SQL recovered from Supabase (2026-12-05)
+
+**Recovery result: SUCCESS.** The original SQL is stored in `supabase_migrations.schema_migrations.statements` in the Production database. This is the authoritative migration record; it is not limited to the version/name metadata. All three SQL payloads were read without changing the database and preserved verbatim in the repository under `supabase/recovered-production-migrations/`.
+
+| Remote version | Remote name | Recovered SQL | Length | Main contents |
+| --- | --- | --- | ---: | --- |
+| `20261110072535` | `security_hardening_phase_1` | `20261110072535_security_hardening_phase_1.sql` | 730 chars | Sets empty search_path on `get_post_rating_summary(text)` and `increment_post_view(text)`; revokes execute on internal event-trigger function `rls_auto_enable()`; replaces the profile self-read policy with an authenticated-only policy. |
+| `20261110072557` | `function_search_path_hardening` | `20261110072557_function_search_path_hardening.sql` | 70 chars | Sets empty search_path on `update_updated_at_column()`. |
+| `20261122134320` | `iqra_lms_core` | `20261122134320_iqra_lms_core.sql` | 36,114 chars | IQRA LMS schema, private authorization helper, grants/RLS, attempt-integrity triggers, and private Storage bucket/policies. |
+
+The SQL payload lengths were independently checked against the database-stored lengths, and all three recovered files were fetched back from GitHub after commit with matching character counts. The exact source now exists in Git history; do not retype or reconstruct these statements.
+
+### Corrected interpretation
+
+The first two remote migrations are **not** equivalent to local migrations 015/016. Those local files describe a separate RLS/public-ingestion hardening phase. The exact timestamped remote SQL is now known and preserved independently, so the prior uncertainty about the contents of these three remote migration records is resolved.
+
+### Remaining reconciliation work
+
+Recovery of the SQL payloads does not by itself resolve the broader local/remote migration-history drift. Next, compare the three exact remote SQL payloads with the current live schema and the 25 numbered local migration files, identify duplicate/overlapping DDL and any local migration effects already present in Production, then prepare a migration mapping ledger. Continue to avoid `db push`, `migration repair`, `db reset`, or any Production DDL until that comparison and a disposable-database rehearsal are complete.
+
+No Production schema or data was changed during recovery.
