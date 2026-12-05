@@ -136,9 +136,9 @@ Deno.serve(async (req) => {
     const { action, lead, download } = payload;
 
     if (action === "cv_download") {
-      const validation = await validateEmailAddress(payload.email);
-      if (!validation.valid) {
-        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
+      const rawEmail = String(payload.email || "").trim().toLowerCase();
+      if (!rawEmail || rawEmail.length > 255) {
+        return new Response(JSON.stringify({ error: "invalid_email", message: "Please provide a valid email address." }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 422,
         });
@@ -147,13 +147,22 @@ Deno.serve(async (req) => {
       const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
       const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } });
-      const rateLimit = await enforcePublicActionRateLimit(req, supabaseAdmin, validation.email);
+      const rateLimit = await enforcePublicActionRateLimit(req, supabaseAdmin, rawEmail);
       if (!rateLimit.ok) {
         return new Response(JSON.stringify({ error: rateLimit.error }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: rateLimit.status,
         });
       }
+
+      const validation = await validateEmailAddress(rawEmail);
+      if (!validation.valid) {
+        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 422,
+        });
+      }
+
       const now = new Date().toISOString();
       const email = validation.email;
       const { data: lead, error: leadError } = await supabaseAdmin
