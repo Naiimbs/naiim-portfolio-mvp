@@ -6,7 +6,7 @@ export function validateRedirectUris(value: unknown): string[] | null {
     if (typeof item !== "string" || item.length > 2048 || item.includes("*")) return null;
     try {
       const parsed = new URL(item);
-      if (parsed.hash || !parsed.protocol || parsed.username || parsed.password || blockedProtocols.has(parsed.protocol)) return null;
+      if (item.includes("#") || !parsed.protocol || parsed.username || parsed.password || blockedProtocols.has(parsed.protocol)) return null;
       if (parsed.protocol === "https:") {
         if (!parsed.hostname) return null;
       } else if (parsed.protocol === "http:") {
