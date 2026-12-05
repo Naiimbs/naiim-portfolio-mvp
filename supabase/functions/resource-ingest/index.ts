@@ -439,10 +439,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Preserve an existing opt-in unless the visitor explicitly grants consent.
+    const { data: existingConsent, error: consentLookupError } = await supabaseAdmin
+      .from("marketing_leads")
+      .select("marketing_consent, consent_at")
+      .eq("email", email)
+      .maybeSingle();
+    if (consentLookupError) throw consentLookupError;
+
     // 2. Upsert Lead
-    // Using Postgres ON CONFLICT requires the unique constraint on email.
-    // Supabase JS insert with upsert: true handles this.
     let leadId = null;
+    const consentGranted = Boolean(lead.marketing_consent) || Boolean(existingConsent?.marketing_consent);
+    const consentAt = lead.marketing_consent ? now : (existingConsent?.consent_at || null);
     const { data: upsertedLead, error: leadUpsertError } = await supabaseAdmin
       .from("marketing_leads")
       .upsert(
@@ -451,8 +459,8 @@ Deno.serve(async (req) => {
           name: name,
           role: role,
           company: company,
-          marketing_consent: Boolean(lead.marketing_consent),
-          consent_at: lead.marketing_consent ? now : null,
+          marketing_consent: consentGranted,
+          consent_at: consentAt,
           last_seen_at: now,
           source: lead.source
             ? lead.source.substring(0, 50)
