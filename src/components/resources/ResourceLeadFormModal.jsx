@@ -57,7 +57,7 @@ export default function ResourceLeadFormModal({
     document.body.removeChild(link);
   };
 
-  const completeDownload = async ({ knownLead = false, existingLead = null } = {}) => {
+  const completeDownload = async ({ existingLead = null } = {}) => {
     setLoading(true);
     setError('');
 
@@ -78,7 +78,6 @@ export default function ResourceLeadFormModal({
         role,
         company: existingLead?.company || '',
         marketingConsent: formData.marketingConsent,
-        knownLead,
         resourceId: resource.id,
         resourceSlug: resource.slug,
         resourceType: resource.resource_type,
@@ -117,7 +116,7 @@ export default function ResourceLeadFormModal({
       const result = await getLeadByEmail(validation.email);
       setFormData((current) => ({ ...current, email: validation.email }));
       if (result.known && result.data) {
-        await completeDownload({ knownLead: true, existingLead: result.data });
+        await completeDownload({ existingLead: result.data });
       } else {
         setStep(2);
       }
