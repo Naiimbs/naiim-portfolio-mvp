@@ -67,7 +67,7 @@ function errorMessage(reason: string | null) {
  * Rate-limit public CV tracking separately from full resource lead capture.
  * The main lead_and_download action has its own existing IP/email limits.
  */
-async function enforcePublicActionRateLimit(req: Request, supabaseAdmin: ReturnType<typeof createClient>, email: string) {
+async function enforcePublicActionRateLimit(req: Request, supabaseAdmin: any, email: string) {
   const secret = Deno.env.get("INGEST_HMAC_SECRET");
   if (!secret) return { ok: false, status: 503, error: "rate_limit_unavailable" };
 
