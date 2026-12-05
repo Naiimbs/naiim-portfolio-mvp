@@ -10,6 +10,7 @@ const EMPTY_FORM = {
   firstName: '',
   lastName: '',
   role: '',
+  company: '',
   marketingConsent: false,
 };
 
@@ -76,7 +77,7 @@ export default function ResourceLeadFormModal({
         firstName,
         lastName,
         role,
-        company: existingLead?.company || '',
+        company: formData.company.trim(),
         marketingConsent: formData.marketingConsent,
         knownLead,
         resourceId: resource.id,
@@ -223,6 +224,19 @@ export default function ResourceLeadFormModal({
                   <div className="mt-3 mb-3">
                     <label className="form-label small fw-bold text-dark mb-1" htmlFor="resource-download-role">{t('resourceDetail.downloadModal.role')} <span className="text-danger">*</span></label>
                     <input id="resource-download-role" type="text" required autoComplete="organization-title" placeholder={t('resourceDetail.downloadModal.rolePlaceholder')} className="form-control form-control-sm rounded-3" value={formData.role} onChange={(event) => setFormData({ ...formData, role: event.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-bold text-dark mb-1" htmlFor="resource-download-company">
+                      {currentLang === 'fr' ? 'Entreprise (facultatif)' : (currentLang === 'ar' ? 'الشركة (اختياري)' : 'Company (optional)')}
+                    </label>
+                    <input
+                      id="resource-download-company"
+                      type="text"
+                      autoComplete="organization"
+                      className="form-control form-control-sm rounded-3"
+                      value={formData.company}
+                      onChange={(event) => setFormData({ ...formData, company: event.target.value })}
+                    />
                   </div>
                   <div className="form-check mb-4">
                     <input type="checkbox" className="form-check-input" id="marketingConsentCheck" checked={formData.marketingConsent} onChange={(event) => setFormData({ ...formData, marketingConsent: event.target.checked })} />
