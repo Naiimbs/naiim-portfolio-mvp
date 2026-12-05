@@ -10,7 +10,7 @@ const EMPTY_FORM = {
   firstName: '',
   lastName: '',
   role: '',
-  marketingConsent: true,
+  marketingConsent: false,
 };
 
 export default function ResourceLeadFormModal({
