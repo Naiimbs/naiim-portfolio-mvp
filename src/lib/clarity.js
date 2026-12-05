@@ -8,7 +8,8 @@ export const initClarity = () => {
   if (typeof window === 'undefined' || isInitialized) return;
 
   const projectId = import.meta.env.VITE_CLARITY_PROJECT_ID;
-  const consent = window.localStorage.getItem('naiim_analytics_consent');
+  let consent = null;
+  try { consent = window.localStorage.getItem('naiim_analytics_consent'); } catch { return; }
   if (!projectId || consent !== 'accepted') return;
 
   try {
