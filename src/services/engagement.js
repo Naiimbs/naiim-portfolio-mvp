@@ -21,11 +21,13 @@ export async function recordPostView(slug) {
       const { data } = await supabase.from('post_views').select('views').eq('slug', slug).maybeSingle();
       return { data: data?.views ?? 0, error: null };
     }
-    const { data, error } = await supabase.rpc('increment_post_view', { p_slug: slug });
-    if (!error) {
+    const { data, error } = await supabase.functions.invoke('post-view', {
+      body: { slug },
+    });
+    if (!error && typeof data?.views === 'number') {
       try { sessionStorage.setItem(key, '1'); } catch { /* noop */ }
     }
-    return { data: typeof data === 'number' ? data : 0, error };
+    return { data: typeof data?.views === 'number' ? data.views : 0, error };
   } catch (err) {
     return { data: null, error: err };
   }
