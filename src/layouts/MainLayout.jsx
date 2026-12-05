@@ -3,6 +3,7 @@ import OccasionBanner from '../components/common/OccasionBanner';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import CvDownloadModal from '../components/common/CvDownloadModal';
+import AnalyticsConsentBanner from '../components/common/AnalyticsConsentBanner';
 import { useEffect, useState } from 'react';
 import '../styles/resources.css';
 
@@ -24,6 +25,7 @@ export default function MainLayout({ children }) {
       </main>
       <Footer />
       <CvDownloadModal isOpen={isCvModalOpen} onClose={() => setIsCvModalOpen(false)} />
+      <AnalyticsConsentBanner />
     </>
   );
 }
