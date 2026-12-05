@@ -260,7 +260,6 @@ export async function captureLeadAndDownload({
   utmSource = '',
   utmMedium = '',
   utmCampaign = '',
-  knownLead = false,
 }) {
   const emailValidation = validateResourceEmail(email);
   const cleanEmail = emailValidation.email || normalizeEmail(email);
@@ -293,7 +292,6 @@ export async function captureLeadAndDownload({
           company: company,
           marketing_consent: Boolean(marketingConsent),
           source: 'resource_download',
-          known_lead: Boolean(knownLead),
         },
         download: {
           resource_id: resourceId || resourceSlug,
