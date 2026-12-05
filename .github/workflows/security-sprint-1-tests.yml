@@ -22,7 +22,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Edge Functions
-        run: deno check supabase/functions/cms-mcp/index.ts supabase/functions/resource-ingest/index.ts
+        run: deno check supabase/functions/cms-mcp/index.ts supabase/functions/resource-ingest/index.ts supabase/functions/post-view/index.ts
       - name: Run security helper tests
         run: deno test supabase/functions/_shared
       - name: Setup Node.js
