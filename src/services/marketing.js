@@ -222,12 +222,9 @@ export async function getLeadByEmail(email) {
   if (!validation.valid) return { data: null, known: false, error: validation.reason };
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.functions.invoke('resource-ingest', {
-      body: { action: 'check_lead', email: validation.email },
-    });
-    if (error) throw error;
-    if (data?.error) throw new Error(data.message || 'Unable to verify this email address.');
-    return { data: data?.lead || null, known: Boolean(data?.known), error: null };
+    // Do not reveal whether an email exists in the private marketing_leads table.
+    // Ask for the profile on each download; the server safely upserts by email.
+    return { data: null, known: false, error: null };
   }
 
   const lead = getLocalLeads().find((item) => normalizeEmail(item.email) === validation.email) || null;
