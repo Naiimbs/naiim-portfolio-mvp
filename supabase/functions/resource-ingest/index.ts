@@ -265,8 +265,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!lead.known_lead && (!lead.first_name?.trim() || !lead.last_name?.trim() || !role)) {
-      return new Response(JSON.stringify({ error: "missing_profile", message: "First name, last name, and role are required for a new email." }), {
+    // The browser must never be trusted to assert that an email is already known.
+    if (!lead.first_name?.trim() || !lead.last_name?.trim() || !role) {
+      return new Response(JSON.stringify({ error: "missing_profile", message: "First name, last name, and role are required." }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 422,
       });
