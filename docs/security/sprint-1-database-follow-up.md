@@ -56,3 +56,33 @@ After the migration is applied and verified, confirm:
 - `public.get_post_rating_summary(text)` intentionally returns only aggregate rating/count data to public readers. Keep its public execution only if this is still the desired product behavior; review its argument validation and output before changing its privileges.
 
 No database changes were made while preparing this note.
+
+
+## Investigation update — Git history and migration source recovery (2026-12-05)
+
+The repository history and audit notes were searched for the three exact remote migration names and versions. No matching committed SQL body or commit message was found for those exact identifiers. The Supabase migration history still exposes only the version/name records; it does not provide the original SQL statements.
+
+### Local migration artifacts found
+
+| Local artifact | Evidence in repository | Reconciliation status |
+| --- | --- | --- |
+| `supabase/migrations/015_rls_security_hardening.sql` | The Phase 26.1 audit identifies this exact file and documents the intended `is_admin()`, RLS policy, and column-level grant changes. | Candidate source for part of the 2026-11-10 security work; **not proven equivalent** to `security_hardening_phase_1`. |
+| `supabase/migrations/016_secure_resource_ingestion.sql` | The Phase 26.2 audit identifies this exact file and documents the rate-limit table/RPC plus revocation of direct anonymous insert grants. | Candidate source for part of the 2026-11-10 security work; **not proven equivalent** to `security_hardening_phase_1`. |
+| `supabase/migrations/019_blog_engagement.sql` | Defines `increment_post_view(text)` and explicitly grants execution to `anon` and `authenticated`; public execution also follows PostgreSQL's default `PUBLIC` grant unless revoked. | Confirms why the direct RPC path remains exposed. It is not a remote migration-body match. |
+| `all_migrations.sql` | A combined SQL snapshot containing the numbered CMS migrations. | Useful as a historical source snapshot, but it does not contain authenticated evidence that any of the three timestamped remote records used the same SQL. |
+
+The Phase 26.3 and Phase 28 audit notes describe production verification of the resource-ingestion security work and refer to migrations 015/016. These are useful provenance records for the local files, but they still do not establish the exact SQL submitted under the timestamped remote migration names.
+
+### Remote-to-local mapping ledger
+
+| Remote version | Remote name | Current mapping | Status |
+| --- | --- | --- | --- |
+| `20261110072535` | `security_hardening_phase_1` | Possible overlap with local migrations 015 and 016; exact SQL body not recovered. | **UNRESOLVED** |
+| `20261110072557` | `function_search_path_hardening` | No exact timestamped SQL artifact or matching commit was found. Local 015 hardens `is_admin()`, but that is not proof of equivalence. | **UNRESOLVED** |
+| `20261122134320` | `iqra_lms_core` | No matching local migration file or Git commit was found in the searched repository history. | **UNRESOLVED** |
+
+### Decision
+
+Do not mark any of these remote records as reconciled. Do not infer that migrations 015/016 are the exact SQL bodies for the first two records, and do not synthesize a replacement for `iqra_lms_core` from its name. The safe next evidence source is the original SQL/deployment operator or a retained SQL Editor/deployment export. If that source is unavailable, proceed only with a schema-diff-based recovery plan on a disposable database restored from a fresh Production schema-only backup.
+
+No Production changes were made during this investigation.
