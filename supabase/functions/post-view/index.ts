@@ -38,9 +38,6 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
 
-  const length = Number(req.headers.get("content-length") || "0");
-  if (length > 4096) return json({ error: "payload_too_large" }, 413, cors);
-
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -49,9 +46,13 @@ Deno.serve(async (req: Request) => {
       return json({ error: "service_unavailable" }, 503, cors);
     }
 
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+      return json({ error: "payload_too_large" }, 413, cors);
+    }
     let payload: unknown;
     try {
-      payload = await req.json();
+      payload = JSON.parse(rawBody);
     } catch {
       return json({ error: "invalid_json" }, 400, cors);
     }
