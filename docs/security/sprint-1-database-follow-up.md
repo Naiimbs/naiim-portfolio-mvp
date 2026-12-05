@@ -52,7 +52,7 @@ After the migration is applied and verified, confirm:
 
 ## Other SECURITY DEFINER functions
 
-- `public.is_admin()` is used by authenticated admin RLS policies. It should not be executable by `anon`; retain the required `authenticated` and `service_role` access after reviewing all policy dependencies.
+- `public.is_admin()` is used by admin RLS policies. A fresh read-only ACL/policy inspection found it executable by `PUBLIC`, `anon`, and `authenticated`; importantly, many existing admin policies on public tables still have `roles = {public}` and call `is_admin()` (including policies on `content_registry`, `pages`, `profiles`, `media`, and others). **Do not revoke `PUBLIC`/`anon` execution in isolation**: doing so can cause permission errors when those policies are evaluated. First migrate the affected admin policies to the intended role set (normally `TO authenticated`, with explicit `USING` and `WITH CHECK` as appropriate), verify all frontend/admin/service-role paths, and only then tighten the function ACL.
 - `public.get_post_rating_summary(text)` intentionally returns only aggregate rating/count data to public readers. Keep its public execution only if this is still the desired product behavior; review its argument validation and output before changing its privileges.
 
 No database changes were made while preparing this note.
@@ -86,3 +86,19 @@ The Phase 26.3 and Phase 28 audit notes describe production verification of the 
 Do not mark any of these remote records as reconciled. Do not infer that migrations 015/016 are the exact SQL bodies for the first two records, and do not synthesize a replacement for `iqra_lms_core` from its name. The safe next evidence source is the original SQL/deployment operator or a retained SQL Editor/deployment export. If that source is unavailable, proceed only with a schema-diff-based recovery plan on a disposable database restored from a fresh Production schema-only backup.
 
 No Production changes were made during this investigation.
+
+
+## Additional live ACL and RLS dependency check (read-only, 2026-12-05)
+
+A fresh Production query confirmed these effective EXECUTE grants:
+
+| Function | SECURITY DEFINER | EXECUTE grantees observed |
+| --- | --- | --- |
+| `check_rate_limit(text, integer, integer)` | Yes | `postgres`, `service_role` |
+| `increment_post_view(text)` | Yes | `PUBLIC`, `anon`, `authenticated`, `postgres`, `service_role` |
+| `get_post_rating_summary(text)` | Yes | `PUBLIC`, `anon`, `authenticated`, `postgres`, `service_role` |
+| `is_admin()` | Yes | `PUBLIC`, `anon`, `authenticated`, `postgres`, `service_role` |
+
+The same read-only inspection found numerous existing admin policies on public tables whose target roles are `{public}` and whose expressions call `is_admin()`. Therefore, tightening `is_admin()` privileges is **not** a standalone REVOKE task. It requires a coordinated policy migration and regression checks; the current PR does not attempt it. The dedicated `iqra_private.is_admin()` policies are separate and target `authenticated`.
+
+The current highest-priority standalone database restriction remains `increment_post_view(text)`, whose public direct-execution path is confirmed. Its grant change must still wait for the migration-history recovery gate described above.
