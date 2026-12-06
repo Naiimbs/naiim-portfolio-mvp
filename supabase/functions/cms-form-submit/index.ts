@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
+import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 import { normalizeCmsFormPayload } from "../_shared/cms-form.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -76,7 +76,8 @@ Deno.serve(async (req: Request) => {
       return respond({ error: normalized.error }, status, headers);
     }
 
-    const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rawIp = getTrustedClientIp(req);
+    if (!rawIp) return respond({ error: "rate_limit_unavailable" }, 503, headers);
     const ipHash = await hashRateLimitIdentifier(hmacSecret, rawIp);
     const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: allowed, error: limitError } = await admin.rpc("check_rate_limit", {
