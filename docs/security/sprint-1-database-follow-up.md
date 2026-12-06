@@ -173,3 +173,25 @@ This is a prepared migration only. It has not been run or rehearsed. Before appl
 - Latest branch head: `503e3289faaedb0edfb9af6799d9bd0b85e8b8d6`.
 - GitHub Actions push run `47636047769` completed successfully: Deno type-check, all shared Deno tests, `npm ci`, and `npm run build`.
 - The migration files remain prepared only. No Production DDL, Auth configuration, Edge Function deployment, or PR merge has been performed.
+
+
+## No-cost PostgreSQL rehearsal — 2026-12-06
+
+A disposable PostgreSQL 17 service was added to the public-repository GitHub Actions workflow. Standard GitHub-hosted runners for public repositories are free under GitHub's current Actions billing policy. The test database is created for the job and discarded when the runner exits; it does not connect to Supabase Production and requires no Supabase branch.
+
+Files:
+- `supabase/tests/security_sprint_1/fixture.sql` — minimal synthetic schema, roles, auth.uid() stand-in, representative public-read/self-read policies, and the 21 legacy CMS admin policies.
+- `supabase/tests/security_sprint_1/assertions.sql` — checks helper visibility/EXECUTE grants, all 21 migrated CMS policies, removal of PUBLIC-targeted admin policies, anonymous published-content reads, profile self-read, non-admin write denial, admin CRUD, and service-role-only view-counter execution.
+- `.github/workflows/security-sprint-1-tests.yml` — runs both the existing Deno/frontend checks and the disposable PostgreSQL migration rehearsal; migration and fixture changes now trigger CI.
+
+Result:
+- Run `47654530371` completed successfully on 2026-12-06.
+- PostgreSQL 17 fixture setup passed.
+- The prepared `cms_private` admin-policy migration applied successfully.
+- The prepared `increment_post_view(text)` ACL migration applied successfully.
+- All SQL/RLS/ACL assertions passed.
+- Deno type-check, shared tests, `npm ci`, and `npm run build` also passed.
+
+**Scope limitation:** this is a real PostgreSQL 17 execution and RLS/ACL rehearsal against a deliberately minimal fixture. It verifies SQL syntax, migration execution, role grants, and representative policy behavior. It is not a restored copy of the Production schema and does not emulate Supabase Auth internals, PostgREST/Data API exposed-schema configuration, Storage, or the deployed Edge Runtime. In particular, the Production check that `cms_private` is excluded from the Data API remains a separate release gate. Do not describe this as a complete Supabase end-to-end rehearsal.
+
+No Production SQL, Auth configuration, or Edge Function deployment was performed by this test.
