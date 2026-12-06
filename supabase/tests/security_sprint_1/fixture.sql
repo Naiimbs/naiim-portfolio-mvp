@@ -1,5 +1,7 @@
 -- Disposable PostgreSQL fixture for Sprint 1 migration regression tests.
--- This is intentionally a minimal schema, not a copy of Production.
+-- The four exercised tables below mirror the relevant Production column types
+-- and constraints; the remaining policy-target tables are intentionally minimal.
+-- This is still a focused fixture, not a full Production schema dump.
 
 DO $roles$
 BEGIN
@@ -20,12 +22,63 @@ $$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
 
+CREATE TYPE public.user_role AS ENUM ('admin', 'editor', 'viewer');
+CREATE TYPE public.content_status AS ENUM ('draft', 'in_review', 'ready', 'published', 'archived');
+
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
-  role text NOT NULL DEFAULT 'user',
-  title text,
-  status text,
-  visibility text
+  email text NOT NULL,
+  full_name text,
+  role public.user_role NOT NULL DEFAULT 'viewer',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.content_registry (
+  id uuid PRIMARY KEY,
+  slug text NOT NULL,
+  content_type text NOT NULL,
+  title text NOT NULL,
+  status text NOT NULL DEFAULT 'draft',
+  visibility text NOT NULL DEFAULT 'public',
+  featured boolean NOT NULL DEFAULT false,
+  sort_order integer NOT NULL DEFAULT 0,
+  public_route text,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.pages (
+  id uuid PRIMARY KEY,
+  slug text NOT NULL,
+  title text NOT NULL,
+  status public.content_status NOT NULL DEFAULT 'draft',
+  template text DEFAULT 'default',
+  seo_title text,
+  seo_description text,
+  canonical_url text,
+  og_image_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  published_at timestamptz,
+  published_snapshot jsonb
+);
+
+CREATE TABLE public.marketing_leads (
+  id uuid PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  name text NOT NULL,
+  role text,
+  company text,
+  marketing_consent boolean NOT NULL DEFAULT false,
+  consent_at timestamptz,
+  source text DEFAULT 'resource_download',
+  first_seen_at timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now(),
+  metadata jsonb DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 DO $tables$
@@ -35,9 +88,9 @@ BEGIN
   FOREACH table_name IN ARRAY ARRAY[
     'agent_case_studies','agent_case_study_sections','agent_runtime_configs',
     'agent_section_blocks','agents','case_studies','case_study_sections',
-    'content_registry','mcp_connections','media','navigation_items',
-    'page_sections','pages','post_feedback','projects','section_blocks',
-    'site_settings','donations','marketing_leads','resource_downloads'
+    'mcp_connections','media','navigation_items','page_sections',
+    'post_feedback','projects','section_blocks','site_settings',
+    'donations','resource_downloads'
   ] LOOP
     EXECUTE format(
       'CREATE TABLE public.%I (id uuid PRIMARY KEY, title text, status text, visibility text)',
@@ -67,9 +120,9 @@ BEGIN
 END
 $enable_rls$;
 
-CREATE POLICY "Users can read own profile" ON public.profiles
+CREATE POLICY "Users can view their own profile" ON public.profiles
   FOR SELECT TO authenticated USING (id = (SELECT auth.uid()));
-CREATE POLICY "Public can read published content" ON public.content_registry
+CREATE POLICY "Public can read published public registry entries" ON public.content_registry
   FOR SELECT TO anon, authenticated
   USING (status = 'published' AND visibility = 'public');
 
@@ -111,7 +164,7 @@ BEGIN
     ('site_settings','Admins have full access to site settings')
   ) AS p(table_name, policy_name) LOOP
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I FOR ALL TO PUBLIC USING (public.is_admin()) WITH CHECK (public.is_admin())',
+      'CREATE POLICY %I ON public.%I FOR ALL TO PUBLIC USING (public.is_admin())',
       item.policy_name, item.table_name
     );
   END LOOP;
@@ -124,26 +177,26 @@ BEGIN
     ('resource_downloads','Admin full access to downloads')
   ) AS p(table_name, policy_name) LOOP
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin())',
+      'CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_admin())',
       item.policy_name, item.table_name
     );
   END LOOP;
 END
 $policies$;
 
-INSERT INTO public.profiles (id, role, title) VALUES
-  ('00000000-0000-0000-0000-000000000001','admin','admin profile'),
-  ('00000000-0000-0000-0000-000000000002','user','ordinary profile');
+INSERT INTO public.profiles (id, email, full_name, role) VALUES
+  ('00000000-0000-0000-0000-000000000001','admin@example.test','Admin User','admin'),
+  ('00000000-0000-0000-0000-000000000002','user@example.test','Ordinary User','viewer');
 
-INSERT INTO public.content_registry (id,title,status,visibility) VALUES
-  ('10000000-0000-0000-0000-000000000001','Public article','published','public'),
-  ('10000000-0000-0000-0000-000000000002','Draft article','draft','public'),
-  ('10000000-0000-0000-0000-000000000003','Private article','published','private');
+INSERT INTO public.content_registry (id,slug,content_type,title,status,visibility) VALUES
+  ('10000000-0000-0000-0000-000000000001','public-article','blog','Public article','published','public'),
+  ('10000000-0000-0000-0000-000000000002','draft-article','blog','Draft article','draft','public'),
+  ('10000000-0000-0000-0000-000000000003','private-article','blog','Private article','published','private');
 
 CREATE OR REPLACE FUNCTION public.increment_post_view(p_slug text)
-RETURNS integer
+RETURNS bigint
 LANGUAGE sql
 SECURITY DEFINER
 SET search_path = ''
-AS $function$ SELECT 1; $function$;
+AS $function$ SELECT 1::bigint; $function$;
 GRANT EXECUTE ON FUNCTION public.increment_post_view(text) TO PUBLIC, anon, authenticated, service_role;
