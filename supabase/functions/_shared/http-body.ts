@@ -60,7 +60,7 @@ export async function parseBoundedFormData(
   if (!read.ok) return read;
   try {
     const contentType = req.headers.get("content-type") || "";
-    const value = await new Response(read.bytes, {
+    const value = await new Response(new TextDecoder().decode(read.bytes), {
       headers: { "Content-Type": contentType },
     }).formData();
     return { ok: true, value };
