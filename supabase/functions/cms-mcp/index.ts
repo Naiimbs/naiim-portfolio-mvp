@@ -764,7 +764,10 @@ Deno.serve(async (req: Request) => {
     ) {
       return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
     }
-    const challenge = await sha256b64url(params.code_verifier || "");
+    if (!isValidPkceVerifier(params.code_verifier || "")) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Invalid PKCE verifier" }), { status: 400, headers: jhead });
+    }
+    const challenge = await sha256b64url(params.code_verifier);
     if (challenge !== codePayload.cc) {
       return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE failed" }), { status: 400, headers: jhead });
     }
