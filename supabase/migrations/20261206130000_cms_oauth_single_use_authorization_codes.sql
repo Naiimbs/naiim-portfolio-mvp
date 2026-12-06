@@ -2,7 +2,7 @@
 -- The table stays outside exposed Data API schemas; Edge Functions use only the
 -- narrowly scoped service-role RPCs below.
 CREATE SCHEMA IF NOT EXISTS cms_private;
-REVOKE ALL ON SCHEMA cms_private FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SCHEMA cms_private FROM PUBLIC, anon;
 
 CREATE TABLE IF NOT EXISTS cms_private.oauth_authorization_codes (
   code_id uuid PRIMARY KEY,
