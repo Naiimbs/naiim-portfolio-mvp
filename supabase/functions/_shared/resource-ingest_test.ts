@@ -13,14 +13,28 @@ const validLead = {
 };
 const validDownload = { resource_slug: "portfolio-resource" };
 
-Deno.test("normalizes valid resource lead input", () => {
-  const result = normalizeResourceLeadInput(validLead, validDownload);
+Deno.test("normalizes valid resource lead and download metadata", () => {
+  const result = normalizeResourceLeadInput(validLead, {
+    ...validDownload,
+    resource_type: " guide ",
+    asset_name: " guide.pdf ",
+    source: " web ",
+    utm_source: " newsletter ",
+    utm_medium: " email ",
+    utm_campaign: " launch ",
+  });
   assertEquals(result.ok, true);
   if (result.ok) {
     assertEquals(result.value.email, "person@example.com");
     assertEquals(result.value.name, "Person Example");
     assertEquals(result.value.company, "Studio");
     assertEquals(result.value.marketingConsent, true);
+    assertEquals(result.value.resourceType, "guide");
+    assertEquals(result.value.assetName, "guide.pdf");
+    assertEquals(result.value.downloadSource, "web");
+    assertEquals(result.value.utmSource, "newsletter");
+    assertEquals(result.value.utmMedium, "email");
+    assertEquals(result.value.utmCampaign, "launch");
   }
 });
 
@@ -39,6 +53,23 @@ Deno.test("rejects non-string required fields without throwing", () => {
   );
 });
 
+Deno.test("rejects non-string optional download metadata without throwing", () => {
+  for (const key of [
+    "resource_type",
+    "asset_name",
+    "source",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+  ]) {
+    assertEquals(
+      normalizeResourceLeadInput(validLead, { ...validDownload, [key]: { value: "x" } }),
+      { ok: false, error: "invalid_request" },
+      `Expected ${key} to reject non-string input`,
+    );
+  }
+});
+
 Deno.test("requires first name, last name, and role", () => {
   assertEquals(
     normalizeResourceLeadInput({ ...validLead, role: "" }, validDownload),
@@ -46,9 +77,17 @@ Deno.test("requires first name, last name, and role", () => {
   );
 });
 
-Deno.test("rejects overlong fields before downstream requests", () => {
+Deno.test("rejects overlong lead and download fields before downstream requests", () => {
   assertEquals(
     normalizeResourceLeadInput({ ...validLead, email: "a".repeat(256) }, validDownload),
+    { ok: false, error: "payload_too_large" },
+  );
+  assertEquals(
+    normalizeResourceLeadInput(validLead, { ...validDownload, asset_name: "a".repeat(256) }),
+    { ok: false, error: "payload_too_large" },
+  );
+  assertEquals(
+    normalizeResourceLeadInput(validLead, { ...validDownload, utm_campaign: "a".repeat(101) }),
     { ok: false, error: "payload_too_large" },
   );
 });
