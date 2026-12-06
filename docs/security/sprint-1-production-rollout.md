@@ -17,6 +17,8 @@
 
 ## Required preflight
 
+- Public rate limits now derive the client identity from `cf-connecting-ip`, not the first `x-forwarded-for` value (which can be prepended by a caller). Missing or malformed trusted ingress metadata fails closed with `503`. Before enabling the updated endpoints, verify on the actual hosted Supabase function route that a caller-supplied forged `CF-Connecting-IP` is overwritten by ingress and that the function receives the real client address. Do not fall back to an untrusted forwarding header if this check fails. Local-function tests must supply the trusted ingress header through their test harness.
+
 1. Confirm a fresh Production backup and a recoverable previous website image/commit.
 2. Record the exact currently deployed Edge Function source versions for rollback. Do not export or expose secrets.
 3. Verify required function secrets are present without printing their values. The public endpoints use the project URL, service-role key, and `INGEST_HMAC_SECRET`.
@@ -31,7 +33,7 @@ Deploy all required Edge Functions before deploying the frontend:
 1. **`resource-ingest`** — update the existing public resource/CV ingestion endpoint. Verify the current form fields remain compatible and that rate-limit dependency failures fail closed.
 2. **`post-view`** — deploy the new public endpoint with `verify_jwt=false`. Verify OPTIONS/CORS, invalid slug rejection, oversized-body rejection, and a published public blog slug using an owner-approved test.
 3. **`cms-form-submit`** — deploy the new public endpoint with `verify_jwt=false`. Verify OPTIONS/CORS and invalid-payload rejection first. A successful submission writes to `marketing_leads`; use a synthetic test record only with explicit Production test approval and clean it up afterward.
-4. **`cms-mcp`** — deploy the hardened OAuth implementation with `verify_jwt=false`. This is a compatibility event: existing Manus OAuth client registrations will need to be re-registered/reconnected. Schedule this with the owner and complete an authorization-code + S256 PKCE token-exchange E2E test.
+4. **`cms-mcp`** — before deploying the hardened OAuth implementation, apply the new single-use authorization-code migration in a separately approved SQL window (see below). Then deploy `cms-mcp` with `verify_jwt=false`. This is a compatibility event: existing Manus OAuth client registrations will need to be re-registered/reconnected. Schedule this with the owner and complete an authorization-code + S256 PKCE token-exchange E2E test, including a second exchange attempt that must fail.
 
 The repository's `supabase/config.toml` explicitly sets `verify_jwt=false` for these public endpoints. When deploying through an API/tool rather than the CLI, pass the same setting explicitly.
 
@@ -48,7 +50,11 @@ Only after all four Edge Functions are deployed and the safe smoke tests pass:
 
 ## Database changes — separate controlled window
 
-### A. Restrict `increment_post_view(text)`
+### A. CMS MCP OAuth single-use authorization codes
+
+The OAuth token endpoint previously accepted the same signed authorization code more than once until its five-minute expiry. The prepared migration `20261206130000_cms_oauth_single_use_authorization_codes.sql` adds a private, non-Data-API table and service-role-only RPCs that atomically consume each code once, bound to its client ID and redirect URI. Apply this migration only after migration-history reconciliation and explicit approval, and before deploying the updated `cms-mcp` function. Verify a valid code exchanges once, a replay fails, wrong-client/redirect attempts do not consume a valid code, and expired codes fail. The new table is in `cms_private`; it is not directly exposed through PostgREST.
+
+### B. Restrict `increment_post_view(text)`
 
 Do not apply the prepared revoke migration before the frontend is live and verified; the old frontend may still call the direct RPC. After the new frontend is confirmed to use `post-view`, and after the migration path is reconciled and approved:
 
@@ -56,7 +62,7 @@ Do not apply the prepared revoke migration before the frontend is live and verif
 - Grant EXECUTE to `service_role`.
 - Verify anonymous and authenticated calls fail, service-role calls succeed, and the `post-view` endpoint continues to increment only published/public blog posts.
 
-### B. Move the legacy CMS admin helper
+### C. Move the legacy CMS admin helper
 
 Treat `20261206082000_move_cms_admin_predicate_to_private_schema.sql` as a separate, higher-risk database change. Its SQL/RLS behavior passed the no-cost PostgreSQL 17 synthetic-fixture rehearsal, but it has not been tested against a restored Production schema. Do not apply it until that schema-level rehearsal is complete and the Data API exposed-schema configuration is confirmed directly in the Supabase Dashboard. The owner confirmed that `cms_private` is absent from the Supabase Dashboard's exposed schemas list. Read-only SQL could not independently reveal the effective list, and `cms_private` does not yet exist in Production. After rehearsal, verify:
 
@@ -66,7 +72,7 @@ Treat `20261206082000_move_cms_admin_predicate_to_private_schema.sql` as a separ
 - No admin policy still depends on `public.is_admin()`.
 - The `cms_private` schema is not exposed through the Supabase Data API.
 
-### C. Auth configuration
+### D. Auth configuration
 
 Leaked-password protection is currently disabled. Enable it only in a separate approved change window and test signup, sign-in, and password update/reset flows. It is not part of the SQL migrations in this PR.
 
@@ -79,7 +85,7 @@ Leaked-password protection is currently disabled. Enable it only in a separate a
 
 ## Current blockers
 
-- No rehearsal against a disposable copy of the Production schema has been completed. The synthetic PostgreSQL 17 fixture rehearsal passed, but it does not emulate the full Production schema or Supabase Data API configuration.
+- The OAuth single-use-code migration is prepared but has not been applied; it is required before deploying the updated `cms-mcp` function.\n- The hosted ingress `cf-connecting-ip` spoof-resistance check has not yet been performed.\n- No rehearsal against a disposable copy of the Production schema has been completed. The synthetic PostgreSQL 17 fixture rehearsal passed, but it does not emulate the full Production schema or Supabase Data API configuration.
 - The Supabase migration-history discrepancy remains unresolved for the 25 legacy numbered migrations.
 - The prepared RPC and CMS admin-policy migrations have not been applied.
 - Auth leaked-password protection remains disabled.
