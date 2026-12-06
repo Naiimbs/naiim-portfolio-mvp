@@ -19,6 +19,30 @@ function cors(origin: string | null) {
   };
 }
 
+async function readLimitedBody(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 function respond(body: Record<string, unknown>, status: number, headers: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
@@ -39,8 +63,10 @@ Deno.serve(async (req: Request) => {
     const hmacSecret = Deno.env.get("INGEST_HMAC_SECRET") || "";
     if (!supabaseUrl || !serviceKey || !hmacSecret) return respond({ error: "service_unavailable" }, 503, headers);
 
-    const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).byteLength > 32_768) return respond({ error: "payload_too_large" }, 413, headers);
+    const contentLength = Number(req.headers.get("content-length") || "0");
+    if (contentLength > 32_768) return respond({ error: "payload_too_large" }, 413, headers);
+    const rawBody = await readLimitedBody(req, 32_768);
+    if (rawBody === null) return respond({ error: "payload_too_large" }, 413, headers);
     let payload: unknown;
     try { payload = JSON.parse(rawBody); } catch { return respond({ error: "invalid_json" }, 400, headers); }
 
