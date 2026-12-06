@@ -5,7 +5,7 @@
  */
 export function getTrustedClientIp(req: Request): string | null {
   const value = req.headers.get("cf-connecting-ip")?.trim();
-  if (!value || value.length > 64 || /[\\s,]/.test(value)) return null;
+  if (!value || value.length > 64 || /[\s,]/.test(value)) return null;
   return value;
 }
 
