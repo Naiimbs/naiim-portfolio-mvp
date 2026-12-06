@@ -141,6 +141,50 @@ async function sbWrite(path: string, method: string, body?: unknown): Promise<an
   return text ? JSON.parse(text) : [];
 }
 
+async function storeOAuthAuthorizationCode(input: {
+  codeId: string;
+  clientId: string;
+  redirectUri: string;
+  codeChallenge: string;
+  expiresAt: string;
+}): Promise<boolean> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/store_cms_oauth_authorization_code`, {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      p_code_id: input.codeId,
+      p_client_id: input.clientId,
+      p_redirect_uri: input.redirectUri,
+      p_code_challenge: input.codeChallenge,
+      p_expires_at: input.expiresAt,
+    }),
+  });
+  if (!response.ok) throw new Error(`OAuth code storage failed: ${response.status}`);
+  return await response.json() === true;
+}
+
+async function consumeOAuthAuthorizationCode(input: {
+  codeId: string;
+  clientId: string;
+  redirectUri: string;
+}): Promise<string | null> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consume_cms_oauth_authorization_code`, {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      p_code_id: input.codeId,
+      p_client_id: input.clientId,
+      p_redirect_uri: input.redirectUri,
+    }),
+  });
+  if (!response.ok) throw new Error(`OAuth code consumption failed: ${response.status}`);
+  const rows = await response.json();
+  return Array.isArray(rows) && rows.length === 1 &&
+      typeof rows[0]?.code_challenge === "string"
+    ? rows[0].code_challenge
+    : null;
+}
+
 const RESOURCE_TYPES = ["skill", "template", "document", "figma", "guide", "prompt", "example", "spreadsheet", "file", "reference"];
 const RESOURCE_STATUSES = ["draft", "in_review", "ready", "published", "archived"];
 
@@ -611,7 +655,27 @@ Deno.serve(async (req: Request) => {
       if (g("admin_token") !== MCP_TOKEN) {
         return authorizeForm({ client_id: clientId, redirect_uri, code_challenge: g("code_challenge"), code_challenge_method: g("code_challenge_method"), state: g("state"), scope: g("scope"), resource: g("resource") }, "Invalid admin token.");
       }
-      const code = await signToken({ typ: "code", cid: clientId, cc: g("code_challenge"), ru: redirect_uri, exp: Math.floor(Date.now() / 1000) + 300 });
+      const codeId = crypto.randomUUID();
+      const codeExpiresAt = Math.floor(Date.now() / 1000) + 300;
+      const codeChallenge = g("code_challenge");
+      const stored = await storeOAuthAuthorizationCode({
+        codeId,
+        clientId,
+        redirectUri: redirect_uri,
+        codeChallenge,
+        expiresAt: new Date(codeExpiresAt * 1000).toISOString(),
+      });
+      if (!stored) {
+        return new Response(JSON.stringify({ error: "temporarily_unavailable" }), { status: 503, headers: jhead });
+      }
+      const code = await signToken({
+        typ: "code",
+        jti: codeId,
+        cid: clientId,
+        cc: codeChallenge,
+        ru: redirect_uri,
+        exp: codeExpiresAt,
+      });
       const sep = redirect_uri.includes("?") ? "&" : "?";
       const loc = `${redirect_uri}${sep}code=${encodeURIComponent(code)}${g("state") ? `&state=${encodeURIComponent(g("state"))}` : ""}`;
       return new Response(null, { status: 302, headers: { ...CORS, Location: loc } });
@@ -631,11 +695,31 @@ Deno.serve(async (req: Request) => {
     if (!registeredClient || codePayload.cid !== params.client_id || !params.redirect_uri || codePayload.ru !== params.redirect_uri || !registeredClient.redirect_uris.includes(params.redirect_uri)) {
       return new Response(JSON.stringify({ error: "invalid_grant", error_description: "client_id or redirect_uri mismatch" }), { status: 400, headers: jhead });
     }
-    if (codePayload.cc) {
-      const challenge = await sha256b64url(params.code_verifier || "");
-      if (challenge !== codePayload.cc) return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE failed" }), { status: 400, headers: jhead });
+    if (
+      typeof codePayload.jti !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codePayload.jti) ||
+      typeof codePayload.cc !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/.test(codePayload.cc)
+    ) {
+      return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
     }
-    const access = await signToken({ typ: "access", exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 90 });
+    const challenge = await sha256b64url(params.code_verifier || "");
+    if (challenge !== codePayload.cc) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE failed" }), { status: 400, headers: jhead });
+    }
+    const consumedChallenge = await consumeOAuthAuthorizationCode({
+      codeId: codePayload.jti,
+      clientId: params.client_id,
+      redirectUri: params.redirect_uri,
+    });
+    if (!consumedChallenge || consumedChallenge !== codePayload.cc) {
+      return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
+    }
+    const access = await signToken({
+      typ: "access",
+      cid: params.client_id,
+      exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 90,
+    });
     return new Response(JSON.stringify({ access_token: access, token_type: "Bearer", expires_in: 60 * 60 * 24 * 90 }), { headers: jhead });
   }
 
