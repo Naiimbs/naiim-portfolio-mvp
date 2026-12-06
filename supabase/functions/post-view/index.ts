@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
+import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 import { isValidPublicBlogSlug, readLimitedBody } from "../_shared/post-view.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -60,8 +60,8 @@ Deno.serve(async (req: Request) => {
     const slug = (payload as { slug?: unknown } | null)?.slug;
     if (!isValidPublicBlogSlug(slug)) return json({ error: "invalid_slug" }, 400, cors);
 
-    const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const ipHash = await hashRateLimitIdentifier(hmacSecret, rawIp);
+    const rawIp = getTrustedClientIp(req);
+    if (!rawIp) return json({ error: "rate_limit_unavailable" }, 503, cors);
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
