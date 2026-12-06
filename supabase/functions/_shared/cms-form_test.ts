@@ -21,3 +21,25 @@ Deno.test("rejects missing name, invalid email, and oversized field collections"
   const values = Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`field${i}`, "x"]));
   assertEquals(normalizeCmsFormPayload({ values }).ok, false);
 });
+
+Deno.test("does not persist credential-like fields or nested objects", () => {
+  const result = normalizeCmsFormPayload({
+    values: {
+      email: "user@example.com",
+      name: "Test User",
+      password: "not-to-store",
+      api_token: "not-to-store",
+      interests: ["design", "product"],
+    },
+  });
+  assertEquals(result.ok, true);
+  if (result.ok) {
+    const fields = result.value.metadata.fields as Record<string, unknown>;
+    assertEquals("password" in fields, false);
+    assertEquals("api_token" in fields, false);
+    assertEquals(fields.interests, ["design", "product"]);
+  }
+  assertEquals(normalizeCmsFormPayload({
+    values: { email: "user@example.com", name: "Test User", nested: { key: "value" } },
+  }).ok, false);
+});
