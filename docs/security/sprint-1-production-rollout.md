@@ -58,7 +58,7 @@ Do not apply the prepared revoke migration before the frontend is live and verif
 
 ### B. Move the legacy CMS admin helper
 
-Treat `20261206082000_move_cms_admin_predicate_to_private_schema.sql` as a separate, higher-risk database change. Do not apply it until it has been rehearsed against a disposable database and the exposed-schema configuration is confirmed. After rehearsal, verify:
+Treat `20261206082000_move_cms_admin_predicate_to_private_schema.sql` as a separate, higher-risk database change. Its SQL/RLS behavior passed the no-cost PostgreSQL 17 synthetic-fixture rehearsal, but it has not been tested against a restored Production schema. Do not apply it until that schema-level rehearsal is complete and the Data API exposed-schema configuration is confirmed directly in the Supabase Dashboard. The read-only SQL inspection could not reveal the effective exposed-schema list; `cms_private` does not yet exist in Production, and missing `pgrst.db_schemas` settings are not proof that it is excluded. After rehearsal, verify:
 
 - Anonymous published-content reads still work.
 - Authenticated profile self-read still works.
@@ -79,7 +79,7 @@ Leaked-password protection is currently disabled. Enable it only in a separate a
 
 ## Current blockers
 
-- No isolated database rehearsal has been completed.
+- No rehearsal against a disposable copy of the Production schema has been completed. The synthetic PostgreSQL 17 fixture rehearsal passed, but it does not emulate the full Production schema or Supabase Data API configuration.
 - The Supabase migration-history discrepancy remains unresolved for the 25 legacy numbered migrations.
 - The prepared RPC and CMS admin-policy migrations have not been applied.
 - Auth leaked-password protection remains disabled.
