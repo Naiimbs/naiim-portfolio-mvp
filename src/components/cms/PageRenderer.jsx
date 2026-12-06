@@ -7,6 +7,18 @@ import { computeSectionStyleObject, scopeCustomCss } from './styleSystem';
 import { getLayoutContainerStyle, resolveResponsiveColumns } from './layoutSystem';
 import { localizeConfig } from '../../utils/localizeConfig';
 
+function getLocalizedColumnSlot(section, localizedConfig, columnIndex) {
+  const baseSlot = section?.config?.columnSlots?.[columnIndex];
+  const translatedSlot = localizedConfig?.columnSlots?.[columnIndex];
+  if (!baseSlot) return translatedSlot || null;
+  if (!translatedSlot) return baseSlot;
+  return {
+    ...baseSlot,
+    ...translatedSlot,
+    config: { ...(baseSlot.config || {}), ...(translatedSlot.config || {}) },
+  };
+}
+
 /**
  * Generic Page Renderer for Site-Wide CMS.
  *
@@ -69,13 +81,13 @@ export default function PageRenderer({
   const displaySections = sections
     .filter((sec) => sec && (isEditorMode || sec.is_visible !== false))
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-  const pageTranslation = page.metadata?.i18n?.[lang] || page.i18n?.[lang] || {};
+  const pageTranslation = page.metadata?.i18n?.[lang] || page.i18n?.[lang] || page.registryEntry?.metadata?.i18n?.[lang] || {};
   const localizedPageTitle = pageTranslation.title || page.title || 'Naïm Bsili — Portfolio';
   const localizedSeoTitle = pageTranslation.seo_title || pageTranslation.title || page.seo_title || localizedPageTitle;
   const localizedSeoDescription = pageTranslation.seo_description || pageTranslation.description || page.seo_description || page.description;
 
   return (
-    <div className={`cms-page-wrapper page-template-${page.template || 'default'}`}>
+    <div className={`cms-page-wrapper page-template-${page.template || 'default'} ${page.slug === 'services' ? 'services-page-content' : ''}`}>
       <Helmet>
         <title>{localizedSeoTitle}</title>
         {localizedSeoDescription && <meta name="description" content={localizedSeoDescription} />}
@@ -259,13 +271,14 @@ export default function PageRenderer({
                     <div
                       className={`cms-canvas-section-body ${customClass || ''}`}
                       data-section-id={sec.id}
+                      id={sec.config?.anchorId || undefined}
                       style={combinedSectionStyles}
                     >
                       {scopedCss && <style dangerouslySetInnerHTML={{ __html: scopedCss }} />}
                       {needsGridWrapper && layoutGridStyle ? (
                         <div className="cms-layout-grid-container" style={layoutGridStyle}>
                           {resolvedCols.map((span, colIdx) => {
-                            const colSlot = sec.config?.columnSlots?.[colIdx];
+                            const colSlot = getLocalizedColumnSlot(sec, localizedConfig, colIdx);
                             if (colSlot && colSlot.type) {
                               const SlotComp = getSectionComponent(colSlot.type);
                               if (SlotComp) {
@@ -331,13 +344,14 @@ export default function PageRenderer({
                 key={sec.id || idx}
                 className={customClass || undefined}
                 data-section-id={sec.id}
+                id={sec.config?.anchorId || undefined}
                 style={combinedSectionStyles}
               >
                 {scopedCss && <style dangerouslySetInnerHTML={{ __html: scopedCss }} />}
                 {needsGridWrapper && layoutGridStyle ? (
                   <div className="cms-layout-grid-container" style={layoutGridStyle}>
                     {resolvedCols.map((span, colIdx) => {
-                      const colSlot = sec.config?.columnSlots?.[colIdx];
+                      const colSlot = getLocalizedColumnSlot(sec, localizedConfig, colIdx);
                       if (colSlot && colSlot.type) {
                         const SlotComp = getSectionComponent(colSlot.type);
                         if (SlotComp) {

@@ -1,0 +1,389 @@
+/* Premium, editorial services page styles. All rules are scoped to CMS section classes. */
+.services-hero {
+  background: #f0f4ef;
+  border-bottom: 1px solid var(--line, #dfe7e4);
+}
+.services-hero .cms-section-text {
+  padding-block: clamp(5rem, 10vw, 9.5rem) !important;
+}
+.services-hero .container,
+.services-page-intro .container,
+.services-engagement-title .container,
+.services-capabilities-title .container,
+.services-method-intro .container,
+.services-stack-title .container,
+.services-work-title .container,
+.services-training .container,
+.services-rate .container,
+.services-final-cta .container {
+  max-width: 1240px;
+}
+.services-hero .cms-text-content {
+  max-width: 70rem;
+  margin-inline: 0;
+}
+.services-hero .cms-text-content h1 {
+  max-width: 12ch;
+  margin: 0 0 1.8rem;
+  color: var(--ink, #10242a);
+  font: 600 clamp(3.1rem, 7.2vw, 7.25rem)/0.98 "Space Grotesk", "DM Sans", sans-serif;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.services-hero .cms-text-content h1 em {
+  color: var(--green, #087f66);
+  font-style: normal;
+}
+.services-hero .cms-text-content p:first-of-type {
+  max-width: 49rem;
+  margin-block: 0 2rem;
+  color: var(--ink-soft, #42545a);
+  font-size: clamp(1.08rem, 1.55vw, 1.35rem);
+  line-height: 1.72;
+}
+.services-hero .cms-text-content p:last-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+.services-hero .cms-text-content a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid var(--green, #087f66);
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.services-hero .cms-text-content a:first-child,
+.services-final-cta .cms-text-content a:first-child {
+  color: #fff;
+  background: var(--green, #087f66);
+}
+.services-hero .cms-text-content a:last-child {
+  color: var(--green-dark, #075b4b);
+  background: transparent;
+}
+.services-hero .cms-text-content a:hover,
+.services-final-cta .cms-text-content a:hover {
+  transform: translateY(-2px);
+}
+.services-hero .cms-text-content a:focus-visible,
+.services-final-cta .cms-text-content a:focus-visible,
+.services-page-content a:focus-visible {
+  outline: 3px solid #eab52e;
+  outline-offset: 3px;
+}
+
+.services-page-intro .cms-section-text,
+.services-engagement-title .cms-section-text,
+.services-capabilities-title .cms-section-text,
+.services-method-intro .cms-section-text,
+.services-stack-title .cms-section-text,
+.services-work-title .cms-section-text {
+  padding-block: clamp(3rem, 6vw, 5rem) 1rem !important;
+}
+.services-page-intro .cms-text-content,
+.services-engagement-title .cms-text-content,
+.services-capabilities-title .cms-text-content,
+.services-method-intro .cms-text-content,
+.services-stack-title .cms-text-content,
+.services-work-title .cms-text-content {
+  max-width: 53rem;
+  margin-inline: 0;
+}
+.services-page-content .cms-section-heading,
+.services-page-content .cms-text-content h2 {
+  color: var(--ink, #10242a);
+  font: 600 clamp(1.8rem, 3.5vw, 3.1rem)/1.08 "Space Grotesk", "DM Sans", sans-serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.services-page-content .cms-text-content h3 {
+  color: var(--ink, #10242a);
+  font: 600 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 "Space Grotesk", "DM Sans", sans-serif;
+  letter-spacing: -0.025em;
+}
+.services-page-content .cms-text-content p,
+.services-page-content .cms-text-content li {
+  color: var(--ink-soft, #42545a);
+  line-height: 1.75;
+}
+.services-page-content .cms-text-content ul {
+  padding-inline-start: 1.2rem;
+}
+.services-page-content .cms-text-content a:not(.services-hero a):not(.services-final-cta a) {
+  color: var(--green-dark, #075b4b);
+  text-decoration: underline;
+  text-decoration-color: rgba(8, 127, 102, 0.42);
+  text-underline-offset: 0.2em;
+}
+.services-page-content .text-uppercase.tracking-wider {
+  color: var(--green, #087f66) !important;
+  letter-spacing: 0.12em;
+}
+
+.services-engagement-grid,
+.services-capabilities-grid-a,
+.services-capabilities-grid-b,
+.services-method-grid,
+.services-stack-grid,
+.services-work-grid {
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+.services-engagement-grid .cms-layout-grid-container,
+.services-capabilities-grid-a .cms-layout-grid-container,
+.services-capabilities-grid-b .cms-layout-grid-container,
+.services-method-grid .cms-layout-grid-container,
+.services-stack-grid .cms-layout-grid-container,
+.services-work-grid .cms-layout-grid-container {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.services-engagement-grid .cms-layout-grid-container > div,
+.services-capabilities-grid-a .cms-layout-grid-container > div,
+.services-capabilities-grid-b .cms-layout-grid-container > div,
+.services-method-grid .cms-layout-grid-container > div,
+.services-stack-grid .cms-layout-grid-container > div,
+.services-work-grid .cms-layout-grid-container > div {
+  min-width: 0;
+  border-top: 2px solid var(--green, #087f66);
+}
+.services-engagement-grid .cms-section-text,
+.services-capabilities-grid-a .cms-section-text,
+.services-capabilities-grid-b .cms-section-text,
+.services-method-grid .cms-section-text,
+.services-stack-grid .cms-section-text,
+.services-work-grid .cms-section-text {
+  height: 100%;
+  padding-block: 1.35rem 2.25rem !important;
+}
+.services-engagement-grid .cms-section-text > .container,
+.services-capabilities-grid-a .cms-section-text > .container,
+.services-capabilities-grid-b .cms-section-text > .container,
+.services-method-grid .cms-section-text > .container,
+.services-stack-grid .cms-section-text > .container,
+.services-work-grid .cms-section-text > .container {
+  width: 100%;
+  max-width: none;
+  padding-inline: 0;
+}
+.services-engagement-grid .cms-section-heading,
+.services-capabilities-grid-a .cms-section-heading,
+.services-capabilities-grid-b .cms-section-heading,
+.services-method-grid .cms-section-heading,
+.services-stack-grid .cms-section-heading,
+.services-work-grid .cms-section-heading {
+  margin-bottom: 0.8rem !important;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem) !important;
+}
+.services-engagement-grid .cms-text-content p,
+.services-capabilities-grid-a .cms-text-content p,
+.services-capabilities-grid-b .cms-text-content p,
+.services-method-grid .cms-text-content p,
+.services-stack-grid .cms-text-content p,
+.services-work-grid .cms-text-content p {
+  margin-bottom: 0.85rem;
+  font-size: 0.99rem;
+}
+.services-engagement-grid .cms-layout-grid-container {
+  row-gap: 1.5rem !important;
+}
+.services-capabilities-grid-a,
+.services-method-intro,
+.services-stack-title,
+.services-work-title,
+.services-training {
+  background: #f7f8f5;
+}
+.services-capabilities-grid-b {
+  background: #f7f8f5;
+}
+.services-capabilities-title .cms-section-text {
+  padding-bottom: 1.5rem !important;
+}
+.services-method-grid .cms-layout-grid-container > div {
+  border-top-width: 1px;
+  border-color: rgba(16, 36, 42, 0.22);
+}
+.services-method-grid .cms-section-heading {
+  color: var(--green, #087f66) !important;
+  font-size: clamp(1.25rem, 2.15vw, 1.8rem) !important;
+}
+.services-method-grid .cms-text-content p {
+  max-width: 24rem;
+}
+.services-stack-grid .cms-layout-grid-container > div {
+  border-top-color: rgba(16, 36, 42, 0.22);
+}
+.services-work-grid .cms-layout-grid-container > div {
+  border-top-color: rgba(16, 36, 42, 0.22);
+}
+.services-training .cms-section-text {
+  padding-block: clamp(3rem, 6vw, 5rem) !important;
+}
+.services-training .cms-text-content {
+  max-width: 54rem;
+}
+.services-rate .cms-section-text {
+  padding-block: clamp(3rem, 6vw, 5rem) !important;
+}
+.services-rate .cms-text-content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  max-width: 100%;
+}
+.services-rate .cms-text-content h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+.services-rate .cms-text-content h3 {
+  margin: 0;
+  color: var(--green, #087f66);
+  font: 600 clamp(2.6rem, 6vw, 5.1rem)/1 "Space Grotesk", "DM Sans", sans-serif;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.services-rate .cms-text-content h3 + p {
+  max-width: 38rem;
+  margin: 0;
+}
+.services-final-cta {
+  color: white;
+  background: var(--green, #087f66);
+}
+.services-final-cta .cms-section-text {
+  padding-block: clamp(4rem, 8vw, 7rem) !important;
+}
+.services-final-cta .cms-text-content {
+  max-width: 58rem;
+  margin-inline: 0;
+}
+.services-final-cta .cms-section-heading,
+.services-final-cta .cms-text-content h2,
+.services-final-cta .cms-text-content h3,
+.services-final-cta .cms-text-content p {
+  color: #fff;
+}
+.services-final-cta .cms-text-content p {
+  max-width: 43rem;
+  font-size: 1.08rem;
+}
+.services-final-cta .cms-text-content a:first-child {
+  color: var(--green-dark, #075b4b);
+  border-color: #fff;
+  background: #fff;
+}
+.services-final-cta .cms-text-content a:last-child {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+[dir="rtl"] .services-page-content {
+  text-align: right;
+}
+[dir="rtl"] .services-page-content .cms-text-content h1,
+[dir="rtl"] .services-page-content .cms-text-content h2,
+[dir="rtl"] .services-page-content .cms-text-content h3 {
+  font-family: system-ui, "Noto Sans Arabic", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  letter-spacing: 0;
+}
+[dir="rtl"] .services-hero .cms-text-content h1 {
+  line-height: 1.3;
+  max-width: 14ch;
+}
+[dir="rtl"] .services-hero .cms-text-content p:last-of-type {
+  justify-content: flex-start;
+}
+[dir="rtl"] .services-method-grid .cms-text-content p,
+[dir="rtl"] .services-work-grid .cms-text-content p {
+  text-align: right;
+}
+
+@media (max-width: 991.98px) {
+  .services-engagement-grid .cms-layout-grid-container,
+  .services-capabilities-grid-a .cms-layout-grid-container,
+  .services-capabilities-grid-b .cms-layout-grid-container {
+    row-gap: 1.15rem !important;
+  }
+  .services-rate .cms-text-content {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .services-rate .cms-text-content h3 + p {
+    max-width: 46rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .services-hero .cms-section-text {
+    padding-block: 4.25rem !important;
+  }
+  .services-hero .cms-text-content h1 {
+    font-size: clamp(2.7rem, 13vw, 4.35rem);
+    letter-spacing: -0.055em;
+  }
+  .services-hero .cms-text-content p:last-of-type {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .services-hero .cms-text-content a {
+    width: 100%;
+  }
+  .services-engagement-grid,
+  .services-capabilities-grid-a,
+  .services-capabilities-grid-b,
+  .services-method-grid,
+  .services-stack-grid,
+  .services-work-grid {
+    padding-inline: 1rem;
+  }
+  .services-rate .cms-text-content h3 {
+    white-space: normal;
+  }
+  [dir="rtl"] .services-hero .cms-text-content h1 {
+    font-size: clamp(2.45rem, 11vw, 3.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-hero .cms-text-content a,
+  .services-final-cta .cms-text-content a {
+    transition: none;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .services-engagement-grid .cms-layout-grid-container > div,
+  .services-capabilities-grid-a .cms-layout-grid-container > div,
+  .services-capabilities-grid-b .cms-layout-grid-container > div,
+  .services-method-grid .cms-layout-grid-container > div,
+  .services-stack-grid .cms-layout-grid-container > div,
+  .services-work-grid .cms-layout-grid-container > div {
+    grid-column: span 6 !important;
+  }
+  .services-engagement-grid .cms-layout-grid-container > div:last-child,
+  .services-capabilities-grid-a .cms-layout-grid-container > div:last-child,
+  .services-capabilities-grid-b .cms-layout-grid-container > div:last-child {
+    grid-column: span 12 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .services-engagement-grid .cms-layout-grid-container > div,
+  .services-capabilities-grid-a .cms-layout-grid-container > div,
+  .services-capabilities-grid-b .cms-layout-grid-container > div,
+  .services-method-grid .cms-layout-grid-container > div,
+  .services-stack-grid .cms-layout-grid-container > div,
+  .services-work-grid .cms-layout-grid-container > div {
+    grid-column: span 12 !important;
+  }
+}
