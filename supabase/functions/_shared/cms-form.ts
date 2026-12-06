@@ -28,17 +28,28 @@ export function normalizeCmsFormPayload(payload: CmsFormPayload): CmsFormResult 
   }
 
   const entries = Object.entries(payload.values as Record<string, unknown>);
-  if (entries.length > 50 || entries.some(([key]) => !key || key.length > 100)) {
+  if (entries.length > 50 || entries.some(([key, value]) =>
+    !key || key.length > 100 ||
+    (value !== null && typeof value === "object" &&
+      (!Array.isArray(value) || value.some((item) => item !== null && typeof item === "object")))
+  )) {
     return { ok: false, error: "invalid_payload" };
   }
   let serialized: string;
   try { serialized = JSON.stringify(payload.values); } catch { return { ok: false, error: "invalid_payload" }; }
   if (serialized.length > 20_000) return { ok: false, error: "invalid_payload" };
 
-  const values = Object.fromEntries(entries.map(([key, value]) => [
-    key.slice(0, 100),
-    typeof value === "string" ? value.trim().slice(0, 4000) : value,
-  ]));
+  // Do not persist fields that look like credentials or payment secrets.
+  const values = Object.fromEntries(entries
+    .filter(([key]) => !/(password|passcode|secret|token|authorization|card.?number|cvv|cvc|ssn)/i.test(key))
+    .map(([key, value]) => [
+      key.slice(0, 100),
+      typeof value === "string"
+        ? value.trim().slice(0, 4000)
+        : Array.isArray(value)
+          ? value.filter((item) => ["string", "number", "boolean"].includes(typeof item)).slice(0, 100)
+          : value,
+    ]));
   const email = text(values.email || values.f_email, 255).toLowerCase();
   if (!EMAIL_PATTERN.test(email) || DISPOSABLE_DOMAINS.has(email.split("@")[1])) {
     return { ok: false, error: "invalid_email" };
