@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
+import { normalizeResourceLeadInput } from "../_shared/resource-ingest.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -272,31 +273,49 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (
-      !lead ||
-      !lead.email ||
-      !lead.name ||
-      !download ||
-      !download.resource_slug
-    ) {
-      return new Response(
-        JSON.stringify({
-          error: "invalid_request",
-          message: "Missing required fields",
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
-        },
-      );
+    const normalizedInput = normalizeResourceLeadInput(lead, download);
+    if (!normalizedInput.ok) {
+      const status = normalizedInput.error === "missing_profile" ? 422
+        : normalizedInput.error === "payload_too_large" ? 413
+        : 400;
+      return new Response(JSON.stringify({
+        error: normalizedInput.error,
+        message: normalizedInput.error === "missing_profile"
+          ? "First name, last name, and role are required."
+          : normalizedInput.error === "payload_too_large"
+          ? "Payload field exceeds the allowed length."
+          : "Missing or invalid required fields.",
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status,
+      });
     }
 
-    // Normalize
-    const email = lead.email.trim().toLowerCase();
-    const name = lead.name.trim();
-    const role = lead.role ? lead.role.trim() : null;
-    const company = lead.company ? lead.company.trim() : null;
-    const resourceSlug = download.resource_slug.trim();
+    const {
+      email,
+      name,
+      role,
+      company,
+      resourceSlug,
+      marketingConsent,
+      source,
+    } = normalizedInput.value;
+
+    // Apply the IP limit before external DNS email validation to prevent
+    // untrusted requests from triggering unlimited outbound verification calls.
+    const ipRateLimit = await checkPublicActionRateLimit(req, "lead_and_download");
+    if (ipRateLimit.unavailable) {
+      return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 503,
+      });
+    }
+    if (!ipRateLimit.allowed) {
+      return new Response(JSON.stringify({ error: "rate_limited" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "600" },
+        status: 429,
+      });
+    }
 
     const emailValidation = await validateEmailAddress(email);
     if (!emailValidation.valid) {
@@ -304,27 +323,6 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 422,
       });
-    }
-
-    // The browser must never be trusted to assert that an email is already known.
-    if (!lead.first_name?.trim() || !lead.last_name?.trim() || !role) {
-      return new Response(JSON.stringify({ error: "missing_profile", message: "First name, last name, and role are required." }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 422,
-      });
-    }
-
-    if (email.length > 255 || name.length > 255) {
-      return new Response(
-        JSON.stringify({
-          error: "invalid_request",
-          message: "Payload too large",
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 413,
-        },
-      );
     }
 
     // Initialize Supabase admin client using service_role key
@@ -338,90 +336,18 @@ Deno.serve(async (req) => {
       },
     });
 
-    // Hash email or IP for rate limiting
-    // Note: Edge functions on Supabase reside behind a trusted gateway proxy.
-    // x-forwarded-for may contain multiple IPs if passed through multiple proxies.
-    // Taking the first IP or raw string.
-    const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-
-    // HMAC-SHA256 for IP hashing
     const secret = Deno.env.get("INGEST_HMAC_SECRET");
     if (!secret) {
       console.error("CRITICAL: INGEST_HMAC_SECRET environment variable is missing.");
-      return new Response(
-        JSON.stringify({ success: false, error: "server_configuration_error" }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 500,
-        },
-      );
+      return new Response(JSON.stringify({ success: false, error: "server_configuration_error" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
     }
-
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(secret);
-    const ipData = encoder.encode(rawIp);
-
-    const cryptoKey = await crypto.subtle.importKey(
-      "raw",
-      keyData,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"],
-    );
-
-    const signature = await crypto.subtle.sign("HMAC", cryptoKey, ipData);
-    const hashArray = Array.from(new Uint8Array(signature));
-    const hashedIp = hashArray
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
 
     const hashedEmail = await hashRateLimitIdentifier(secret, email);
     const rlKey = `rl_email_${hashedEmail}`;
-    const rlIpKey = `rl_ip_${hashedIp}`;
-
     const now = new Date().toISOString();
-
-    // Rate Limiting
-    const { data: rlData, error: rlError } = await supabaseAdmin.rpc(
-      "check_rate_limit",
-      {
-        p_key: rlIpKey,
-        p_limit: 10,
-        p_window_minutes: 10,
-      },
-    );
-
-    if (rlError) {
-      console.error("Rate limit check failed:", rlError);
-      return new Response(
-        JSON.stringify({ success: false, error: "rate_limit_unavailable" }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 503,
-        },
-      );
-    }
-
-    if (typeof rlData !== "boolean") {
-      console.error("Unexpected rate limit result:", rlData);
-      return new Response(
-        JSON.stringify({ success: false, error: "rate_limit_unavailable" }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 503,
-        },
-      );
-    }
-
-    if (rlData === false) {
-      return new Response(
-        JSON.stringify({ success: false, error: "rate_limited" }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 429,
-        },
-      );
-    }
 
     // Also check email rate limit
     const { data: rlEmailData, error: rlEmailError } = await supabaseAdmin.rpc(
@@ -505,9 +431,7 @@ Deno.serve(async (req) => {
           marketing_consent: consentGranted,
           consent_at: consentAt,
           last_seen_at: now,
-          source: lead.source
-            ? lead.source.substring(0, 50)
-            : "resource_download",
+          source,
         },
         { onConflict: "email" },
       )
