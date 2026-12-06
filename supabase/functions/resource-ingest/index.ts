@@ -418,8 +418,8 @@ Deno.serve(async (req) => {
 
     // 2. Upsert Lead
     let leadId = null;
-    const consentGranted = lead.marketing_consent === true || Boolean(existingConsent?.marketing_consent);
-    const consentAt = lead.marketing_consent === true ? now : (existingConsent?.consent_at || null);
+    const consentGranted = marketingConsent || Boolean(existingConsent?.marketing_consent);
+    const consentAt = marketingConsent ? now : (existingConsent?.consent_at || null);
     const { data: upsertedLead, error: leadUpsertError } = await supabaseAdmin
       .from("marketing_leads")
       .upsert(
