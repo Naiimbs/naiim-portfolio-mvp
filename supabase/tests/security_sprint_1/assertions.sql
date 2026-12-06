@@ -46,6 +46,18 @@ BEGIN
   IF NOT has_function_privilege('service_role','public.increment_post_view(text)','EXECUTE') THEN
     RAISE EXCEPTION 'service_role cannot execute increment_post_view';
   END IF;
+  IF has_function_privilege('anon','public.store_cms_oauth_authorization_code(uuid,text,text,text,timestamp with time zone)','EXECUTE')
+    OR has_function_privilege('authenticated','public.store_cms_oauth_authorization_code(uuid,text,text,text,timestamp with time zone)','EXECUTE')
+    OR has_function_privilege('anon','public.consume_cms_oauth_authorization_code(uuid,text,text)','EXECUTE')
+    OR has_function_privilege('authenticated','public.consume_cms_oauth_authorization_code(uuid,text,text)','EXECUTE')
+  THEN
+    RAISE EXCEPTION 'untrusted roles can execute CMS OAuth code RPCs';
+  END IF;
+  IF NOT has_function_privilege('service_role','public.store_cms_oauth_authorization_code(uuid,text,text,text,timestamp with time zone)','EXECUTE')
+    OR NOT has_function_privilege('service_role','public.consume_cms_oauth_authorization_code(uuid,text,text)','EXECUTE')
+  THEN
+    RAISE EXCEPTION 'service_role cannot execute CMS OAuth code RPCs';
+  END IF;
 END
 $catalog$;
 
@@ -133,6 +145,14 @@ BEGIN
     'https://client.example/callback'
   );
   IF FOUND THEN RAISE EXCEPTION 'wrong client unexpectedly consumed OAuth code'; END IF;
+
+  SELECT code_challenge INTO challenge
+  FROM public.consume_cms_oauth_authorization_code(
+    test_id,
+    'test-client',
+    'https://attacker.example/callback'
+  );
+  IF FOUND THEN RAISE EXCEPTION 'wrong redirect URI unexpectedly consumed OAuth code'; END IF;
 
   SELECT code_challenge INTO challenge
   FROM public.consume_cms_oauth_authorization_code(
