@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -62,6 +63,70 @@ function errorMessage(reason: string | null) {
   return "Please provide a valid email address.";
 }
 
+
+async function readLimitedBody(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
+async function checkRateLimitKey(supabaseAdmin: any, key: string, limit: number, windowMinutes: number) {
+  const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
+    p_key: key,
+    p_limit: limit,
+    p_window_minutes: windowMinutes,
+  });
+  if (error || typeof data !== "boolean") return { allowed: false, unavailable: true };
+  return { allowed: data, unavailable: false };
+}
+
+async function checkPublicActionRateLimit(req: Request, action: string) {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const secret = Deno.env.get("INGEST_HMAC_SECRET");
+  if (!supabaseUrl || !supabaseServiceKey || !secret) return { allowed: false, unavailable: true };
+
+  const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const hashedIp = await hashRateLimitIdentifier(secret, rawIp);
+  const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  return checkRateLimitKey(supabaseAdmin, `rl_public_${action}_ip_${hashedIp}`, 10, 10);
+}
+
+async function checkPublicEmailRateLimit(email: string, action: string) {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const secret = Deno.env.get("INGEST_HMAC_SECRET");
+  if (!supabaseUrl || !supabaseServiceKey || !secret) return { allowed: false, unavailable: true };
+
+  const hashedEmail = await hashRateLimitIdentifier(secret, email);
+  const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  return checkRateLimitKey(supabaseAdmin, `rl_public_${action}_email_${hashedEmail}`, 5, 60);
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
@@ -92,15 +157,59 @@ Deno.serve(async (req) => {
         status: 413,
       });
     }
-    const payload = await req.json();
-    const { action, lead, download } = payload;
+    const rawBody = await readLimitedBody(req, 32_768);
+    if (rawBody === null) {
+      return new Response(JSON.stringify({ error: "payload_too_large" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 413,
+      });
+    }
+    let payload: any;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return new Response(JSON.stringify({ error: "invalid_json" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+    const { action, lead, download } = payload || {};
+
+    // CV downloads are limited by IP and normalized email. Resource submissions
+    // have their own IP + email limits below.
+    if (action === "cv_download") {
+      const rateLimit = await checkPublicActionRateLimit(req, action);
+      if (rateLimit.unavailable) {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
+        });
+      }
+      if (!rateLimit.allowed) {
+        return new Response(JSON.stringify({ error: "rate_limited" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "600" }, status: 429,
+        });
+      }
+    }
 
     if (action === "cv_download") {
-      const validation = await validateEmailAddress(payload.email);
+      const candidateEmail = String(payload.email || "").trim().toLowerCase();
+      const validation = await validateEmailAddress(candidateEmail);
       if (!validation.valid) {
         return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 422,
+        });
+      }
+
+      const emailRateLimit = await checkPublicEmailRateLimit(validation.email, "cv_download");
+      if (emailRateLimit.unavailable) {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
+        });
+      }
+      if (!emailRateLimit.allowed) {
+        return new Response(JSON.stringify({ error: "rate_limited" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "3600" }, status: 429,
         });
       }
 
@@ -109,15 +218,23 @@ Deno.serve(async (req) => {
       const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } });
       const now = new Date().toISOString();
       const email = validation.email;
+      const { data: existingConsent, error: consentLookupError } = await supabaseAdmin
+        .from("marketing_leads")
+        .select("name, role, company, marketing_consent, consent_at")
+        .eq("email", email)
+        .maybeSingle();
+      if (consentLookupError) throw consentLookupError;
+      const consentGranted = payload.marketing_consent === true || Boolean(existingConsent?.marketing_consent);
+      const consentAt = payload.marketing_consent === true ? now : (existingConsent?.consent_at || null);
       const { data: lead, error: leadError } = await supabaseAdmin
         .from("marketing_leads")
         .upsert({
           email,
-          name: email,
-          role: null,
-          company: null,
-          marketing_consent: Boolean(payload.marketing_consent),
-          consent_at: payload.marketing_consent ? now : null,
+          name: existingConsent?.name || email,
+          role: existingConsent?.role || null,
+          company: existingConsent?.company || null,
+          marketing_consent: consentGranted,
+          consent_at: consentAt,
           last_seen_at: now,
           source: "cv_download",
         }, { onConflict: "email" })
@@ -143,37 +260,6 @@ Deno.serve(async (req) => {
     }
 
     if (action !== "lead_and_download") {
-      if (action === "check_lead") {
-        const validation = await validateEmailAddress(payload.email);
-        if (!validation.valid) {
-          return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 422,
-          });
-        }
-
-        const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-        const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-          auth: { autoRefreshToken: false, persistSession: false },
-        });
-        const { data: lead, error: leadError } = await supabaseAdmin
-          .from("marketing_leads")
-          .select("id, name, role, company")
-          .eq("email", validation.email)
-          .limit(1)
-          .maybeSingle();
-
-        if (leadError) throw leadError;
-        return new Response(JSON.stringify({
-          known: Boolean(lead),
-          lead: lead || null,
-        }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 200,
-        });
-      }
-
       return new Response(
         JSON.stringify({
           error: "invalid_request",
@@ -220,8 +306,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!lead.known_lead && (!lead.first_name?.trim() || !lead.last_name?.trim() || !role)) {
-      return new Response(JSON.stringify({ error: "missing_profile", message: "First name, last name, and role are required for a new email." }), {
+    // The browser must never be trusted to assert that an email is already known.
+    if (!lead.first_name?.trim() || !lead.last_name?.trim() || !role) {
+      return new Response(JSON.stringify({ error: "missing_profile", message: "First name, last name, and role are required." }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 422,
       });
@@ -288,7 +375,8 @@ Deno.serve(async (req) => {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    const rlKey = `rl_${email}`;
+    const hashedEmail = await hashRateLimitIdentifier(secret, email);
+    const rlKey = `rl_email_${hashedEmail}`;
     const rlIpKey = `rl_ip_${hashedIp}`;
 
     const now = new Date().toISOString();
@@ -394,10 +482,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Preserve an existing opt-in unless the visitor explicitly grants consent.
+    const { data: existingConsent, error: consentLookupError } = await supabaseAdmin
+      .from("marketing_leads")
+      .select("marketing_consent, consent_at")
+      .eq("email", email)
+      .maybeSingle();
+    if (consentLookupError) throw consentLookupError;
+
     // 2. Upsert Lead
-    // Using Postgres ON CONFLICT requires the unique constraint on email.
-    // Supabase JS insert with upsert: true handles this.
     let leadId = null;
+    const consentGranted = lead.marketing_consent === true || Boolean(existingConsent?.marketing_consent);
+    const consentAt = lead.marketing_consent === true ? now : (existingConsent?.consent_at || null);
     const { data: upsertedLead, error: leadUpsertError } = await supabaseAdmin
       .from("marketing_leads")
       .upsert(
@@ -406,8 +502,8 @@ Deno.serve(async (req) => {
           name: name,
           role: role,
           company: company,
-          marketing_consent: Boolean(lead.marketing_consent),
-          consent_at: lead.marketing_consent ? now : null,
+          marketing_consent: consentGranted,
+          consent_at: consentAt,
           last_seen_at: now,
           source: lead.source
             ? lead.source.substring(0, 50)

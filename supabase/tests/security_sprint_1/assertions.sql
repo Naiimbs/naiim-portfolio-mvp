@@ -1,0 +1,110 @@
+-- Assertions run against a disposable PostgreSQL 17 instance.
+\set ON_ERROR_STOP on
+
+DO $catalog$
+DECLARE
+  n integer;
+BEGIN
+  IF to_regprocedure('public.is_admin()') IS NOT NULL THEN
+    RAISE EXCEPTION 'legacy public.is_admin() still exists';
+  END IF;
+  IF has_schema_privilege('anon','cms_private','USAGE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has cms_private schema USAGE';
+  END IF;
+  IF NOT has_function_privilege('authenticated','cms_private.is_admin()','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated cannot execute cms_private.is_admin()';
+  END IF;
+  IF has_function_privilege('anon','cms_private.is_admin()','EXECUTE') THEN
+    RAISE EXCEPTION 'anon can execute cms_private.is_admin()';
+  END IF;
+
+  SELECT count(*) INTO n
+  FROM pg_policies
+  WHERE schemaname='public'
+    AND (coalesce(qual,'') ILIKE '%cms_private.is_admin%'
+      OR coalesce(with_check,'') ILIKE '%cms_private.is_admin%');
+  IF n <> 21 THEN
+    RAISE EXCEPTION 'expected 21 CMS policies using private helper, got %', n;
+  END IF;
+
+  SELECT count(*) INTO n
+  FROM pg_policies
+  WHERE schemaname='public'
+    AND 'public'=ANY(roles)
+    AND (coalesce(qual,'') ILIKE '%is_admin%'
+      OR coalesce(with_check,'') ILIKE '%is_admin%');
+  IF n <> 0 THEN
+    RAISE EXCEPTION 'found % admin policies still targeting PUBLIC', n;
+  END IF;
+
+  IF has_function_privilege('anon','public.increment_post_view(text)','EXECUTE') THEN
+    RAISE EXCEPTION 'anon can execute increment_post_view';
+  END IF;
+  IF has_function_privilege('authenticated','public.increment_post_view(text)','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated can execute increment_post_view';
+  END IF;
+  IF NOT has_function_privilege('service_role','public.increment_post_view(text)','EXECUTE') THEN
+    RAISE EXCEPTION 'service_role cannot execute increment_post_view';
+  END IF;
+END
+$catalog$;
+
+BEGIN;
+SET LOCAL ROLE anon;
+SET LOCAL request.jwt.claim.sub = '';
+DO $anon$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.content_registry;
+  IF n <> 1 THEN RAISE EXCEPTION 'anon should see exactly one published public article, got %', n; END IF;
+  UPDATE public.pages SET title='anonymous write';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'anon unexpectedly updated pages'; END IF;
+END
+$anon$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+DO $user$
+DECLARE n integer;
+BEGIN
+  IF (SELECT count(*) FROM public.profiles) <> 1 THEN
+    RAISE EXCEPTION 'ordinary user should read only their own profile';
+  END IF;
+  UPDATE public.pages SET title='non-admin write';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'ordinary user unexpectedly updated pages'; END IF;
+END
+$user$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+DO $admin$
+DECLARE n integer;
+BEGIN
+  IF NOT cms_private.is_admin() THEN RAISE EXCEPTION 'admin helper did not recognize admin'; END IF;
+  INSERT INTO public.pages(id,title,status,visibility)
+    VALUES ('20000000-0000-0000-0000-000000000001','admin-created','draft','private');
+  UPDATE public.pages SET title='admin-updated'
+    WHERE id='20000000-0000-0000-0000-000000000001';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'admin could not update pages'; END IF;
+  INSERT INTO public.marketing_leads(id,title) VALUES ('30000000-0000-0000-0000-000000000001','admin lead');
+  UPDATE public.profiles SET title='admin-updated-profile'
+    WHERE id='00000000-0000-0000-0000-000000000002';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'admin could not update another profile'; END IF;
+END
+$admin$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE service_role;
+SELECT public.increment_post_view('sample-public-slug');
+ROLLBACK;
+
+SELECT 'Sprint 1 PostgreSQL RLS and function ACL assertions passed' AS result;

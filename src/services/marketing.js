@@ -169,16 +169,24 @@ export async function submitCmsForm({ formId = 'cms-form', formTitle = 'CMS Form
   const metadata = { form_id: formId, form_title: formTitle, form_variant: variant, fields: normalizedValues, submitted_at: submittedAt };
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.from('marketing_leads').insert([{
-      email: email || null,
-      name: name || null,
-      role: role || null,
-      company: company || null,
-      marketing_consent: Boolean(marketingConsent),
-      source: 'cms_form',
-      metadata,
-    }]).select('id, email, name, source').single();
-    if (error) throw error;
+    const { data, error } = await supabase.functions.invoke('cms-form-submit', {
+      body: {
+        formId,
+        formTitle,
+        variant,
+        values: normalizedValues,
+        marketingConsent: marketingConsent === true,
+      },
+    });
+    if (error) throw new Error(error.message || 'Unable to submit this form right now.');
+    if (data?.error) {
+      const messages = {
+        invalid_email: 'Please provide a valid email address.',
+        missing_name: 'Please provide your name.',
+        rate_limited: 'Too many requests. Please try again later.',
+      };
+      throw new Error(messages[data.error] || 'Unable to submit this form right now.');
+    }
     return { success: true, data };
   }
 
@@ -222,12 +230,9 @@ export async function getLeadByEmail(email) {
   if (!validation.valid) return { data: null, known: false, error: validation.reason };
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.functions.invoke('resource-ingest', {
-      body: { action: 'check_lead', email: validation.email },
-    });
-    if (error) throw error;
-    if (data?.error) throw new Error(data.message || 'Unable to verify this email address.');
-    return { data: data?.lead || null, known: Boolean(data?.known), error: null };
+    // Do not reveal whether an email exists in the private marketing_leads table.
+    // Ask for the profile on each download; the server safely upserts by email.
+    return { data: null, known: false, error: null };
   }
 
   const lead = getLocalLeads().find((item) => normalizeEmail(item.email) === validation.email) || null;
@@ -263,7 +268,6 @@ export async function captureLeadAndDownload({
   utmSource = '',
   utmMedium = '',
   utmCampaign = '',
-  knownLead = false,
 }) {
   const emailValidation = validateResourceEmail(email);
   const cleanEmail = emailValidation.email || normalizeEmail(email);
@@ -296,7 +300,6 @@ export async function captureLeadAndDownload({
           company: company,
           marketing_consent: Boolean(marketingConsent),
           source: 'resource_download',
-          known_lead: Boolean(knownLead),
         },
         download: {
           resource_id: resourceId || resourceSlug,

@@ -2,3 +2,12 @@ project_id = "naim-portfolio-mvp"
 
 [functions.resource-ingest]
 verify_jwt = false
+
+[functions.cms-mcp]
+verify_jwt = false
+
+[functions.post-view]
+verify_jwt = false
+
+[functions.cms-form-submit]
+verify_jwt = false
