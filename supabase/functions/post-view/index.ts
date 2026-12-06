@@ -62,6 +62,7 @@ Deno.serve(async (req: Request) => {
 
     const rawIp = getTrustedClientIp(req);
     if (!rawIp) return json({ error: "rate_limit_unavailable" }, 503, cors);
+    const ipHash = await hashRateLimitIdentifier(hmacSecret, rawIp);
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
