@@ -16,6 +16,7 @@
 
 import { escapeHtml, isValidPkce, validateRedirectUris } from "../_shared/oauth-security.ts";
 import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
+import { parseBoundedFormData, parseBoundedJson } from "../_shared/http-body.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -604,8 +605,14 @@ Deno.serve(async (req: Request) => {
 
   // ---- Dynamic client registration (public) ----
   if (sub === "/register" && req.method === "POST") {
-    let body: any = {};
-    try { body = await req.json(); } catch { /* ignore */ }
+    const parsed = await parseBoundedJson(req, 16 * 1024);
+    if (!parsed.ok) {
+      const status = parsed.reason === "too_large" ? 413 : 400;
+      return new Response(JSON.stringify({ error: parsed.reason === "too_large" ? "request_too_large" : "invalid_request" }), { status, headers: jhead });
+    }
+    const body = parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value)
+      ? parsed.value as Record<string, unknown>
+      : {};
     const redirectUris = validateRedirectUris(body.redirect_uris);
     if (!redirectUris) return new Response(JSON.stringify({ error: "invalid_redirect_uri" }), { status: 400, headers: jhead });
     const clientId = await signToken({
@@ -669,7 +676,12 @@ Deno.serve(async (req: Request) => {
           headers: { ...jhead, "Retry-After": "600" },
         });
       }
-      const form = await req.formData();
+      const parsedForm = await parseBoundedFormData(req, 16 * 1024);
+      if (!parsedForm.ok) {
+        const status = parsedForm.reason === "too_large" ? 413 : 400;
+        return new Response(JSON.stringify({ error: parsedForm.reason === "too_large" ? "request_too_large" : "invalid_request" }), { status, headers: jhead });
+      }
+      const form = parsedForm.value;
       const g = (k: string) => String(form.get(k) || "");
       const redirect_uri = g("redirect_uri");
       const clientId = g("client_id");
@@ -714,8 +726,29 @@ Deno.serve(async (req: Request) => {
   if (sub === "/token" && req.method === "POST") {
     let params: Record<string, string> = {};
     const ct = req.headers.get("content-type") || "";
-    if (ct.includes("application/json")) { try { params = await req.json(); } catch { /* */ } }
-    else { const f = await req.formData(); for (const [k, v] of f.entries()) params[k] = String(v); }
+    if (ct.toLowerCase().includes("application/json")) {
+      const parsed = await parseBoundedJson(req, 16 * 1024);
+      if (!parsed.ok) {
+        const status = parsed.reason === "too_large" ? 413 : 400;
+        return new Response(JSON.stringify({ error: parsed.reason === "too_large" ? "request_too_large" : "invalid_request" }), { status, headers: jhead });
+      }
+      if (!parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+        return new Response(JSON.stringify({ error: "invalid_request" }), { status: 400, headers: jhead });
+      }
+      for (const [key, value] of Object.entries(parsed.value as Record<string, unknown>)) {
+        if (typeof value === "string") params[key] = value;
+      }
+    } else {
+      const parsed = await parseBoundedFormData(req, 16 * 1024);
+      if (!parsed.ok) {
+        const status = parsed.reason === "too_large" ? 413 : 400;
+        return new Response(JSON.stringify({ error: parsed.reason === "too_large" ? "request_too_large" : "invalid_request" }), { status, headers: jhead });
+      }
+      for (const [key, value] of parsed.value.entries()) {
+        if (typeof value !== "string") return new Response(JSON.stringify({ error: "invalid_request" }), { status: 400, headers: jhead });
+        params[key] = value;
+      }
+    }
     if (params.grant_type !== "authorization_code") return new Response(JSON.stringify({ error: "unsupported_grant_type" }), { status: 400, headers: jhead });
     const codePayload = await verifyToken(params.code || "");
     if (!codePayload || codePayload.typ !== "code") return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400, headers: jhead });
