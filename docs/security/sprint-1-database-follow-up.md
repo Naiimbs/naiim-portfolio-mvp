@@ -163,7 +163,7 @@ The prepared migration `supabase/migrations/20261206082000_move_cms_admin_predic
 - Moves the three already-authenticated admin policies (leads, downloads, donations) to the private helper.
 - Revokes public/anonymous access to the new helper and drops the old exposed `public.is_admin()` only after policy dependencies are replaced.
 
-This is a prepared migration only. It has not been run or rehearsed. Before applying, verify the API exposed-schema configuration, run the migration on an isolated database, and test public published-content reads, profile self-read, and admin CRUD across all affected tables. The separate `iqra_private.is_admin()` helper and its policies are not changed.
+This is a prepared migration only and has not been applied in Production. It passed the no-cost PostgreSQL 17 synthetic-fixture rehearsal recorded below; that rehearsal is not a restored Production-schema test. Before applying, verify the API exposed-schema configuration, rehearse against a disposable copy of the Production schema (or a compatible local stack), and test public published-content reads, profile self-read, and admin CRUD across all affected tables. The separate `iqra_private.is_admin()` helper and its policies are not changed.
 
 ## Execution update — 2026-12-06 (latest code review)
 
@@ -195,3 +195,29 @@ Result:
 **Scope limitation:** this is a real PostgreSQL 17 execution and RLS/ACL rehearsal against a deliberately minimal fixture. It verifies SQL syntax, migration execution, role grants, and representative policy behavior. It is not a restored copy of the Production schema and does not emulate Supabase Auth internals, PostgREST/Data API exposed-schema configuration, Storage, or the deployed Edge Runtime. In particular, the Production check that `cms_private` is excluded from the Data API remains a separate release gate. Do not describe this as a complete Supabase end-to-end rehearsal.
 
 No Production SQL, Auth configuration, or Edge Function deployment was performed by this test.
+
+
+## Data API exposure investigation — 2026-12-06 (read-only)
+
+A fresh read-only Production inspection was performed before considering the `cms_private` migration:
+
+- `cms_private` does not currently exist in Production.
+- `current_setting('pgrst.db_schemas', true)` and `current_setting('pgrst.db_extra_search_path', true)` returned `NULL`.
+- No `pgrst.db_schemas` value was found in PostgreSQL role-level settings for `authenticator`, `postgres`, `anon`, or `authenticated`.
+- No matching `pgrst` database setting was exposed through `pg_settings`.
+
+**Conclusion:** the SQL inspection cannot establish the project's effective Data API exposed-schema list. These NULL/missing values are not proof that `cms_private` is excluded. The remaining authoritative check is the project's Supabase Dashboard Data API configuration. Before the migration is approved, confirm that `cms_private` is absent from the exposed schemas list and record that evidence. After the schema exists in an isolated environment, verify that a Data API request selecting `cms_private` is rejected as a non-exposed schema, while ordinary `public` API operations continue to work.
+
+Supabase's API security guidance distinguishes schema exposure from object grants and RLS: grants control which roles can access an object, while RLS controls which rows are visible. Both must be reviewed; an internal helper schema should not be exposed merely because its function grants are restricted. Reference: https://supabase.com/docs/guides/api/securing-your-api
+
+## Current security-advisor snapshot — 2026-12-06 (read-only)
+
+The Supabase security checks reported:
+- Three public `SECURITY DEFINER` functions executable by anonymous clients: `public.get_post_rating_summary(text)`, `public.increment_post_view(text)`, and `public.is_admin()`.
+- The same three functions are executable by authenticated clients.
+- Leaked-password protection is disabled.
+- Two tables (`public.iqra_admin_grants` and `public.resource_ingest_rate_limits`) have RLS enabled with no client policies; their table ACLs are limited to `postgres` and `service_role`, consistent with server-only access.
+
+The first three findings are warnings requiring function-by-function intent review. The rating-summary RPC is an intentional public aggregate API unless product requirements change. The view-counter RPC is the known direct-execution exposure addressed by the prepared ACL migration, which must wait until the new frontend and `post-view` endpoint are live. The legacy `is_admin()` function must be handled atomically with its 21 dependent policies. Leaked-password protection remains a separate Auth change requiring explicit approval and regression tests.
+
+No Production SQL, Data API configuration, Auth setting, Edge Function, or website deployment was changed during this investigation.
