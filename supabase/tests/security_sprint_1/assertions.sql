@@ -107,4 +107,54 @@ SET LOCAL ROLE service_role;
 SELECT public.increment_post_view('sample-public-slug');
 ROLLBACK;
 
-SELECT 'Sprint 1 PostgreSQL RLS and function ACL assertions passed' AS result;
+
+BEGIN;
+SET LOCAL ROLE service_role;
+DO $oauth_codes$
+DECLARE
+  issued boolean;
+  challenge text;
+  consumed_count integer;
+  test_id uuid := '40000000-0000-0000-0000-000000000001';
+BEGIN
+  issued := public.store_cms_oauth_authorization_code(
+    test_id,
+    'test-client',
+    'https://client.example/callback',
+    repeat('A', 43),
+    now() + interval '5 minutes'
+  );
+  IF NOT issued THEN RAISE EXCEPTION 'OAuth authorization code was not stored'; END IF;
+
+  SELECT code_challenge INTO challenge
+  FROM public.consume_cms_oauth_authorization_code(
+    test_id,
+    'different-client',
+    'https://client.example/callback'
+  );
+  IF FOUND THEN RAISE EXCEPTION 'wrong client unexpectedly consumed OAuth code'; END IF;
+
+  SELECT code_challenge INTO challenge
+  FROM public.consume_cms_oauth_authorization_code(
+    test_id,
+    'test-client',
+    'https://client.example/callback'
+  );
+  IF challenge <> repeat('A', 43) THEN
+    RAISE EXCEPTION 'valid OAuth code was not consumed with its PKCE challenge';
+  END IF;
+
+  SELECT count(*) INTO consumed_count
+  FROM public.consume_cms_oauth_authorization_code(
+    test_id,
+    'test-client',
+    'https://client.example/callback'
+  );
+  IF consumed_count <> 0 THEN
+    RAISE EXCEPTION 'OAuth authorization code was reusable';
+  END IF;
+END
+$oauth_codes$;
+ROLLBACK;
+
+SELECT 'Sprint 1 PostgreSQL RLS, function ACL, and OAuth one-time-code assertions passed' AS result;
