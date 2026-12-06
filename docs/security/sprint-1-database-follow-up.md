@@ -186,6 +186,7 @@ Files:
 
 Result:
 - Run `47654530371` completed successfully on 2026-12-06.
+- After refining the fixture to mirror Production column types for `profiles`, `pages`, `content_registry`, and `marketing_leads`, run `47688817703` also completed successfully on 2026-12-06 (both Deno and PostgreSQL jobs passed).
 - PostgreSQL 17 fixture setup passed.
 - The prepared `cms_private` admin-policy migration applied successfully.
 - The prepared `increment_post_view(text)` ACL migration applied successfully.
@@ -243,3 +244,10 @@ The PostgreSQL 17 CI fixture was refined using read-only Production catalog meta
 - Admin CRUD assertions now use Production column names.
 
 This remains a focused fixture, not a full schema restore. Other policy-target tables are still deliberately minimal, and the test does not emulate Supabase Auth, PostgREST, Storage, or Edge Runtime.
+
+
+## Post-view table ACL follow-up — 2026-12-06 (read-only)
+
+A separate read-only inspection found that `public.post_views` has RLS enabled and only a public SELECT policy, but table-level ACLs also grant INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, and TRIGGER privileges to `anon` and `authenticated`. The absence of write policies currently prevents those client roles from changing rows through normal RLS-protected access. The inspected frontend engagement service reads `post_views` directly but does not write to it; view increments are routed through the Edge Function and the SECURITY DEFINER RPC.
+
+This is a least-privilege cleanup candidate, not a confirmed current write bypass. Before changing grants, complete a repository-wide usage check and add a separate reviewed migration that preserves the required public SELECT path. It is intentionally not bundled into the current RPC ACL migration.
