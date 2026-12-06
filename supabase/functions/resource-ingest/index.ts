@@ -30,6 +30,7 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
 
 async function validateEmailAddress(value: string) {
   const email = String(value || "").trim().toLowerCase();
+  if (!email || email.length > 255) return { valid: false, email, reason: "format" };
   const match = email.match(/^[^\s@]+@([^\s@]+\.[^\s@]{2,})$/);
   if (!match) return { valid: false, email, reason: "format" };
 
@@ -193,7 +194,20 @@ Deno.serve(async (req) => {
     }
 
     if (action === "cv_download") {
-      const candidateEmail = String(payload.email || "").trim().toLowerCase();
+      const candidateEmail = typeof payload.email === "string"
+        ? payload.email.trim().toLowerCase()
+        : "";
+      const assetNameInput = payload.asset_name;
+      if (assetNameInput !== undefined && assetNameInput !== null && typeof assetNameInput !== "string") {
+        return new Response(JSON.stringify({ error: "invalid_request" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+        });
+      }
+      if (typeof assetNameInput === "string" && assetNameInput.length > 255) {
+        return new Response(JSON.stringify({ error: "payload_too_large" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 413,
+        });
+      }
       const validation = await validateEmailAddress(candidateEmail);
       if (!validation.valid) {
         return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
@@ -248,7 +262,9 @@ Deno.serve(async (req) => {
         resource_id: "naiim-bsili-cv-v2-3-1",
         resource_slug: "naiim-bsili-cv-v2-3-1",
         resource_type: "cv",
-        asset_name: payload.asset_name || "Naiim_Bsili_CV_v2.3.1.pdf",
+        asset_name: typeof assetNameInput === "string" && assetNameInput.trim()
+          ? assetNameInput.trim()
+          : "Naiim_Bsili_CV_v2.3.1.pdf",
         source: "web",
         downloaded_at: now,
       });
