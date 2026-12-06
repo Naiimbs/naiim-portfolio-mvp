@@ -473,7 +473,7 @@ Deno.serve(async (req) => {
           ? download.utm_campaign.substring(0, 100)
           : null,
         user_agent: req.headers.get("user-agent")?.substring(0, 255) || null,
-        ip_hash: rlIpKey,
+        ip_hash: hashedIp,
         downloaded_at: now,
       });
 
