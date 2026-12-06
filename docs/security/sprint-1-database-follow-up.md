@@ -206,7 +206,7 @@ A fresh read-only Production inspection was performed before considering the `cm
 - No `pgrst.db_schemas` value was found in PostgreSQL role-level settings for `authenticator`, `postgres`, `anon`, or `authenticated`.
 - No matching `pgrst` database setting was exposed through `pg_settings`.
 
-**Conclusion:** the SQL inspection cannot establish the project's effective Data API exposed-schema list. These NULL/missing values are not proof that `cms_private` is excluded. The remaining authoritative check is the project's Supabase Dashboard Data API configuration. Before the migration is approved, confirm that `cms_private` is absent from the exposed schemas list and record that evidence. After the schema exists in an isolated environment, verify that a Data API request selecting `cms_private` is rejected as a non-exposed schema, while ordinary `public` API operations continue to work.
+**Conclusion:** the SQL inspection cannot establish the project's effective Data API exposed-schema list. These NULL/missing values are not proof that `cms_private` is excluded. The owner confirmed on 2026-12-06 that `cms_private` is absent from the Supabase Dashboard's exposed schemas list. This resolves the Dashboard configuration check based on owner confirmation. After the schema exists in an isolated environment, still verify that a Data API request selecting `cms_private` is rejected as a non-exposed schema, while ordinary `public` API operations continue to work. No schema was created and no Data API configuration was changed.
 
 Supabase's API security guidance distinguishes schema exposure from object grants and RLS: grants control which roles can access an object, while RLS controls which rows are visible. Both must be reviewed; an internal helper schema should not be exposed merely because its function grants are restricted. Reference: https://supabase.com/docs/guides/api/securing-your-api
 
@@ -228,3 +228,18 @@ No Production SQL, Data API configuration, Auth setting, Edge Function, or websi
 A fresh PostgreSQL dependency-catalog query against `public.is_admin()` returned dependency entries for the 21 expected CMS admin policies only (24 catalog entries because several `FOR ALL` policies register separate `USING` and `WITH CHECK` expression dependencies). No additional view, trigger, or function dependency appeared in this catalog result. This supports the prepared migration's ordering of policy replacement before dropping the old helper, but does not replace a disposable Production-schema rehearsal or post-migration functional tests.
 
 No database changes were made.
+
+
+## Owner confirmation — Data API exposure — 2026-12-06
+
+The owner confirmed that `cms_private` is **not exposed** in Supabase Dashboard → Data API → Exposed schemas. Record this as a confirmed configuration fact for rollout planning. The SQL catalog inspection itself could not independently read the effective PostgREST exposed-schema list, so the confirmation source is the owner-reviewed Dashboard setting. Runtime verification against a disposable Supabase-compatible environment remains a separate test.
+
+
+## Production-shaped fixture refinement — 2026-12-06
+
+The PostgreSQL 17 CI fixture was refined using read-only Production catalog metadata:
+- `profiles.role` now uses the actual `user_role` enum and the actual `admin`, `editor`, and `viewer` labels.
+- `profiles`, `pages`, `content_registry`, and `marketing_leads` now model the relevant Production column names/types and constraints more closely, including the unique lead email.
+- Admin CRUD assertions now use Production column names.
+
+This remains a focused fixture, not a full schema restore. Other policy-target tables are still deliberately minimal, and the test does not emulate Supabase Auth, PostgREST, Storage, or Edge Runtime.
