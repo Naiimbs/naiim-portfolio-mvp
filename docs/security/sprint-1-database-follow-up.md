@@ -251,3 +251,17 @@ This remains a focused fixture, not a full schema restore. Other policy-target t
 A separate read-only inspection found that `public.post_views` has RLS enabled and only a public SELECT policy, but table-level ACLs also grant INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, and TRIGGER privileges to `anon` and `authenticated`. The absence of write policies currently prevents those client roles from changing rows through normal RLS-protected access. The inspected frontend engagement service reads `post_views` directly but does not write to it; view increments are routed through the Edge Function and the SECURITY DEFINER RPC.
 
 This is a least-privilege cleanup candidate, not a confirmed current write bypass. Before changing grants, complete a repository-wide usage check and add a separate reviewed migration that preserves the required public SELECT path. It is intentionally not bundled into the current RPC ACL migration.
+
+
+## Resource-ingestion review — 2026-12-06
+
+A code review found that the resource lead/download path performed external DNS email verification before its IP rate-limit check, and several untrusted fields were trimmed without first confirming they were strings. This could allow malformed values to produce avoidable 500 responses and let requests trigger DNS lookups before the IP quota was consumed.
+
+The PR now:
+- Normalizes and type-checks required lead/download fields before downstream work.
+- Rejects overlong fields and treats marketing consent as true only for the literal boolean `true`.
+- Applies an HMAC-derived IP rate limit before external DNS email verification.
+- Retains the hashed IP for the download audit row and keeps the existing per-email limit.
+- Adds Deno tests for normalization, malformed types, required profile fields, length limits, and strict consent.
+
+Verification: GitHub Actions run `47689275288` passed both the Deno/frontend job and the PostgreSQL migration rehearsal; PR run `47689280793` also passed both jobs.
