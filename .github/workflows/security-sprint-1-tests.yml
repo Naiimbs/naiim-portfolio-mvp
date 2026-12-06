@@ -6,6 +6,7 @@ on:
       - "supabase/functions/_shared/**"
       - "supabase/functions/cms-mcp/**"
       - "supabase/functions/cms-form-submit/**"
+      - "supabase/functions/post-view/**"
       - "supabase/functions/resource-ingest/**"
       - ".github/workflows/security-sprint-1-tests.yml"
   push:
