@@ -253,4 +253,37 @@ The PR branch contains the hardened versions, but none of these changes has been
 
 ### Isolated rehearsal requirement
 
-No local PostgreSQL, Docker, psql, or Supabase CLI executable is available in the connected execution environment. There is no existing disposable Supabase development branch. Supabase offers managed development branches, but creation has a metered hourly cost; obtain explicit owner approval for the quoted amount before creating one. Until then, keep the migration-history reconciliation read-only and do not modify Production.
+No local PostgreSQL, Docker, psql, or Supabase CLI executable is available in the connected execution environment. Managed Supabase Development Branch creation was attempted on 2026-12-06 after owner approval of the quoted hourly rate, but Supabase rejected it because branching is supported only on the Pro plan or above. No branch was created. Continue repository-level review, CI, and read-only Production checks; do not claim migration rehearsal without an isolated database.
+
+
+## Execution update — 2026-12-06
+
+### CI verification
+
+The current branch head `eae4fce7fa09cd7c43d3d520b325a8933124f877` has a successful GitHub Actions run (`47552658691`). The job completed successfully for:
+- Deno type-check of `cms-mcp`, `resource-ingest`, and `post-view`;
+- shared Deno security-helper tests;
+- `npm ci`;
+- `npm run build`.
+
+No code changes were made after this commit during the verification.
+
+### Development-branch availability
+
+A temporary Supabase Development Branch was requested after the owner approved the quoted hourly rate. Supabase rejected branch creation because managed branching is available only on the Pro plan or above. No branch was created and no additional hourly branch usage was started.
+
+This is not a blocker for continuing repository-level Sprint 1 work. Continue with:
+1. Static review of SQL and migration dependencies.
+2. GitHub CI for Edge Function type-checks, helper tests, and frontend build.
+3. Read-only Production catalog/ACL/RLS checks.
+4. Documentation of exact SQL and a controlled deployment/verification runbook.
+
+What cannot honestly be claimed without a disposable database is a successful rehearsal of the migration-history repair or the proposed `increment_post_view(text)` privilege change. Do not substitute a Production test for that rehearsal.
+
+### Current safety boundary
+
+- No Production SQL/DDL, migration-history repair, data changes, or Storage changes.
+- No Edge Function deployment.
+- No PR merge.
+- The direct `increment_post_view(text)` RPC grant remains a known database-side exposure until a separately reviewed migration is applied and verified.
+- The hardened `post-view` Edge Function is present in the PR but is not deployed to Production.
