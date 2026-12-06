@@ -221,3 +221,10 @@ The Supabase security checks reported:
 The first three findings are warnings requiring function-by-function intent review. The rating-summary RPC is an intentional public aggregate API unless product requirements change. The view-counter RPC is the known direct-execution exposure addressed by the prepared ACL migration, which must wait until the new frontend and `post-view` endpoint are live. The legacy `is_admin()` function must be handled atomically with its 21 dependent policies. Leaked-password protection remains a separate Auth change requiring explicit approval and regression tests.
 
 No Production SQL, Data API configuration, Auth setting, Edge Function, or website deployment was changed during this investigation.
+
+
+## Dependency completeness check — 2026-12-06 (read-only)
+
+A fresh PostgreSQL dependency-catalog query against `public.is_admin()` returned dependency entries for the 21 expected CMS admin policies only (24 catalog entries because several `FOR ALL` policies register separate `USING` and `WITH CHECK` expression dependencies). No additional view, trigger, or function dependency appeared in this catalog result. This supports the prepared migration's ordering of policy replacement before dropping the old helper, but does not replace a disposable Production-schema rehearsal or post-migration functional tests.
+
+No database changes were made.
