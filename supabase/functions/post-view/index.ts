@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
-import { isValidPublicBlogSlug } from "../_shared/post-view.ts";
+import { isValidPublicBlogSlug, readLimitedBody } from "../_shared/post-view.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -46,8 +46,8 @@ Deno.serve(async (req: Request) => {
       return json({ error: "service_unavailable" }, 503, cors);
     }
 
-    const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+    const rawBody = await readLimitedBody(req.body, 4096);
+    if (rawBody === null) {
       return json({ error: "payload_too_large" }, 413, cors);
     }
     let payload: unknown;
