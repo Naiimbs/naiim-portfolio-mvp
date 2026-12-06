@@ -8,7 +8,7 @@ BEGIN
   IF to_regprocedure('public.is_admin()') IS NOT NULL THEN
     RAISE EXCEPTION 'legacy public.is_admin() still exists';
   END IF;
-  IF NOT has_schema_privilege('anon','cms_private','USAGE') = false THEN
+  IF has_schema_privilege('anon','cms_private','USAGE') THEN
     RAISE EXCEPTION 'anon unexpectedly has cms_private schema USAGE';
   END IF;
   IF NOT has_function_privilege('authenticated','cms_private.is_admin()','EXECUTE') THEN
