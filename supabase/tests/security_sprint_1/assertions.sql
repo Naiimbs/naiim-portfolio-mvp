@@ -87,14 +87,14 @@ DO $admin$
 DECLARE n integer;
 BEGIN
   IF NOT cms_private.is_admin() THEN RAISE EXCEPTION 'admin helper did not recognize admin'; END IF;
-  INSERT INTO public.pages(id,title,status,visibility)
-    VALUES ('20000000-0000-0000-0000-000000000001','admin-created','draft','private');
+  INSERT INTO public.pages(id,slug,title,status)
+    VALUES ('20000000-0000-0000-0000-000000000001','admin-created','Admin created','draft');
   UPDATE public.pages SET title='admin-updated'
     WHERE id='20000000-0000-0000-0000-000000000001';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'admin could not update pages'; END IF;
-  INSERT INTO public.marketing_leads(id,title) VALUES ('30000000-0000-0000-0000-000000000001','admin lead');
-  UPDATE public.profiles SET title='admin-updated-profile'
+  INSERT INTO public.marketing_leads(id,email,name) VALUES ('30000000-0000-0000-0000-000000000001','lead@example.test','Admin lead');
+  UPDATE public.profiles SET full_name='Admin-updated profile'
     WHERE id='00000000-0000-0000-0000-000000000002';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'admin could not update another profile'; END IF;
