@@ -341,3 +341,13 @@ GitHub Actions push run `47620652318` for branch head `9db371a8aaa8989a8d419873a
 - `npm run build`.
 
 The PR-triggered duplicate run was still finishing at the time of inspection; the successful push run covers the same branch head and workflow steps.
+
+### Prepared legacy admin-policy migration (not applied)
+
+The live dependency query confirmed that all catalogued dependencies on `public.is_admin()` are RLS policy expressions. A second prepared migration, `supabase/migrations/20261206082000_move_cms_admin_predicate_to_private_schema.sql`, now:
+- Creates a non-exposed `cms_private` schema and a SECURITY DEFINER `cms_private.is_admin()` helper.
+- Recreates the 18 legacy PUBLIC-targeted admin policies as `TO authenticated`.
+- Moves the three already-authenticated admin policies (leads, downloads, donations) to the private helper.
+- Revokes public/anonymous access to the new helper and drops the old exposed `public.is_admin()` only after policy dependencies are replaced.
+
+This is a prepared migration only. It has not been run or rehearsed. Before applying, verify the API exposed-schema configuration, run the migration on an isolated database, and test public published-content reads, profile self-read, and admin CRUD across all affected tables. The separate `iqra_private.is_admin()` helper and its policies are not changed.
