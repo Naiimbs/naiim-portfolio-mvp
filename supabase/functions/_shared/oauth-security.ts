@@ -26,6 +26,10 @@ export function isValidPkce(challenge: string, method: string): boolean {
   return method === "S256" && /^[A-Za-z0-9_-]{43}$/.test(challenge);
 }
 
+export function isValidPkceVerifier(verifier: string): boolean {
+  return typeof verifier === "string" && /^[A-Za-z0-9._~-]{43,128}$/.test(verifier);
+}
+
 export function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => {
     switch (char) {
