@@ -3,9 +3,9 @@
 
 DO $roles$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN EXECUTE 'CREATE ROLE anon NOLOGIN'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN EXECUTE 'CREATE ROLE authenticated NOLOGIN'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN EXECUTE 'CREATE ROLE service_role NOLOGIN BYPASSRLS'; END IF;
 END
 $roles$;
 
@@ -116,8 +116,7 @@ BEGIN
     );
   END LOOP;
 
-  CREATE POLICY "Admin can read feedback" ON public.post_feedback
-    FOR SELECT TO PUBLIC USING (public.is_admin());
+  EXECUTE 'CREATE POLICY "Admin can read feedback" ON public.post_feedback FOR SELECT TO PUBLIC USING (public.is_admin())';
 
   FOR item IN SELECT * FROM (VALUES
     ('donations','Admin full access to donations'),
