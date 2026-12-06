@@ -18,7 +18,7 @@
 ## Required preflight
 
 - Public rate limits now derive the client identity from `cf-connecting-ip`, not the first `x-forwarded-for` value (which can be prepended by a caller). Missing or malformed trusted ingress metadata fails closed with `503`. Before enabling the updated endpoints, verify on the actual hosted Supabase function route that a caller-supplied forged `CF-Connecting-IP` is overwritten by ingress and that the function receives the real client address. Do not fall back to an untrusted forwarding header if this check fails. Local-function tests must supply the trusted ingress header through their test harness.
-- CMS MCP OAuth dynamic registration, authorization-form POST, and token exchange now read request bodies incrementally with a strict 16 KiB maximum. Oversized requests return `413`; malformed JSON/form requests fail with `400`. This bounds JSON and URL-encoded/multipart parsing before allocating parsed form objects.
+- CMS MCP OAuth dynamic registration, authorization-form POST, and token exchange now read request bodies incrementally with a strict 16 KiB maximum. Oversized requests return `413`; malformed JSON/form requests fail with `400`. This bounds JSON and URL-encoded/multipart parsing before allocating parsed form objects. The token endpoint also enforces RFC 7636 verifier length (43–128 characters) and allowed characters before computing the S256 challenge.
 
 1. Confirm a fresh Production backup and a recoverable previous website image/commit.
 2. Record the exact currently deployed Edge Function source versions for rollback. Do not export or expose secrets.
@@ -86,7 +86,9 @@ Leaked-password protection is currently disabled. Enable it only in a separate a
 
 ## Current blockers
 
-- The OAuth single-use-code migration is prepared but has not been applied; it is required before deploying the updated `cms-mcp` function.\n- The hosted ingress `cf-connecting-ip` spoof-resistance check has not yet been performed.\n- No rehearsal against a disposable copy of the Production schema has been completed. The synthetic PostgreSQL 17 fixture rehearsal passed, but it does not emulate the full Production schema or Supabase Data API configuration.
+- The OAuth single-use-code migration is prepared but has not been applied; it is required before deploying the updated `cms-mcp` function.
+- The hosted ingress `cf-connecting-ip` spoof-resistance check has not yet been performed.
+- No rehearsal against a disposable copy of the Production schema has been completed. The synthetic PostgreSQL 17 fixture rehearsal passed, but it does not emulate the full Production schema or Supabase Data API configuration.
 - The Supabase migration-history discrepancy remains unresolved for the 25 legacy numbered migrations.
 - The prepared RPC and CMS admin-policy migrations have not been applied.
 - Auth leaked-password protection remains disabled.
