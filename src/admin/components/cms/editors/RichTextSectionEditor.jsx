@@ -169,6 +169,17 @@ export default function RichTextSectionEditor({ config = {}, onChange }) {
           <option value="right">Right Aligned</option>
         </select>
       </div>
+
+      <div className="mb-2">
+        <label className="form-label small fw-semibold">HTML Anchor ID (optional)</label>
+        <input
+          type="text"
+          className="form-control form-control-sm rounded-3"
+          value={config.anchorId || ''}
+          onChange={(e) => handleChange('anchorId', e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
+          placeholder="e.g. services"
+        />
+      </div>
     </div>
   );
 }

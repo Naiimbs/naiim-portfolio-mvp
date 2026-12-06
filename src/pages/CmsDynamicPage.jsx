@@ -16,6 +16,7 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { getPublishedPublicContentBySlug } from '../services/contentRegistry';
 import { isPagePubliclyAccessible } from '../utils/registryHealth';
 import { LEARNING_EXPERIENCE_TEMPLATE } from '../utils/learningExperience';
+import '../styles/services-page.css';
 
 /**
  * Dynamic CMS Page Route Component.

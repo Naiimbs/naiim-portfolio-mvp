@@ -1,7 +1,7 @@
 import React from 'react';
 
 const NON_CONTENT_KEYS = new Set([
-  'i18n', 'style', 'layout', 'customClassName', 'customCss', 'href', 'url',
+  'i18n', 'style', 'layout', 'customClassName', 'customCss', 'anchorId', 'href', 'url',
   'src', 'imageUrl', 'imageId', 'ogImageId', 'canonicalUrl', 'canonical_url',
 ]);
 
