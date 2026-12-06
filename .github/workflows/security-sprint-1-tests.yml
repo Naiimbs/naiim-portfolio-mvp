@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/tests/security_sprint_1/**"
       - "supabase/functions/_shared/**"
       - "supabase/functions/cms-mcp/**"
       - "supabase/functions/cms-form-submit/**"
@@ -37,3 +39,39 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
+
+  postgres-security-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: security_sprint_1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d security_sprint_1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare disposable PostgreSQL fixture
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/security_sprint_1
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_sprint_1/fixture.sql
+      - name: Apply CMS admin RLS migration
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/security_sprint_1
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261206082000_move_cms_admin_predicate_to_private_schema.sql
+      - name: Apply post-view RPC ACL migration
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/security_sprint_1
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261206080000_restrict_increment_post_view_rpc.sql
+      - name: Assert RLS and function privileges
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/security_sprint_1
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_sprint_1/assertions.sql
