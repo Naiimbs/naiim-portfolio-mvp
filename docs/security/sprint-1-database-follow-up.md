@@ -139,7 +139,7 @@ Production currently reports:
 - `resource-ingest`: version 13
 - `cms-mcp`: version 6
 - `post-view`: not deployed
-- `cms-form-submit`: deployment status to be confirmed immediately before rollout
+- `cms-form-submit`: not deployed (confirmed by the 2026-12-06 read-only Edge Function inventory)
 
 The PR branch contains the hardened versions, but none of the Sprint 1 changes has been deployed. After the CMS MCP OAuth update, Manus must register a new OAuth client and complete an end-to-end authorization/token test.
 
