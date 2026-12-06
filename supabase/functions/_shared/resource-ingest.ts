@@ -8,6 +8,12 @@ export type NormalizedResourceLead = {
   resourceSlug: string;
   marketingConsent: boolean;
   source: string;
+  resourceType: string;
+  assetName: string | null;
+  downloadSource: string;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
 };
 
 export type ResourceLeadNormalization =
@@ -22,7 +28,7 @@ function trimmedString(value: unknown): string | null {
   return typeof value === "string" ? value.trim() : null;
 }
 
-/** Validate untrusted resource-download lead fields before any network or database work. */
+/** Validate untrusted resource-download lead and download fields before network or database work. */
 export function normalizeResourceLeadInput(
   lead: unknown,
   download: unknown,
@@ -62,6 +68,38 @@ export function normalizeResourceLeadInput(
     return { ok: false, error: "payload_too_large" };
   }
 
+  const optionalDownloadField = (
+    key: string,
+    maxLength: number,
+  ): { ok: true; value: string | null } | { ok: false; error: "invalid_request" | "payload_too_large" } => {
+    const raw = download[key];
+    if (raw === undefined || raw === null || raw === "") {
+      return { ok: true, value: null };
+    }
+    if (typeof raw !== "string") {
+      return { ok: false, error: "invalid_request" };
+    }
+    const value = raw.trim();
+    if (value.length > maxLength) {
+      return { ok: false, error: "payload_too_large" };
+    }
+    return { ok: true, value: value || null };
+  };
+
+  const resourceType = optionalDownloadField("resource_type", 50);
+  const assetName = optionalDownloadField("asset_name", 255);
+  const downloadSource = optionalDownloadField("source", 50);
+  const utmSource = optionalDownloadField("utm_source", 100);
+  const utmMedium = optionalDownloadField("utm_medium", 100);
+  const utmCampaign = optionalDownloadField("utm_campaign", 100);
+  const downloadFields = [
+    resourceType, assetName, downloadSource, utmSource, utmMedium, utmCampaign,
+  ];
+  const invalidDownloadField = downloadFields.find((field) => !field.ok);
+  if (invalidDownloadField && !invalidDownloadField.ok) {
+    return { ok: false, error: invalidDownloadField.error };
+  }
+
   const source = typeof lead.source === "string"
     ? lead.source.trim().slice(0, 50)
     : "resource_download";
@@ -78,7 +116,12 @@ export function normalizeResourceLeadInput(
       resourceSlug,
       marketingConsent: lead.marketing_consent === true,
       source: source || "resource_download",
+      resourceType: resourceType.ok ? resourceType.value || "resource" : "resource",
+      assetName: assetName.ok ? assetName.value : null,
+      downloadSource: downloadSource.ok ? downloadSource.value || "web" : "web",
+      utmSource: utmSource.ok ? utmSource.value : null,
+      utmMedium: utmMedium.ok ? utmMedium.value : null,
+      utmCampaign: utmCampaign.ok ? utmCampaign.value : null,
     },
   };
 }
-
