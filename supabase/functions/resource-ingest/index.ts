@@ -299,6 +299,12 @@ Deno.serve(async (req) => {
       resourceSlug,
       marketingConsent,
       source,
+      resourceType,
+      assetName,
+      downloadSource,
+      utmSource,
+      utmMedium,
+      utmCampaign,
     } = normalizedInput.value;
 
     const secret = Deno.env.get("INGEST_HMAC_SECRET");
@@ -456,22 +462,12 @@ Deno.serve(async (req) => {
         lead_id: leadId,
         resource_id: resource.id,
         resource_slug: resource.slug,
-        resource_type: download.resource_type
-          ? download.resource_type.substring(0, 50)
-          : "resource",
-        asset_name: download.asset_name
-          ? download.asset_name.substring(0, 255)
-          : null,
-        source: download.source ? download.source.substring(0, 50) : "web",
-        utm_source: download.utm_source
-          ? download.utm_source.substring(0, 100)
-          : null,
-        utm_medium: download.utm_medium
-          ? download.utm_medium.substring(0, 100)
-          : null,
-        utm_campaign: download.utm_campaign
-          ? download.utm_campaign.substring(0, 100)
-          : null,
+        resource_type: resourceType,
+        asset_name: assetName,
+        source: downloadSource,
+        utm_source: utmSource,
+        utm_medium: utmMedium,
+        utm_campaign: utmCampaign,
         user_agent: req.headers.get("user-agent")?.substring(0, 255) || null,
         ip_hash: hashedIp,
         downloaded_at: now,
