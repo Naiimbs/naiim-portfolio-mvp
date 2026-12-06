@@ -301,6 +301,17 @@ Deno.serve(async (req) => {
       source,
     } = normalizedInput.value;
 
+    const secret = Deno.env.get("INGEST_HMAC_SECRET");
+    if (!secret) {
+      console.error("CRITICAL: INGEST_HMAC_SECRET environment variable is missing.");
+      return new Response(JSON.stringify({ success: false, error: "server_configuration_error" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
+    }
+    const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const hashedIp = await hashRateLimitIdentifier(secret, rawIp);
+
     // Apply the IP limit before external DNS email validation to prevent
     // untrusted requests from triggering unlimited outbound verification calls.
     const ipRateLimit = await checkPublicActionRateLimit(req, "lead_and_download");
@@ -335,15 +346,6 @@ Deno.serve(async (req) => {
         persistSession: false,
       },
     });
-
-    const secret = Deno.env.get("INGEST_HMAC_SECRET");
-    if (!secret) {
-      console.error("CRITICAL: INGEST_HMAC_SECRET environment variable is missing.");
-      return new Response(JSON.stringify({ success: false, error: "server_configuration_error" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 500,
-      });
-    }
 
     const hashedEmail = await hashRateLimitIdentifier(secret, email);
     const rlKey = `rl_email_${hashedEmail}`;
