@@ -325,3 +325,19 @@ What cannot honestly be claimed without a disposable database is a successful re
 7. Complete owner/legal confirmation for the EN/FR/AR privacy notices before publication.
 
 No Production schema, data, Storage, Auth configuration, or Edge Function deployment was changed during this continuation.
+
+### Additional live RLS policy inventory — 2026-12-06
+
+A fresh read-only catalog query found 18 legacy CMS admin policies that call `public.is_admin()` while targeting `{public}`. They cover agent content/runtime configuration, case studies, content registry, MCP connections, media, navigation, page sections/pages, feedback, profiles, projects, section blocks, and site settings.
+
+For the inspected tables, public-facing SELECT policies are separate from the admin `FOR ALL` policies. This supports a future coordinated change that narrows the admin policies to `authenticated` while preserving the public-read policies. However, the `profiles` admin policy also calls `is_admin()`, so converting the helper to SECURITY INVOKER would risk recursive RLS evaluation. Do not revoke or rewrite the helper in isolation. A reviewed migration must update all affected policies and function grants atomically, then verify anonymous published-content reads and authenticated admin CRUD.
+
+### Latest code verification
+
+GitHub Actions push run `47620652318` for branch head `9db371a8aaa8989a8d419873a752a44612b89621` completed successfully:
+- Deno type-check, including the new `cms-form-submit` Edge Function.
+- All shared Deno tests, including the corrected CMS-form validation and data-minimization tests.
+- `npm ci`.
+- `npm run build`.
+
+The PR-triggered duplicate run was still finishing at the time of inspection; the successful push run covers the same branch head and workflow steps.
