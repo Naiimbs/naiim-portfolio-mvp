@@ -15,6 +15,7 @@
 // Secret:  MCP_CMS_TOKEN = <long random token> (admin token; also HMAC key)
 
 import { escapeHtml, isValidPkce, validateRedirectUris } from "../_shared/oauth-security.ts";
+import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -641,6 +642,33 @@ Deno.serve(async (req: Request) => {
       return authorizeForm({ client_id: clientId, redirect_uri: redirectUri, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod, state: p("state"), scope: p("scope"), resource: p("resource") });
     }
     if (req.method === "POST") {
+      const clientIp = getTrustedClientIp(req);
+      if (!clientIp || !SUPABASE_URL || !SERVICE_KEY || !MCP_TOKEN) {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), { status: 503, headers: jhead });
+      }
+      const ipHash = await hashRateLimitIdentifier(MCP_TOKEN, clientIp);
+      const limitResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_rate_limit`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          p_key: `rl_cms_mcp_authorize_ip_${ipHash}`,
+          p_limit: 5,
+          p_window_minutes: 10,
+        }),
+      });
+      if (!limitResponse.ok) {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), { status: 503, headers: jhead });
+      }
+      const withinLimit = await limitResponse.json();
+      if (typeof withinLimit !== "boolean") {
+        return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), { status: 503, headers: jhead });
+      }
+      if (!withinLimit) {
+        return new Response(JSON.stringify({ error: "rate_limited" }), {
+          status: 429,
+          headers: { ...jhead, "Retry-After": "600" },
+        });
+      }
       const form = await req.formData();
       const g = (k: string) => String(form.get(k) || "");
       const redirect_uri = g("redirect_uri");
