@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-import { hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
+import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 import { normalizeResourceLeadInput } from "../_shared/resource-ingest.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -108,7 +108,8 @@ async function checkPublicActionRateLimit(req: Request, action: string) {
   const secret = Deno.env.get("INGEST_HMAC_SECRET");
   if (!supabaseUrl || !supabaseServiceKey || !secret) return { allowed: false, unavailable: true };
 
-  const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const rawIp = getTrustedClientIp(req);
+  if (!rawIp) return { allowed: false, unavailable: true };
   const hashedIp = await hashRateLimitIdentifier(secret, rawIp);
   const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -331,7 +332,12 @@ Deno.serve(async (req) => {
         status: 500,
       });
     }
-    const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rawIp = getTrustedClientIp(req);
+    if (!rawIp) {
+      return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
+      });
+    }
     const hashedIp = await hashRateLimitIdentifier(secret, rawIp);
 
     // Apply the IP limit before external DNS email validation to prevent
