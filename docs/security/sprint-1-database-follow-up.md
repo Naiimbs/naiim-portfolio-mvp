@@ -287,3 +287,41 @@ What cannot honestly be claimed without a disposable database is a successful re
 - No PR merge.
 - The direct `increment_post_view(text)` RPC grant remains a known database-side exposure until a separately reviewed migration is applied and verified.
 - The hardened `post-view` Edge Function is present in the PR but is not deployed to Production.
+
+## Execution update — 2026-12-06 (continued)
+
+### Additional public endpoint hardening
+
+- Added `cms-form-submit`, a server-side endpoint for public CMS form submissions. The browser no longer inserts directly into `marketing_leads`.
+- The endpoint validates email/name and payload shape, limits request bodies to 32 KB, applies HMAC-derived IP rate limiting (5 requests / 10 minutes), and fails closed if the rate-limit dependency is unavailable.
+- Credential-like fields (passwords, tokens, secrets, payment-card identifiers, CVV/CVC, SSN) are excluded from persisted form metadata. Nested object values are rejected; bounded scalar and scalar-array values are retained.
+- Existing marketing consent is preserved unless the visitor explicitly grants consent; client-supplied truthy strings are not treated as consent.
+- Added Deno tests for valid submissions, invalid email/name, oversized field collections, credential-field exclusion, and nested-object rejection.
+- Updated `submitCmsForm()` to invoke the server-side Edge Function. Added the endpoint to the Deno type-check workflow and its PR path filter.
+
+### Additional resource-ingestion correction
+
+- CV email syntax/domain validation now occurs before applying the per-email rate limit. Invalid or blank addresses can no longer consume the shared rate-limit bucket for an empty email identifier.
+
+### Prepared database restriction (not applied)
+
+- Added `supabase/migrations/20261206080000_restrict_increment_post_view_rpc.sql` to revoke direct EXECUTE from PUBLIC, anon, and authenticated, while granting service_role for the new Edge Function.
+- This migration is prepared in the PR only. It has **not** been executed against Production because the 25-file migration-history discrepancy remains unresolved and no isolated rehearsal environment is available.
+
+### CI status for the latest additions
+
+- The earlier branch head had a successful Deno type-check, helper-test, and frontend-build run.
+- A subsequent run exposed a failing CMS-form test caused by an incorrectly escaped email-validation regex. The regex was corrected, and the form validation was tightened further.
+- The latest branch commits have not yet received a fresh successful Actions run. Do not treat Sprint 1 CI as green until the latest head passes the workflow.
+
+### Remaining release gates
+
+1. Obtain a successful CI run for the latest branch head.
+2. Rehearse the migration baseline/reconciliation and the new RPC privilege migration on an isolated database. Managed Supabase branching is unavailable on the current plan; no local PostgreSQL/Docker/CLI is available.
+3. Apply the SQL restriction only after the migration path is approved and explicitly authorized.
+4. Review and safely reduce the legacy `public.is_admin()` SECURITY DEFINER exposure without breaking policies that currently target PUBLIC. The public aggregate rating RPC remains a separately documented intentional exposure.
+5. Enable leaked-password protection in Supabase Auth and verify signup/password-update behavior.
+6. Deploy `resource-ingest`, `cms-mcp`, `post-view`, and `cms-form-submit` only after explicit rollout approval; then run Manus OAuth E2E and reconnect its registered client.
+7. Complete owner/legal confirmation for the EN/FR/AR privacy notices before publication.
+
+No Production schema, data, Storage, Auth configuration, or Edge Function deployment was changed during this continuation.
