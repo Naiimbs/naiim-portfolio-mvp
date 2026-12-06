@@ -169,16 +169,24 @@ export async function submitCmsForm({ formId = 'cms-form', formTitle = 'CMS Form
   const metadata = { form_id: formId, form_title: formTitle, form_variant: variant, fields: normalizedValues, submitted_at: submittedAt };
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.from('marketing_leads').insert([{
-      email: email || null,
-      name: name || null,
-      role: role || null,
-      company: company || null,
-      marketing_consent: Boolean(marketingConsent),
-      source: 'cms_form',
-      metadata,
-    }]).select('id, email, name, source').single();
-    if (error) throw error;
+    const { data, error } = await supabase.functions.invoke('cms-form-submit', {
+      body: {
+        formId,
+        formTitle,
+        variant,
+        values: normalizedValues,
+        marketingConsent: marketingConsent === true,
+      },
+    });
+    if (error) throw new Error(error.message || 'Unable to submit this form right now.');
+    if (data?.error) {
+      const messages = {
+        invalid_email: 'Please provide a valid email address.',
+        missing_name: 'Please provide your name.',
+        rate_limited: 'Too many requests. Please try again later.',
+      };
+      throw new Error(messages[data.error] || 'Unable to submit this form right now.');
+    }
     return { success: true, data };
   }
 
