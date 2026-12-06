@@ -39,7 +39,7 @@ export function normalizeResourceLeadInput(
   const rawCompany = lead.company === undefined || lead.company === null
     ? ""
     : trimmedString(lead.company);
-  const resourceSlug = trimmedmedResourceSlug(download.resource_slug);
+  const resourceSlug = trimmedString(download.resource_slug);
 
   if (
     rawEmail === null || rawName === null || resourceSlug === null ||
@@ -82,6 +82,3 @@ export function normalizeResourceLeadInput(
   };
 }
 
-function trimmedmedResourceSlug(value: unknown): string | null {
-  return trimmedString(value);
-}
