@@ -14,7 +14,7 @@
 // Deploy:  supabase functions deploy cms-mcp --no-verify-jwt --project-ref <ref>
 // Secret:  MCP_CMS_TOKEN = <long random token> (admin token; also HMAC key)
 
-import { escapeHtml, isValidPkce, validateRedirectUris } from "../_shared/oauth-security.ts";
+import { escapeHtml, isValidPkce, isValidPkceVerifier, validateRedirectUris } from "../_shared/oauth-security.ts";
 import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
 import { parseBoundedFormData, parseBoundedJson } from "../_shared/http-body.ts";
 
