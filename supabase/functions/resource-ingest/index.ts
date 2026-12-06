@@ -193,7 +193,15 @@ Deno.serve(async (req) => {
 
     if (action === "cv_download") {
       const candidateEmail = String(payload.email || "").trim().toLowerCase();
-      const emailRateLimit = await checkPublicEmailRateLimit(candidateEmail, "cv_download");
+      const validation = await validateEmailAddress(candidateEmail);
+      if (!validation.valid) {
+        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 422,
+        });
+      }
+
+      const emailRateLimit = await checkPublicEmailRateLimit(validation.email, "cv_download");
       if (emailRateLimit.unavailable) {
         return new Response(JSON.stringify({ error: "rate_limit_unavailable" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503,
@@ -202,14 +210,6 @@ Deno.serve(async (req) => {
       if (!emailRateLimit.allowed) {
         return new Response(JSON.stringify({ error: "rate_limited" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "3600" }, status: 429,
-        });
-      }
-
-      const validation = await validateEmailAddress(candidateEmail);
-      if (!validation.valid) {
-        return new Response(JSON.stringify({ error: "invalid_email", message: errorMessage(validation.reason) }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 422,
         });
       }
 
