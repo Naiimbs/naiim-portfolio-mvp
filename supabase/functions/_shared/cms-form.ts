@@ -10,7 +10,7 @@ export type CmsFormResult =
   | { ok: true; value: { email: string; name: string; role: string | null; company: string | null; marketingConsent: boolean; metadata: Record<string, unknown> } }
   | { ok: false; error: "invalid_payload" | "invalid_email" | "missing_name" };
 
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DISPOSABLE_DOMAINS = new Set([
   "10minutemail.com", "guerrillamail.com", "mailinator.com", "tempmail.com",
   "yopmail.com", "getnada.com", "sharklasers.com", "trashmail.com",
