@@ -1,5 +1,5 @@
 import { assertEquals, assertNotEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { escapeHtml, isValidPkce, validateRedirectUris } from "./oauth-security.ts";
+import { escapeHtml, isValidPkce, isValidPkceVerifier, validateRedirectUris } from "./oauth-security.ts";
 
 Deno.test("redirect URI validation accepts HTTPS and native loopback URIs", () => {
   assertEquals(validateRedirectUris(["https://manus.example/callback"]), ["https://manus.example/callback"]);
@@ -26,6 +26,14 @@ Deno.test("PKCE requires S256 and a 43-character base64url challenge", () => {
   assertEquals(isValidPkce(challenge, "plain"), false);
   assertEquals(isValidPkce("short", "S256"), false);
   assertEquals(isValidPkce("", "S256"), false);
+});
+
+Deno.test("PKCE verifier follows RFC 7636 length and character constraints", () => {
+  assertEquals(isValidPkceVerifier("a".repeat(43)), true);
+  assertEquals(isValidPkceVerifier("a".repeat(128)), true);
+  assertEquals(isValidPkceVerifier("a".repeat(42)), false);
+  assertEquals(isValidPkceVerifier("a".repeat(129)), false);
+  assertEquals(isValidPkceVerifier("a".repeat(42) + " "), false);
 });
 
 Deno.test("HTML escaping protects text and attributes", () => {
