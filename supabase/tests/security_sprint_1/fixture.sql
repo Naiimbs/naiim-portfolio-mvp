@@ -188,6 +188,9 @@ INSERT INTO public.profiles (id, email, full_name, role) VALUES
   ('00000000-0000-0000-0000-000000000001','admin@example.test','Admin User','admin'),
   ('00000000-0000-0000-0000-000000000002','user@example.test','Ordinary User','viewer');
 
+INSERT INTO public.post_feedback (id,title,status,visibility) VALUES
+  ('60000000-0000-0000-0000-000000000001','Seeded feedback','new','private');
+
 INSERT INTO public.content_registry (id,slug,content_type,title,status,visibility) VALUES
   ('10000000-0000-0000-0000-000000000001','public-article','blog','Public article','published','public'),
   ('10000000-0000-0000-0000-000000000002','draft-article','blog','Draft article','draft','public'),
