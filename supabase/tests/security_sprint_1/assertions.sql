@@ -69,6 +69,8 @@ DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM public.content_registry;
   IF n <> 1 THEN RAISE EXCEPTION 'anon should see exactly one published public article, got %', n; END IF;
+  SELECT count(*) INTO n FROM public.post_feedback;
+  IF n <> 0 THEN RAISE EXCEPTION 'anon unexpectedly read admin-only feedback'; END IF;
   UPDATE public.pages SET title='anonymous write';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'anon unexpectedly updated pages'; END IF;
@@ -84,6 +86,9 @@ DECLARE n integer;
 BEGIN
   IF (SELECT count(*) FROM public.profiles) <> 1 THEN
     RAISE EXCEPTION 'ordinary user should read only their own profile';
+  END IF;
+  IF (SELECT count(*) FROM public.post_feedback) <> 0 THEN
+    RAISE EXCEPTION 'ordinary user unexpectedly read admin-only feedback';
   END IF;
   UPDATE public.pages SET title='non-admin write';
   GET DIAGNOSTICS n = ROW_COUNT;
