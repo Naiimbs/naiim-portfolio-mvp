@@ -808,7 +808,7 @@ Deno.serve(async (req: Request) => {
   }
   const msg = parsedMessage.value;
   const { id, method, params } = msg && typeof msg === "object" && !Array.isArray(msg)
-    ? msg as Record<string, unknown>
+    ? msg as Record<string, any>
     : {};
 
   if (method && method.startsWith("notifications/")) return new Response(null, { status: 202, headers: CORS });
