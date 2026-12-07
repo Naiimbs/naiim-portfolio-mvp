@@ -15,7 +15,6 @@ on:
   push:
     branches:
       - "security/sprint-1-hardening"
-      - "security/post-merge-ci-verification"
       - "migration/react-phase-1"
   workflow_dispatch:
 
