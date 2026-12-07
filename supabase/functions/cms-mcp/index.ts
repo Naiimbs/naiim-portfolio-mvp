@@ -796,9 +796,20 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method === "GET") return new Response("Method Not Allowed", { status: 405, headers: CORS });
 
-  let msg: any;
-  try { msg = await req.json(); } catch { return rpcError(null, -32700, "Parse error"); }
-  const { id, method, params } = msg || {};
+  const parsedMessage = await parseBoundedJson(req, 1024 * 1024);
+  if (!parsedMessage.ok) {
+    if (parsedMessage.reason === "too_large") {
+      return new Response(JSON.stringify({ error: "request_too_large" }), { status: 413, headers: jhead });
+    }
+    if (parsedMessage.reason === "read_error") {
+      return new Response(JSON.stringify({ error: "invalid_request_body" }), { status: 400, headers: jhead });
+    }
+    return rpcError(null, -32700, "Parse error");
+  }
+  const msg = parsedMessage.value;
+  const { id, method, params } = msg && typeof msg === "object" && !Array.isArray(msg)
+    ? msg as Record<string, any>
+    : {};
 
   if (method && method.startsWith("notifications/")) return new Response(null, { status: 202, headers: CORS });
   if (method === "initialize") {
