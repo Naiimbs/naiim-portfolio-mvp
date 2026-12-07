@@ -24,6 +24,17 @@ Deno.test("readBoundedBody rejects an oversized declared content length", async 
   assertEquals(result, { ok: false, reason: "too_large" });
 });
 
+Deno.test("parseBoundedJson rejects oversized streamed JSON without relying on Content-Length", async () => {
+  const payload = JSON.stringify({ data: "x".repeat(128) });
+  const req = new Request("https://example.test", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: payload,
+  });
+  const result = await parseBoundedJson(req, 32);
+  assertEquals(result, { ok: false, reason: "too_large" });
+});
+
 Deno.test("parseBoundedJson parses valid JSON and rejects invalid JSON", async () => {
   const valid = await parseBoundedJson(new Request("https://example.test", {
     method: "POST", body: JSON.stringify({ ok: true }),
