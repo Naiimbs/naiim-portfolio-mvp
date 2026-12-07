@@ -177,4 +177,123 @@ END
 $oauth_codes$;
 ROLLBACK;
 
+
+-- Exercise every CMS admin FOR ALL policy, not only pages/profiles/leads.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+DO $all_admin_crud$
+DECLARE
+  table_name text;
+  update_column text;
+  test_id uuid;
+  n integer;
+  i integer := 0;
+  tables text[] := ARRAY[
+    'agent_case_studies','agent_case_study_sections','agent_runtime_configs',
+    'agent_section_blocks','agents','case_studies','case_study_sections',
+    'content_registry','mcp_connections','media','navigation_items',
+    'page_sections','pages','profiles','projects','section_blocks',
+    'site_settings','donations','marketing_leads','resource_downloads'
+  ];
+BEGIN
+  FOREACH table_name IN ARRAY tables LOOP
+    i := i + 1;
+    test_id := ('50000000-0000-0000-0000-' || lpad(i::text,12,'0'))::uuid;
+    IF table_name = 'profiles' THEN
+      EXECUTE 'INSERT INTO public.profiles(id,email,role) VALUES ($1,$2,''viewer'')'
+        USING test_id, 'admin-crud-' || i || '@example.test';
+      update_column := 'full_name';
+    ELSIF table_name = 'pages' THEN
+      EXECUTE 'INSERT INTO public.pages(id,slug,title,status) VALUES ($1,$2,$3,''draft'')'
+        USING test_id, 'admin-crud-' || i, 'Admin CRUD';
+      update_column := 'title';
+    ELSIF table_name = 'content_registry' THEN
+      EXECUTE 'INSERT INTO public.content_registry(id,slug,content_type,title,status,visibility) VALUES ($1,$2,''blog'',$3,''draft'',''private'')'
+        USING test_id, 'admin-crud-' || i, 'Admin CRUD';
+      update_column := 'title';
+    ELSIF table_name = 'marketing_leads' THEN
+      EXECUTE 'INSERT INTO public.marketing_leads(id,email,name) VALUES ($1,$2,$3)'
+        USING test_id, 'admin-crud-' || i || '@example.test', 'Admin CRUD';
+      update_column := 'name';
+    ELSE
+      EXECUTE format('INSERT INTO public.%I(id,title,status,visibility) VALUES ($1,''Admin CRUD'',''draft'',''private'')', table_name)
+        USING test_id;
+      update_column := 'title';
+    END IF;
+
+    EXECUTE format('SELECT count(*) FROM public.%I WHERE id=$1', table_name)
+      INTO n USING test_id;
+    IF n <> 1 THEN
+      RAISE EXCEPTION 'admin could not read inserted row in %', table_name;
+    END IF;
+
+    EXECUTE format('UPDATE public.%I SET %I=$2 WHERE id=$1', table_name, update_column)
+      USING test_id, 'Admin CRUD updated';
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF n <> 1 THEN
+      RAISE EXCEPTION 'admin could not update row in %', table_name;
+    END IF;
+
+    EXECUTE format('DELETE FROM public.%I WHERE id=$1', table_name)
+      USING test_id;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF n <> 1 THEN
+      RAISE EXCEPTION 'admin could not delete row in %', table_name;
+    END IF;
+  END LOOP;
+
+  SELECT count(*) INTO n FROM public.post_feedback
+  WHERE id='60000000-0000-0000-0000-000000000001';
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'admin could not read the feedback row';
+  END IF;
+END
+$all_admin_crud$;
+ROLLBACK;
+
+-- OAuth expiry and invalid-expiry issuance checks.
+BEGIN;
+SET LOCAL ROLE service_role;
+DO $oauth_expiry$
+DECLARE
+  issued boolean;
+  challenge text;
+BEGIN
+  issued := public.store_cms_oauth_authorization_code(
+    '40000000-0000-0000-0000-000000000002',
+    'test-client',
+    'https://client.example/callback',
+    repeat('B',43),
+    now() - interval '1 second'
+  );
+  IF issued THEN
+    RAISE EXCEPTION 'OAuth RPC accepted an already-expired authorization code';
+  END IF;
+
+  issued := public.store_cms_oauth_authorization_code(
+    '40000000-0000-0000-0000-000000000003',
+    'test-client',
+    'https://client.example/callback',
+    repeat('B',43),
+    now() + interval '1 second'
+  );
+  IF NOT issued THEN
+    RAISE EXCEPTION 'OAuth RPC rejected a valid short-lived authorization code';
+  END IF;
+
+  PERFORM pg_sleep(1.2);
+  SELECT code_challenge INTO challenge
+  FROM public.consume_cms_oauth_authorization_code(
+    '40000000-0000-0000-0000-000000000003',
+    'test-client',
+    'https://client.example/callback'
+  );
+  IF FOUND THEN
+    RAISE EXCEPTION 'OAuth RPC consumed an expired authorization code';
+  END IF;
+END
+$oauth_expiry$;
+ROLLBACK;
+
 SELECT 'Sprint 1 PostgreSQL RLS, function ACL, and OAuth one-time-code assertions passed' AS result;
