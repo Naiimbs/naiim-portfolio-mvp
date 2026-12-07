@@ -224,21 +224,6 @@ function saveLocalDownloads(list) {
   } catch (err) {}
 }
 
-/** Resolve an existing lead without exposing marketing tables to the browser. */
-export async function getLeadByEmail(email) {
-  const validation = validateResourceEmail(email);
-  if (!validation.valid) return { data: null, known: false, error: validation.reason };
-
-  if (isSupabaseConfigured && supabase) {
-    // Do not reveal whether an email exists in the private marketing_leads table.
-    // Ask for the profile on each download; the server safely upserts by email.
-    return { data: null, known: false, error: null };
-  }
-
-  const lead = getLocalLeads().find((item) => normalizeEmail(item.email) === validation.email) || null;
-  return { data: lead, known: Boolean(lead), error: null };
-}
-
 function getLocalDonations() {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_DONATIONS_KEY) : null;

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { captureLeadAndDownload, getLeadByEmail, validateResourceEmail } from '../../services/marketing';
+import { captureLeadAndDownload, validateResourceEmail } from '../../services/marketing';
 import { getAssetDownloadUrl, getResourceDownloadAsset } from '../../services/resources';
 import ResourceSupportCard from './ResourceSupportCard';
 
@@ -10,6 +10,7 @@ const EMPTY_FORM = {
   firstName: '',
   lastName: '',
   role: '',
+  company: '',
   marketingConsent: false,
 };
 
@@ -57,7 +58,7 @@ export default function ResourceLeadFormModal({
     document.body.removeChild(link);
   };
 
-  const completeDownload = async ({ existingLead = null } = {}) => {
+  const completeDownload = async ({ knownLead = false, existingLead = null } = {}) => {
     setLoading(true);
     setError('');
 
@@ -76,8 +77,9 @@ export default function ResourceLeadFormModal({
         firstName,
         lastName,
         role,
-        company: existingLead?.company || '',
+        company: formData.company.trim(),
         marketingConsent: formData.marketingConsent,
+        knownLead,
         resourceId: resource.id,
         resourceSlug: resource.slug,
         resourceType: resource.resource_type,
@@ -100,7 +102,7 @@ export default function ResourceLeadFormModal({
     }
   };
 
-  const handleEmailContinue = async (event) => {
+  const handleEmailContinue = (event) => {
     event.preventDefault();
     setError('');
     const validation = validateResourceEmail(formData.email);
@@ -111,21 +113,10 @@ export default function ResourceLeadFormModal({
       return;
     }
 
-    setLoading(true);
-    try {
-      const result = await getLeadByEmail(validation.email);
-      setFormData((current) => ({ ...current, email: validation.email }));
-      if (result.known && result.data) {
-        await completeDownload({ existingLead: result.data });
-      } else {
-        setStep(2);
-      }
-    } catch (err) {
-      console.error('[ResourceLeadFormModal] Email check error:', err);
-      setError(t('resourceDetail.downloadModal.emailCheckError'));
-    } finally {
-      setLoading(false);
-    }
+    // Always collect the minimum profile directly from the visitor.
+    // Do not reveal whether an email address already exists in the lead database.
+    setFormData((current) => ({ ...current, email: validation.email }));
+    setStep(2);
   };
 
   const handleProfileSubmit = async (event) => {
@@ -233,6 +224,19 @@ export default function ResourceLeadFormModal({
                   <div className="mt-3 mb-3">
                     <label className="form-label small fw-bold text-dark mb-1" htmlFor="resource-download-role">{t('resourceDetail.downloadModal.role')} <span className="text-danger">*</span></label>
                     <input id="resource-download-role" type="text" required autoComplete="organization-title" placeholder={t('resourceDetail.downloadModal.rolePlaceholder')} className="form-control form-control-sm rounded-3" value={formData.role} onChange={(event) => setFormData({ ...formData, role: event.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-bold text-dark mb-1" htmlFor="resource-download-company">
+                      {currentLang === 'fr' ? 'Entreprise (facultatif)' : (currentLang === 'ar' ? 'الشركة (اختياري)' : 'Company (optional)')}
+                    </label>
+                    <input
+                      id="resource-download-company"
+                      type="text"
+                      autoComplete="organization"
+                      className="form-control form-control-sm rounded-3"
+                      value={formData.company}
+                      onChange={(event) => setFormData({ ...formData, company: event.target.value })}
+                    />
                   </div>
                   <div className="form-check mb-4">
                     <input type="checkbox" className="form-check-input" id="marketingConsentCheck" checked={formData.marketingConsent} onChange={(event) => setFormData({ ...formData, marketingConsent: event.target.checked })} />

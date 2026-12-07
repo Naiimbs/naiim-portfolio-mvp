@@ -1,0 +1,45 @@
+name: Privacy & Consent
+
+on:
+  pull_request:
+    branches:
+      - migration/react-phase-1
+    paths:
+      - "src/App.jsx"
+      - "src/components/common/AnalyticsConsentBanner.jsx"
+      - "src/components/common/Footer.jsx"
+      - "src/components/resources/ResourceLeadFormModal.jsx"
+      - "src/layouts/MainLayout.jsx"
+      - "src/lib/clarity.js"
+      - "src/pages/PrivacyPolicyPage.jsx"
+      - "src/services/marketing.js"
+      - "scripts/test-privacy-consent.mjs"
+      - "package.json"
+      - ".github/workflows/privacy-consent.yml"
+  push:
+    branches:
+      - security/sprint-1-privacy-consent-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-consent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate translations
+        run: npm run validate:i18n
+      - name: Run privacy and consent regression checks
+        run: npm run test:privacy-consent
+      - name: Build production bundle
+        run: npm run build
