@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "api": "node server/apiServer.js",
     "mcp:check": "node server/mcpCheck.js",
-    "test:unified-case-study": "node scripts/test-unified-case-study-foundation.mjs"
+    "test:unified-case-study": "node scripts/test-unified-case-study-foundation.mjs",
+    "test:privacy-consent": "node scripts/test-privacy-consent.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",

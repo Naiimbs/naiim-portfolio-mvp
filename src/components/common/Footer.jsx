@@ -6,7 +6,9 @@ import BrandMark from './BrandMark';
 import { isHiddenPublicRoute } from '../../config/publicVisibility';
 
 export default function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const privacyLabel = i18n.language?.startsWith('fr') ? 'Confidentialité' : (i18n.language?.startsWith('ar') ? 'الخصوصية' : 'Privacy');
+  const privacySettingsLabel = i18n.language?.startsWith('fr') ? 'Paramètres de confidentialité' : (i18n.language?.startsWith('ar') ? 'إعدادات الخصوصية' : 'Privacy settings');
   const [navItems, setNavItems] = useState(DEFAULT_FOOTER_NAV);
   const [siteSettings, setSiteSettings] = useState(null);
   const location = useLocation();
@@ -108,6 +110,10 @@ export default function Footer() {
           {displayNavItems.map((item) => renderFooterLink(item))}
           <button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => window.dispatchEvent(new Event('open-cv-download'))}>
             {t('nav.downloadCv', 'Download CV')}
+          </button>
+          <Link to="/privacy">{privacyLabel}</Link>
+          <button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => window.dispatchEvent(new Event('open-privacy-preferences'))}>
+            {privacySettingsLabel}
           </button>
         </div>
         <div className="socials">
