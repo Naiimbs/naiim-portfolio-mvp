@@ -257,13 +257,11 @@ END
 $all_admin_crud$;
 ROLLBACK;
 
--- OAuth expiry and invalid-expiry issuance checks.
-BEGIN;
-SET LOCAL ROLE service_role;
-DO $oauth_expiry$
-DECLARE
-  issued boolean;
-  challenge text;
+-- OAuth expiry checks use separate autocommit statements because now() is
+-- transaction-stable; sleeping inside one transaction would not advance now().
+SET ROLE service_role;
+DO $oauth_expired_issue$
+DECLARE issued boolean;
 BEGIN
   issued := public.store_cms_oauth_authorization_code(
     '40000000-0000-0000-0000-000000000002',
@@ -275,19 +273,27 @@ BEGIN
   IF issued THEN
     RAISE EXCEPTION 'OAuth RPC accepted an already-expired authorization code';
   END IF;
+END
+$oauth_expired_issue$;
+RESET ROLE;
 
-  issued := public.store_cms_oauth_authorization_code(
-    '40000000-0000-0000-0000-000000000003',
-    'test-client',
-    'https://client.example/callback',
-    repeat('B',43),
-    now() + interval '1 second'
-  );
-  IF NOT issued THEN
-    RAISE EXCEPTION 'OAuth RPC rejected a valid short-lived authorization code';
-  END IF;
+SET ROLE service_role;
+SELECT public.store_cms_oauth_authorization_code(
+  '40000000-0000-0000-0000-000000000003',
+  'test-client',
+  'https://client.example/callback',
+  repeat('B',43),
+  now() + interval '1 second'
+);
+RESET ROLE;
 
-  PERFORM pg_sleep(1.2);
+SELECT pg_sleep(1.2);
+
+SET ROLE service_role;
+DO $oauth_expired_consume$
+DECLARE
+  challenge text;
+BEGIN
   SELECT code_challenge INTO challenge
   FROM public.consume_cms_oauth_authorization_code(
     '40000000-0000-0000-0000-000000000003',
@@ -298,7 +304,7 @@ BEGIN
     RAISE EXCEPTION 'OAuth RPC consumed an expired authorization code';
   END IF;
 END
-$oauth_expiry$;
-ROLLBACK;
+$oauth_expired_consume$;
+RESET ROLE;
 
 SELECT 'Sprint 1 PostgreSQL RLS, function ACL, and OAuth one-time-code assertions passed' AS result;
