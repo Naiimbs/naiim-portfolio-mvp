@@ -105,5 +105,14 @@ The broader first-pass page audit and experience direction are documented in [Vi
 
 - Staged a new visitor-first Home hero headline and supporting copy in EN / FR / AR. The message now explains the outcome (making complex digital products easier to use) and the combination of product thinking, UX/UI and hands-on implementation. The primary CTA now routes directly to `/work`.
 - Verified all three localized hero variants in the working CMS. The Home page's published snapshot hash and publication timestamp remain unchanged.
-- First-pass review identified additional page-level issues: the Work catalogue still marks inactive Naïm Copilot as featured; the AI LAB form has inconsistent language/registration messaging; the Blog CMS shell is stale relative to the app-driven Blog route and contains duplicate contact blocks with an old email; My Journey overlaps the About narrative and has no active EN counterpart; and the homepage project-list module may be redundant beside the project grid.
+- First-pass review identified additional page-level issues: the Work catalogue had marked inactive Naïm Copilot as featured (now corrected); the AI LAB form language has been aligned to an expression of interest; the Blog CMS shell is stale relative to the app-driven Blog route and contains duplicate legacy contact blocks (email now corrected); My Journey overlaps the About narrative and has no active EN counterpart; and the homepage project-list module may be redundant beside the project grid.
 - No further public content was published. These findings are staged for the next review and implementation pass.
+
+
+## 9. Owner-confirmed contact and follow-up corrections
+
+- Owner confirmed **hi@naiimbsili.com** as the single canonical public contact email.
+- Replaced `hello@naiimbsili.com` with `hi@naiimbsili.com` in all matching CMS page-section configs and Content Registry metadata. Verification found zero remaining old-email occurrences in `page_sections.config`.
+- Updated the AI LAB lead form copy in EN / FR / AR to collect an expression of interest while the programme is being prepared. Removed the unsupported French promise to reserve a place in a free session. The page remains draft/private.
+- Set the inactive Naïm Copilot project's `is_featured` to `false`, matching Career OS. Both records remain `published` and their routes are preserved; no public case study was deleted or unpublished.
+- Re-verified that the Home page remains published with the same publication timestamp and published-snapshot hash. No CMS page was published as part of these updates.
