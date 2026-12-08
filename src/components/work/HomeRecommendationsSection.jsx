@@ -35,7 +35,6 @@ const DEFAULT_RECOMMENDATIONS = [
     initials: 'AB',
     linkedinUrl: '',
     quote: "I highly recommend Naiim. Having worked alongside him, I've seen his ability to combine creative thinking, strong UX/UI skills, and hands-on technical execution to turn ideas into meaningful digital products.\n\nWhat makes Naiim stand out is his multidisciplinary mindset. He doesn't approach design as just a visual exercise; he thinks about the problem, understands the users and business needs, explores possible solutions, and gets involved in bringing those solutions to life.\n\nHe has a genuine passion for technology and continuous learning, particularly in AI-powered product development, low-code platforms, and modern ways of building software. He's not afraid to experiment with new tools and approaches, but always keeps usability and the actual value of the product in mind.\n\nBeyond his technical abilities, Naiim brings curiosity, initiative, adaptability, and a strong sense of ownership. He is someone who looks beyond the assigned task, challenges assumptions, and constantly seeks better ways to build and improve things.\n\nI believe his combination of product thinking, design expertise, and engineering mindset makes him a valuable asset to any team looking to create thoughtful, user-centered digital products.",
-    proposed: true
   }
 ];
 
@@ -120,7 +119,8 @@ export default function HomeRecommendationsSection({ config = {} }) {
     };
   }, [active]);
 
-  const paragraphs = String(active?.quote || '').split(/\n\s*\n/).filter(Boolean);
+  const localizedQuote = active ? (active.translations?.[lang] || QUOTE_TRANSLATIONS[active.id]?.[lang] || active.quote || '') : '';
+  const paragraphs = String(localizedQuote).split(/\n\s*\n/).filter(Boolean);
 
   return (
     <section className="section-pad home-recommendations" id="recommendations" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -188,7 +188,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
               </button>
             </header>
             <div className="recommendation-dialog-meta">
-              <span>{active.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> {copy.verified}</>}</span>
+              <span><><i className="bi bi-linkedin" /> {copy.verified}</></span>
               {active.date && <time>{active.date}</time>}
             </div>
             <div className="recommendation-chat">
@@ -197,10 +197,9 @@ export default function HomeRecommendationsSection({ config = {} }) {
                 {paragraphs.map((paragraph, index) => <p key={index} style={{ '--message-index': index }}>{paragraph}</p>)}
                 <span className="recommendation-message-time">{active.date || ''}</span>
               </div>
-              {active.proposed && <p className="recommendation-proposed-note">{copy.proposed}</p>}
             </div>
             <footer className="recommendation-dialog-footer">
-              {active.linkedinUrl ? <a href={active.linkedinUrl} target="_blank" rel="noreferrer"><i className="bi bi-linkedin" /> View on LinkedIn <i className="bi bi-arrow-up-right" /></a> : <span>{active.proposed ? copy.proposed : copy.verified}</span>}
+              {active.linkedinUrl ? <a href={active.linkedinUrl} target="_blank" rel="noreferrer"><i className="bi bi-linkedin" /> View on LinkedIn <i className="bi bi-arrow-up-right" /></a> : <span>{copy.verified}</span>}
               <button type="button" onClick={() => setActive(null)}>{copy.close}</button>
             </footer>
           </section>
