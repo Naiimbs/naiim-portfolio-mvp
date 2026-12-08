@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const DEFAULT_RECOMMENDATIONS = [
+  {
+    id: 'ahmed-darwish',
+    name: 'Ahmed Y. Darwish',
+    role: 'UI Team Lead',
+    company: 'ENVNT',
+    relationship: 'Managed Naiim directly',
+    date: 'December 7, 2026',
+    initials: 'AD',
+    featured: true,
+    linkedinUrl: '',
+    quote: "I had the pleasure to work with Naiim. One of his greatest strengths is that he works as both a UX designer and a UI developer. He can think through a user flow, design the interface, and build it himself. That combination helps him carry the intent behind a design all the way into the experience people actually use.\n\nI also appreciate the judgment Naiim brings to AI tools and vibe coding. He uses them to explore ideas quickly, but he doesn't stop at prototypes. He's applied those skills to building commercial products, bringing the same attention to usability that he brings to his design work.\n\nAs his team lead, I valued how he asked thoughtful questions, listened to feedback, followed through on his commitments, and his exponential development through period we worked together. I'd gladly work with Naiim again and recommend him to any team looking for someone who can both design and build a product."
+  },
+  {
+    id: 'tamer-ahmed',
+    name: 'Tamer Ahmed',
+    role: 'Solutions Architect',
+    company: 'Artificial Intelligence · Cloud · Platform Engineering',
+    relationship: 'Managed Naiim directly',
+    date: 'December 7, 2026',
+    initials: 'TA',
+    linkedinUrl: '',
+    quote: "It was a real pleasure working with Naiim at ENVNT.\n\nHe has a great eye for UX/UI and a natural ability to turn business needs into user-friendly and engaging experiences.\n\nWhat I appreciated most was his collaborative spirit, flexibility, and willingness to always find the best way forward. He was great to work with, both professionally and personally.\n\nI truly enjoyed our collaboration and wish him all the best in his next chapter!"
+  },
+  {
+    id: 'azmi-bsili',
+    name: 'Azmi Bsili',
+    role: 'AI Engineer & Senior Fullstack Developer',
+    company: 'AI Agents · RAG · LLM Production',
+    relationship: 'Worked on the same team',
+    date: 'June 9, 2026',
+    initials: 'AB',
+    linkedinUrl: '',
+    quote: "I highly recommend Naiim. Having worked alongside him, I've seen his ability to combine creative thinking, strong UX/UI skills, and hands-on technical execution to turn ideas into meaningful digital products.\n\nWhat makes Naiim stand out is his multidisciplinary mindset. He doesn't approach design as just a visual exercise; he thinks about the problem, understands the users and business needs, explores possible solutions, and gets involved in bringing those solutions to life.\n\nHe has a genuine passion for technology and continuous learning, particularly in AI-powered product development, low-code platforms, and modern ways of building software. He's not afraid to experiment with new tools and approaches, but always keeps usability and the actual value of the product in mind.\n\nBeyond his technical abilities, Naiim brings curiosity, initiative, adaptability, and a strong sense of ownership. He is someone who looks beyond the assigned task, challenges assumptions, and constantly seeks better ways to build and improve things.\n\nI believe his combination of product thinking, design expertise, and engineering mindset makes him a valuable asset to any team looking to create thoughtful, user-centered digital products.",
+  }
+];
+
+const QUOTE_TRANSLATIONS = {
+  'ahmed-darwish': {
+    fr: "J’ai eu le plaisir de travailler avec Naiim. L’une de ses plus grandes forces est sa capacité à combiner les rôles de designer UX et de développeur UI. Il sait réfléchir à un parcours utilisateur, concevoir l’interface et la développer lui-même. Cette combinaison lui permet de préserver l’intention du design jusqu’à l’expérience réellement utilisée.\n\nJ’apprécie également son discernement dans l’utilisation des outils d’IA et du vibe coding. Il les utilise pour explorer rapidement des idées, sans s’arrêter aux prototypes. Il a appliqué ces compétences à la création de produits commerciaux, avec la même attention à l’utilisabilité que dans son travail de design.\n\nEn tant que responsable d’équipe, j’ai apprécié ses questions pertinentes, son écoute des retours, sa fiabilité dans ses engagements et sa progression remarquable durant notre collaboration. Je retravaillerais volontiers avec Naiim et le recommande à toute équipe recherchant quelqu’un capable de concevoir et de construire un produit.",
+    ar: "سعدت بالعمل مع نعيم. ومن أبرز نقاط قوته قدرته على الجمع بين تصميم تجربة المستخدم وتطوير واجهات المستخدم. فهو قادر على التفكير في مسار المستخدم، وتصميم الواجهة، ثم تنفيذها بنفسه. وهذا التكامل يساعده على الحفاظ على الهدف من التصميم حتى وصوله إلى التجربة التي يستخدمها الناس فعلياً.\n\nكما أقدّر حسن توظيفه لأدوات الذكاء الاصطناعي وأساليب Vibe Coding. فهو يستخدمها لاستكشاف الأفكار بسرعة، لكنه لا يتوقف عند النماذج الأولية، بل طبّق هذه المهارات في بناء منتجات تجارية، مع الحفاظ على اهتمامه بسهولة الاستخدام.\n\nبصفتي قائد فريقه، قدّرت أسئلته المدروسة، واستماعه للملاحظات، والتزامه بما يتعهد به، والتطور الكبير الذي أحرزه خلال فترة عملنا معاً. يسعدني العمل معه مجدداً، وأوصي به لأي فريق يبحث عن شخص قادر على تصميم المنتج وبنائه."
+  },
+  'tamer-ahmed': {
+    fr: "Ce fut un réel plaisir de travailler avec Naiim chez ENVNT.\n\nIl a un excellent sens de l’UX/UI et une capacité naturelle à transformer les besoins métier en expériences conviviales et engageantes.\n\nCe que j’ai particulièrement apprécié, c’est son esprit collaboratif, sa flexibilité et sa volonté de toujours trouver la meilleure voie à suivre. Travailler avec lui a été très agréable, tant sur le plan professionnel que personnel.\n\nJ’ai sincèrement apprécié notre collaboration et lui souhaite beaucoup de réussite pour la suite !",
+    ar: "كان العمل مع نعيم في ENVNT تجربة ممتعة حقاً.\n\nلديه حسّ مميز في UX/UI وقدرة طبيعية على تحويل احتياجات الأعمال إلى تجارب سهلة الاستخدام وجذابة.\n\nأكثر ما قدّرته فيه هو روحه التعاونية، ومرونته، واستعداده الدائم للبحث عن أفضل طريقة للمضي قدماً. كان العمل معه ممتعاً على المستويين المهني والشخصي.\n\nاستمتعت كثيراً بتعاوننا، وأتمنى له كل التوفيق في مرحلته القادمة!"
+  },
+  'azmi-bsili': {
+    fr: "Je recommande Naiim sans hésitation. Ayant travaillé à ses côtés, j’ai pu constater sa capacité à associer créativité, solides compétences UX/UI et mise en œuvre technique pour transformer des idées en produits numériques utiles.\n\nCe qui distingue Naiim, c’est son approche pluridisciplinaire. Pour lui, le design ne se limite pas à l’esthétique : il cherche à comprendre le problème, les utilisateurs et les besoins métier, explore différentes solutions et participe concrètement à leur réalisation.\n\nIl est animé par une réelle passion pour la technologie et l’apprentissage continu, notamment dans le développement de produits assisté par l’IA, les plateformes low-code et les nouvelles méthodes de développement logiciel. Il aime expérimenter, tout en gardant l’utilisabilité et la valeur réelle du produit au centre de ses décisions.\n\nAu-delà de ses compétences techniques, Naiim fait preuve de curiosité, d’initiative, d’adaptabilité et d’un grand sens des responsabilités. Il voit au-delà de la tâche confiée, remet les idées en question et cherche constamment à améliorer les choses.\n\nJe suis convaincu que cette combinaison de vision produit, d’expertise en design et de sensibilité technique fait de lui un atout précieux pour toute équipe qui souhaite créer des produits numériques réfléchis et centrés sur l’utilisateur.",
+    ar: "أوصي بنعيم دون تردد. فمن خلال العمل إلى جانبه، لمست قدرته على الجمع بين التفكير الإبداعي ومهارات UX/UI القوية والتنفيذ التقني العملي لتحويل الأفكار إلى منتجات رقمية ذات قيمة.\n\nما يميّز نعيم هو تفكيره متعدد التخصصات. فهو لا يتعامل مع التصميم باعتباره مجرد مظهر بصري؛ بل يسعى إلى فهم المشكلة والمستخدمين واحتياجات الأعمال، واستكشاف الحلول الممكنة، والمشاركة الفعلية في تحويلها إلى واقع.\n\nلديه شغف حقيقي بالتكنولوجيا والتعلم المستمر، خاصة في بناء المنتجات المدعومة بالذكاء الاصطناعي، ومنصات Low-Code، والأساليب الحديثة لتطوير البرمجيات. لا يتردد في تجربة الأدوات والأساليب الجديدة، مع إبقاء سهولة الاستخدام والقيمة الفعلية للمنتج في صلب اهتمامه.\n\nوإلى جانب قدراته التقنية، يتميز نعيم بالفضول والمبادرة والمرونة وروح المسؤولية. فهو لا يكتفي بالمهمة المسندة إليه، بل يتحدى الافتراضات ويبحث باستمرار عن طرق أفضل للبناء والتحسين.\n\nأؤمن أن الجمع بين تفكيره في المنتجات وخبرته في التصميم وعقليته الهندسية يجعله إضافة قيّمة لأي فريق يسعى إلى بناء منتجات رقمية مدروسة ومتمحورة حول المستخدم."
+  }
+};
+
+const COPY = {
+  en: {
+    eyebrow: 'A few words from the people',
+    title: 'Good work leaves a trace.',
+    intro: 'A collection of perspectives from people I have worked with, learned from, and built alongside.',
+    read: 'Read the full note',
+    close: 'Close note',
+    verified: 'LinkedIn recommendation',
+    proposed: 'Proposed copy · awaiting approval',
+    from: 'A message from',
+    count: 'recommendations',
+    footer: 'More voices will find their place here.'
+  },
+  fr: {
+    eyebrow: 'Quelques mots de celles et ceux',
+    title: 'Le travail laisse une empreinte.',
+    intro: 'Des regards de personnes avec qui j’ai travaillé, appris et construit.',
+    read: 'Lire le témoignage',
+    close: 'Fermer',
+    verified: 'Recommandation LinkedIn',
+    proposed: 'Texte proposé · en attente de validation',
+    from: 'Un message de',
+    count: 'recommandations',
+    footer: 'D’autres voix trouveront leur place ici.'
+  },
+  ar: {
+    eyebrow: 'كلمات من أشخاص شاركتهم العمل',
+    title: 'الأثر الطيب يبقى.',
+    intro: 'آراء أشخاص عملت معهم، وتعلمت منهم، وشاركتهم بناء منتجات وتجارب رقمية.',
+    read: 'اقرأ التوصية كاملة',
+    close: 'إغلاق',
+    verified: 'توصية على LinkedIn',
+    proposed: 'صياغة مقترحة · في انتظار الموافقة',
+    from: 'رسالة من',
+    count: 'توصيات',
+    footer: 'وستجد هنا مساحة لأصوات جديدة.'
+  }
+};
+
+function getInitials(name, fallback = 'NB') {
+  return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || fallback;
+}
+
+export default function HomeRecommendationsSection({ config = {} }) {
+  const { i18n } = useTranslation();
+  const lang = String(i18n?.language || 'en').slice(0, 2);
+  const copy = COPY[lang] || COPY.en;
+  const recommendations = Array.isArray(config.recommendations) && config.recommendations.length
+    ? config.recommendations.filter((item) => item && item.isVisible !== false)
+    : DEFAULT_RECOMMENDATIONS;
+  const [active, setActive] = useState(null);
+
+  useEffect(() => {
+    if (!active) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setActive(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [active]);
+
+  const localizedQuote = active ? (active.translations?.[lang] || QUOTE_TRANSLATIONS[active.id]?.[lang] || active.quote || '') : '';
+  const paragraphs = String(localizedQuote).split(/\n\s*\n/).filter(Boolean);
+
+  return (
+    <section className="section-pad home-recommendations" id="recommendations" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <div className="container">
+        <div className="recommendations-heading">
+          <div>
+            <span className="eyebrow"><span />{copy.eyebrow}</span>
+            <h2>{copy.title}</h2>
+            <p>{copy.intro}</p>
+          </div>
+          <div className="recommendations-count" aria-label={`${recommendations.length} ${copy.count}`}>
+            <strong>{String(recommendations.length).padStart(2, '0')}</strong>
+            <span>{copy.count}</span>
+          </div>
+        </div>
+
+        <div className="recommendations-grid">
+          {recommendations.map((item, index) => {
+            const name = item.name || 'A colleague';
+            const role = [item.role, item.company].filter(Boolean).join(' · ');
+            const quote = String(item.quote || '');
+            const preview = quote.length > 172 ? `${quote.slice(0, 172).trim()}…` : quote;
+            return (
+              <article className={`recommendation-card ${item.featured ? 'is-featured' : ''}`} key={item.id || name}>
+                <div className="recommendation-card-top">
+                  <span className="recommendation-index">0{index + 1}</span>
+                  <span className="recommendation-mark" aria-hidden="true">“</span>
+                  <span className={`recommendation-source ${item.proposed ? "is-proposed" : ""}`}>{item.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> LinkedIn</>}</span>
+                </div>
+                <p className="recommendation-preview">{preview}</p>
+                <div className="recommendation-card-bottom">
+                  <div className="recommendation-person">
+                    <span className="recommendation-avatar">{item.initials || getInitials(name)}</span>
+                    <span className="recommendation-person-copy">
+                      <strong>{name}</strong>
+                      <small>{role}</small>
+                    </span>
+                  </div>
+                  <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
+                    <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p className="recommendations-footnote"><span />{copy.footer}</p>
+      </div>
+
+      {active && (
+        <div className="recommendation-dialog-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setActive(null);
+        }}>
+          <section className="recommendation-dialog" role="dialog" aria-modal="true" aria-labelledby="recommendation-dialog-title">
+            <header className="recommendation-dialog-header">
+              <div className="recommendation-dialog-person">
+                <span className="recommendation-avatar is-large">{active.initials || getInitials(active.name)}</span>
+                <span>
+                  <strong id="recommendation-dialog-title">{active.name}</strong>
+                  <small>{[active.role, active.company].filter(Boolean).join(' · ')}</small>
+                </span>
+              </div>
+              <button type="button" className="recommendation-dialog-close" onClick={() => setActive(null)} aria-label={copy.close}>
+                <i className="bi bi-x-lg" />
+              </button>
+            </header>
+            <div className="recommendation-dialog-meta">
+              <span><><i className="bi bi-linkedin" /> {copy.verified}</></span>
+              {active.date && <time>{active.date}</time>}
+            </div>
+            <div className="recommendation-chat">
+              <div className="recommendation-chat-label">{copy.from} {active.name}</div>
+              <div className="recommendation-message">
+                {paragraphs.map((paragraph, index) => <p key={index} style={{ '--message-index': index }}>{paragraph}</p>)}
+                <span className="recommendation-message-time">{active.date || ''}</span>
+              </div>
+            </div>
+            <footer className="recommendation-dialog-footer">
+              {active.linkedinUrl ? <a href={active.linkedinUrl} target="_blank" rel="noreferrer"><i className="bi bi-linkedin" /> View on LinkedIn <i className="bi bi-arrow-up-right" /></a> : <span>{copy.verified}</span>}
+              <button type="button" onClick={() => setActive(null)}>{copy.close}</button>
+            </footer>
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}
