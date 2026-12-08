@@ -32,6 +32,7 @@
 - A Services page already exists in Supabase with slug `services`, but its page status is `draft`.
 - Its Content Registry entry is also `draft` and `private`, with route `/p/services`; it is therefore not publicly accessible yet.
 - It has 16 visible CMS sections, localized in Arabic, French, and English. The current structure covers: hero, approach, engagement models, capabilities, 4I method, technical ecosystem, selected work, training/team enablement, indicative rate, and final CTA.
+- The Services page’s own 4I method section already uses the approved four steps (I Think, I Design, I Experiment, I Build) with localized AR/FR copy; keep it as the reference when aligning the homepage.
 - The existing copy includes an explicit disclaimer that listed training themes are adaptable services and are not a claim that every programme has already been delivered. Preserve this evidence-conscious framing.
 - The page currently states **400 TND/day** in all three languages. Confirm the current commercial rate and whether the displayed figure is intended for all services or only a particular engagement type before publishing.
 - The header navigation currently has no visible Services item. Add it only as part of the release that makes the page public.
@@ -41,7 +42,8 @@
 
 - The current database has no dedicated testimonials/recommendations table.
 - The existing page-section types also do not include a dedicated testimonials section.
-- No recommendation text or attribution was available in the materials inspected for this audit. Do not fabricate or paraphrase endorsements. Obtain the exact text, author name/title/company, LinkedIn source URL where available, and permission to republish.
+- No recommendation text or attribution was available in the materials inspected for this audit.
+- Two CV PDFs were attached to the conversation, but the available file-reading/materialization path failed for both. Their contents were not used in this audit; career-history updates based on those versions remain pending. Do not fabricate or paraphrase endorsements. Obtain the exact text, author name/title/company, LinkedIn source URL where available, and permission to republish.
 - Implement a structured, reusable CMS presentation for recommendations only after agreeing the content model and editorial controls. Keep recommendations separate from project case studies and self-authored claims.
 
 ## 3. Initial implementation priorities
