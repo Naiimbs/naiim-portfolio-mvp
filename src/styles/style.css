@@ -2385,7 +2385,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-featured-projects > div { display: flex; }
 .homepage-featured-projects { align-items: stretch; }
 .homepage-featured-projects .project-image { min-height: 220px; }
-.homepage-featured-projects .project-badge { inset-inline-start: 15px; inset-inline-end: auto; }
+.homepage-featured-projects .project-badge { inset-inline-start: 15px; inset-inline-end: auto; left: auto; }
 .homepage-featured-projects .project-card {
   width: 100%; border-radius: 26px; border-color: #dbe7e2;
   box-shadow: 0 14px 40px rgba(20, 48, 53, 0.055);
