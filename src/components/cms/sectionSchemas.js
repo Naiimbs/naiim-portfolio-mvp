@@ -39,6 +39,22 @@ export const PAGE_SECTION_TYPES = {
     },
   },
   selected_work: HOME_BLOCK('selected_work', 'Home · Selected Work', 'bi-grid-3x3-gap', 'Homepage "Selected Work" showcase, rendered from the live component.'),
+  home_recommendations: {
+    type: 'home_recommendations',
+    label: 'Home · Recommendations',
+    category: 'HOME',
+    icon: 'bi-chat-quote',
+    description: 'Expandable LinkedIn-style recommendations with animated reading view. Add recommendation objects to the recommendations list.',
+    hasEditor: true,
+    defaultConfig: { recommendations: [] },
+    validate: (cfg = {}) => {
+      const errors = [];
+      if (cfg.recommendations !== undefined && !Array.isArray(cfg.recommendations)) {
+        errors.push('Recommendations must be an array of recommendation objects.');
+      }
+      return { valid: errors.length === 0, errors, advisories: [] };
+    },
+  },
   case_studies_strip: HOME_BLOCK('case_studies_strip', 'Home · Case Studies Strip', 'bi-collection', 'Homepage case-studies strip, rendered from the live component.'),
   copilot_career: HOME_BLOCK('copilot_career', 'Home · Career', 'bi-stars', 'Homepage career card; the Naïm Copilot widget is hidden unless showCopilot is explicitly enabled.'),
   lab: HOME_BLOCK('lab', 'Home · Lab', 'bi-beaker', 'Homepage "Lab" section, rendered from the live component.'),
@@ -906,7 +922,7 @@ export function normalizeSectionConfig(sectionType, rawConfig = {}) {
     }));
   }
 
-  if (type === 'workflow') {
+  if (type === 'home_recommendations' && !Array.isArray(config.recommendations)) {\n    config.recommendations = [];\n  }\n\n  if (type === 'workflow') {
     if (!Array.isArray(config.steps)) config.steps = [];
   }
 
