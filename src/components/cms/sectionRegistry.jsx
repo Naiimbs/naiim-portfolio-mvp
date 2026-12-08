@@ -42,6 +42,7 @@ import HomeLab from '../lab/LabSection';
 import HomeAbout from '../about/AboutSection';
 import HomeContact from '../common/ContactSection';
 import WorkCatalog from '../work/WorkCatalog';
+import HomeRecommendationsSection from '../work/HomeRecommendationsSection';
 import {
   AboutHeroSection,
   AboutJourneySection,
@@ -783,6 +784,10 @@ function WorkCatalogBlock({ config = {} }) {
   return <WorkCatalog config={config} />;
 }
 
+function HomeRecommendationsBlock({ config = {} }) {
+  return <HomeRecommendationsSection config={config} />;
+}
+
 // Section Registry Object
 export const SECTION_REGISTRY = {
   hero: HeroSection,
@@ -823,6 +828,7 @@ export const SECTION_REGISTRY = {
   home_about: HomeAboutBlock,
   home_contact: HomeContactBlock,
   work_catalog: WorkCatalogBlock,
+  home_recommendations: HomeRecommendationsBlock,
 
   // Editorial About Me sections (docs/about-me-page-proposal.md)
   about_hero: AboutHeroSection,
