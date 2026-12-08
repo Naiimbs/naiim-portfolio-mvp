@@ -151,3 +151,43 @@ Keep Cha9a9a, DGA, MODHS and other work available in the full Work catalogue or 
 - The project table and Content Registry are separate sources. A previous update set Naïm Copilot's `projects.is_featured=false`, but the latest direct Content Registry query still showed `content_registry.featured=true` for `naim-copilot`. The homepage's richer `SelectedWorkSection` treats the Content Registry as authoritative. This mismatch must be reconciled before wiring that component into the homepage; do not claim that the Copilot card is fully unfeatured on the live homepage yet.
 - The current CMS page sections and published snapshot must remain untouched until the replacement section is previewed in EN / FR / AR, including RTL and mobile.
 - No homepage card or visibility change was published as part of this source review.
+
+
+## 11. Work, Blog and Resources — second-pass implementation review
+
+### Work catalogue
+
+- The published CMS Work page contains one visible `work_catalog` section. The section registry maps this to the dedicated `WorkCatalog` component, which reads published/public case studies from the Content Registry. The one-section shell is therefore intentional and is not an empty page.
+- Both `WorkCatalog` and the homepage `SelectedWorkSection` use the Content Registry as the authoritative source for case-study membership, public route support and featured ordering. Featured entries become large `ProjectCard` cards; non-featured entries become compact `MiniProjectCard` cards.
+- The public Work catalogue is the right place for the complete set. The homepage should remain a curated introduction rather than duplicate the entire catalogue.
+- The current homepage featured set includes WINNI, Assestini, Cha9a9a and (before this audit correction) Naïm Copilot. The four items do not yet express the best balance of independent products, an early-stage concept and professional contribution. Recommend a deliberate four-card set after card image and copy review: MHAF Accessibility (live independent product), WINNI (implemented independent experience), Assestini (concept in development), and Saudi Banking (professional team contribution). This is a recommendation only; do not change the other featured flags without owner confirmation.
+- Corrected the Content Registry record for Naïm Copilot to `featured=false`, matching the prior `projects.is_featured=false` change. Its published status and public route are preserved. This removes the data-source mismatch for the homepage's authoritative query.
+
+### Project-card content and imagery
+
+- `ProjectCard` renders a featured image only when `heroImage` exists, then a badge, kicker, title, description, tags and case-study link. Several current featured entries lack `heroImage`, so they fall back to a text-only card body without the intended visual anchor.
+- The homepage currently lays out featured cards in four equal columns at extra-large widths. A better editorial hierarchy would be one lead card and two or three supporting cards, or a balanced 2×2 grid if four cards remain featured. Mobile should stack cards without truncating the core contribution.
+- The supplied “Références de missions et projets similaires” document supports a careful distinction: Saudi Banking and MODHS/DGA are WEVIOO / ENVNT professional team contributions, whereas MHAF Accessibility and Naiim Portfolio/CMS are independent products. WINNI is an implemented independent experience; Assestini is a concept in development; MHAF Meet is a prototype; MHAF Cloud and Cha9a9a are experiments. Keep these statuses visible and do not imply client ownership or commercial outcomes that are not documented.
+- Do not use generic AI-generated project screenshots as final portfolio evidence. Use verified project captures from the existing case-study assets, with explicit alt text and a consistent image crop. Assestini currently has no `heroImage` in its Content Registry record and needs a deliberate cover selection from its case-study media before becoming a lead card.
+
+### Blog
+
+- The Blog route is app-driven and loads published posts via `getPublishedBlogPosts()`; the CMS Blog page supplies header text/SEO only. The stale CMS Blog section shell is not the source of article cards.
+- Current Content Registry inspection found six public published blog records. Several published articles have Arabic variants but no French variant; one has no French or Arabic variant. Category labels are stored as English values and rendered directly in the category chips and article cards, so they are not localized with the article title/excerpt.
+- The listing uses a featured post only to choose the first matching record; current public published records do not have a featured flag set. The page therefore falls back to the first returned post. Decide whether to intentionally feature one editorially strong article or remove the implied featured behavior.
+- Keep the published article dates and reading-time values where present; do not invent missing values. Review article detail pages separately for language fallback, internal links, cover alt text and content completeness.
+- Recommended improvements: localize categories and filter labels; use a stable featured-post choice; provide an honest language availability/fallback cue; ensure search covers localized title/excerpt; and review empty states and pagination as the catalogue grows.
+
+### Resources
+
+- The Resources route is app-driven and loads records from the resource service, not the draft CMS Resources shell.
+- The public registry currently contains 11 published/public resources. Localization is mixed: some have EN/FR/AR, while others have no Arabic/French variant. Avoid presenting a language switch as if every resource is translated; retain the original-language label and a clear fallback when a localized description is absent.
+- Resource cards expose type, optional featured marker, version, description, tags, asset count and explore link. Their preview carousel auto-advances every 4.5 seconds and pauses on hover/focus; verify keyboard operation, reduced-motion behavior and pause controls. The current implementation does not expose a persistent pause/play control.
+- Resource categories and use-case filters should be checked against actual metadata values; do not add categories solely to make the taxonomy look complete. Review individual resource detail pages, downloads, external destinations and asset availability before treating the catalogue as fully audited.
+
+### Next pass
+
+1. Inspect individual article/resource detail routes and check localized fallbacks and link integrity.
+2. Confirm the homepage selected-work composition and card image assets; only then stage a deliberate featured set.
+3. Remove or hide the empty generic homepage project-list/grid modules in the CMS draft after replacing them with the existing `selected_work` composite section and previewing it.
+4. Perform authenticated desktop/mobile and RTL visual QA; no visual QA has been completed in this pass.
