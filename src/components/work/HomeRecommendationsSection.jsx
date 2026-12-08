@@ -79,7 +79,7 @@ const COPY = {
 };
 
 function getInitials(name, fallback = 'NB') {
-  return String(name || '').split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || fallback;
+  return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || fallback;
 }
 
 export default function HomeRecommendationsSection({ config = {} }) {
@@ -105,7 +105,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
     };
   }, [active]);
 
-  const paragraphs = String(active?.quote || '').split(/\\n\\s*\\n/).filter(Boolean);
+  const paragraphs = String(active?.quote || '').split(/\n\s*\n/).filter(Boolean);
 
   return (
     <section className="section-pad home-recommendations" id="recommendations" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
