@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useScrollExperience } from '../motion/useScrollExperience';
+import '../motion/scroll-experience.css';
 import MainLayout from '../layouts/MainLayout';
 import SEO from '../components/common/SEO';
 import PageRenderer from '../components/cms/PageRenderer';
@@ -25,6 +27,8 @@ import ContactSection from '../components/common/ContactSection';
 import { getPersonSchema, getWebSiteSchema } from '../lib/schema';
 
 export default function HomePage() {
+  const motionRootRef = useRef(null);
+  useScrollExperience(motionRootRef);
   const schemas = [getPersonSchema(), getWebSiteSchema()];
   const { t, i18n } = useTranslation();
   const currentLang = i18n?.language?.slice(0, 2) || 'en';
@@ -146,7 +150,7 @@ export default function HomePage() {
 
   return (
     <MainLayout>
-      <div className="homepage-redesign">
+      <div className="homepage-redesign" ref={motionRootRef}>
       <SEO
         title={localizedSeoTitle || t('homeSeoTitle', 'Naïm Bsili — Product Designer & AI Builder')}
         description={localizedSeoDescription || t('homeSeoDescription', 'Portfolio of Naïm Bsili, specializing in UX/UI, digital product design, AI, and automation.')}
@@ -176,7 +180,9 @@ export default function HomePage() {
           {/* Keep the career CTA while removing the Copilot widget from home. */}
           <section className="section-pad pt-4 homepage-career-section" id="career">
             <div className="container">
-              <CareerCard />
+              <div data-scroll-reveal>
+                <CareerCard />
+              </div>
             </div>
           </section>
 

@@ -71,7 +71,7 @@ export default function SelectedWorkSection() {
     return (
       <section className="section-pad pt-5 homepage-work-section" id="work" aria-busy="true">
         <div className="container">
-          <SectionHeading />
+          <div data-scroll-reveal><SectionHeading /></div>
           <div className="visually-hidden" role="status" aria-live="polite">{t('work.loading')}</div>
           <div className="row g-4 homepage-featured-projects" aria-hidden="true">
             {Array.from({ length: 3 }, (_, index) => (
@@ -98,7 +98,7 @@ export default function SelectedWorkSection() {
     return (
       <section className="section-pad pt-5 homepage-work-section" id="work">
         <div className="container">
-          <SectionHeading />
+          <div data-scroll-reveal><SectionHeading /></div>
           <p className="text-muted text-center py-4">
             {t('work.unavailable')}
           </p>
@@ -112,7 +112,7 @@ export default function SelectedWorkSection() {
     return (
       <section className="section-pad pt-5 homepage-work-section" id="work">
         <div className="container">
-          <SectionHeading />
+          <div data-scroll-reveal><SectionHeading /></div>
           <p className="text-muted text-center py-4">{t('work.empty')}</p>
         </div>
       </section>
@@ -125,13 +125,13 @@ export default function SelectedWorkSection() {
   return (
     <section className="section-pad pt-5 homepage-work-section" id="work">
       <div className="container">
-        <SectionHeading />
+        <div data-scroll-reveal><SectionHeading /></div>
 
         {/* Featured projects */}
         {featuredEntries.length > 0 && (
           <div className="row g-4 homepage-featured-projects">
-            {featuredEntries.map((project) => (
-              <div className="col-md-6 col-xl-4" key={project.id || project.slug}>
+            {featuredEntries.map((project, index) => (
+              <div className="col-md-6 col-xl-4" key={project.id || project.slug} data-scroll-reveal style={{ '--scroll-reveal-delay': `${Math.min(index, 3) * 75}ms` }}>
                 <ProjectCard project={project} />
               </div>
             ))}

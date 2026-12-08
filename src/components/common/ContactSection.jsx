@@ -7,7 +7,7 @@ export default function ContactSection() {
   return (
     <section className="contact-section homepage-contact-section" id="contact">
       <div className="container">
-        <div className="contact-box">
+        <div className="contact-box" data-scroll-reveal>
           <div>
             <div className="eyebrow light">
               <span></span> {t('contact.eyebrow')}

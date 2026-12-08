@@ -79,7 +79,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
     >
       <div className="hero-redesign__grid" aria-hidden="true" />
       <div className="hero-redesign__wrap">
-        <div className="hero-redesign__copy">
+        <div className="hero-redesign__copy" data-scroll-reveal>
           {homepage && availabilityLabel && (
             <div className="hero-redesign__status">
               <span aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
         </div>
 
         {showVisual && modes.length > 0 && (
-          <div className="hero-redesign__visual-column">
+          <div className="hero-redesign__visual-column" data-scroll-reveal style={{ '--scroll-reveal-delay': '120ms' }}>
             {showToggle && (
               <div className="hero-redesign__mode-toggle" role="group" aria-label="Hero visual mode">
                 {showMotion && (
@@ -177,22 +177,22 @@ export default function HeroSection({ config = {}, homepage = false }) {
               <div className="hero-redesign__motion"><MotionHero /></div>
             ) : (
               <div className="hero-redesign__visual" aria-label="Portrait of Naïm Bsili">
-                <div className="hero-redesign__orbit hero-redesign__orbit--outer" aria-hidden="true" />
-                <div className="hero-redesign__orbit hero-redesign__orbit--inner" aria-hidden="true" />
-                <div className="hero-redesign__portrait-frame">
+                <div className="hero-redesign__orbit hero-redesign__orbit--outer" data-scroll-parallax-layer="0.18" aria-hidden="true" />
+                <div className="hero-redesign__orbit hero-redesign__orbit--inner" data-scroll-parallax-layer="0.3" aria-hidden="true" />
+                <div className="hero-redesign__portrait-frame" data-scroll-parallax-layer="0.62">
                   <img src={heroCutout} alt="Naïm Bsili" className="hero-redesign__portrait" />
                   <span className="hero-redesign__visual-label">
                     {visualLabelLine1}<br />
                     {visualLabelLine2}
                   </span>
                 </div>
-                <div className="hero-redesign__chip hero-redesign__chip--one">
+                <div className="hero-redesign__chip hero-redesign__chip--one" data-scroll-parallax-layer="0.9">
                   <span aria-hidden="true" /> {chipDesignSystems}
                 </div>
-                <div className="hero-redesign__chip hero-redesign__chip--two">
+                <div className="hero-redesign__chip hero-redesign__chip--two" data-scroll-parallax-layer="0.76">
                   <span aria-hidden="true" /> {chipAiWorkflows}
                 </div>
-                <div className="hero-redesign__chip hero-redesign__chip--three">
+                <div className="hero-redesign__chip hero-redesign__chip--three" data-scroll-parallax-layer="0.48">
                   <span aria-hidden="true" /> {chipDesignBuild}
                 </div>
               </div>
