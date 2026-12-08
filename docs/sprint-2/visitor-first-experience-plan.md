@@ -160,3 +160,11 @@ A widget or accessibility toolbar must never be represented as proof that the we
 - Naïm Copilot is now `is_featured=false`, matching inactive Career OS. Both case-study records remain `published`; no route was deleted or unpublished. This removes the inactive prototype from featured promotion without destroying its history.
 - AI LAB's form wording now consistently collects an expression of interest in EN / FR / AR. It no longer claims that a free session is available or that a place is reserved. The page remains draft/private pending backend, privacy, and visual checks.
 - Home, About, and Services publication states were not changed. The Home published snapshot remains unchanged.
+
+
+## Homepage implementation follow-up
+
+- Fixed the React hero component so homepage CTA labels and destinations respect the localized CMS configuration instead of overriding the labels with generic translation strings and hard-coding the destinations.
+- The staged Home hero now uses the CMS-defined primary route `/work` and secondary route `/about#contact` (with safe fallbacks if a page has no configured destination).
+- Source change: `src/components/hero/HeroSection.jsx`. Static source verification confirms the component now reads the CMS-configured labels and href values.
+- GitHub Actions returned no workflow runs for the current Sprint 2 branch at the time of this check; build/test validation is still outstanding.
