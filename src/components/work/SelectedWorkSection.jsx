@@ -131,7 +131,7 @@ export default function SelectedWorkSection() {
         {featuredEntries.length > 0 && (
           <div className="row g-4 homepage-featured-projects">
             {featuredEntries.map((project) => (
-              <div className="col-md-6 col-xl-3" key={project.id || project.slug}>
+              <div className="col-md-6 col-xl-4" key={project.id || project.slug}>
                 <ProjectCard project={project} />
               </div>
             ))}
