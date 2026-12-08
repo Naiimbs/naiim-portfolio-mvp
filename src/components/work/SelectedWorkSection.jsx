@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProjectCard from './ProjectCard';
-import MiniProjectCard from './MiniProjectCard';
 import { getPublishedPublicContent, normalizeRegistryEntry } from '../../services/contentRegistry';
 import { isPublicRouteImplemented } from '../../services/contentRouteResolver';
 import { isHiddenPublicSlug } from '../../config/publicVisibility';
@@ -75,8 +74,8 @@ export default function SelectedWorkSection() {
           <SectionHeading />
           <div className="visually-hidden" role="status" aria-live="polite">{t('work.loading')}</div>
           <div className="row g-4 homepage-featured-projects" aria-hidden="true">
-            {Array.from({ length: 4 }, (_, index) => (
-              <div className="col-md-6 col-xl-3" key={index}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <div className="col-md-6 col-xl-4" key={index}>
                 <div className="work-card-skeleton">
                   <div className="work-card-skeleton-image" />
                   <div className="work-card-skeleton-copy">
@@ -122,7 +121,6 @@ export default function SelectedWorkSection() {
 
   // ── Registry ready — split by featured flag (authoritatively from Registry) ──
   const featuredEntries = entries.filter((e) => e.featured);
-  const miniEntries = entries.filter((e) => !e.featured);
 
   return (
     <section className="section-pad pt-5 homepage-work-section" id="work">
@@ -140,16 +138,7 @@ export default function SelectedWorkSection() {
           </div>
         )}
 
-        {/* Mini (non-featured) projects */}
-        {miniEntries.length > 0 && (
-          <div className="row g-3 mt-1 homepage-mini-projects">
-            {miniEntries.map((project) => (
-              <div className="col-md-6 col-lg-4" key={project.id || project.slug}>
-                <MiniProjectCard project={project} />
-              </div>
-            ))}
-          </div>
-        )}
+        {/* The homepage stays curated; the full catalogue lives at /work. */}
       </div>
     </section>
   );
