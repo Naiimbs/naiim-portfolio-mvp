@@ -185,7 +185,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
               {active.proposed && <p className="recommendation-proposed-note">{copy.proposed}</p>}
             </div>
             <footer className="recommendation-dialog-footer">
-              {active.linkedinUrl ? <a href={active.linkedinUrl} target="_blank" rel="noreferrer"><i className="bi bi-linkedin" /> View on LinkedIn <i className="bi bi-arrow-up-right" /></a> : <span>{copy.verified}</span>}
+              {active.linkedinUrl ? <a href={active.linkedinUrl} target="_blank" rel="noreferrer"><i className="bi bi-linkedin" /> View on LinkedIn <i className="bi bi-arrow-up-right" /></a> : <span>{active.proposed ? copy.proposed : copy.verified}</span>}
               <button type="button" onClick={() => setActive(null)}>{copy.close}</button>
             </footer>
           </section>
