@@ -464,10 +464,11 @@ function TimelineSection({ config = {} }) {
 }
 
 // 12. Workflow Section
-function WorkflowSection({ config = {} }) {
+function WorkflowSection({ config = {}, section = {} }) {
   const { title, steps = [] } = config;
+  const isFourIMethod = section?.label === 'Home · How I Build';
   return (
-    <section className="cms-section cms-section-workflow homepage-workflow-redesign py-5">
+    <section className={`cms-section cms-section-workflow homepage-workflow-redesign py-5${isFourIMethod ? ' homepage-workflow-redesign--4i' : ''}`}>
       <div className="container">
         <div className="workflow-heading">
           <span className="eyebrow"><span></span> THE BUILDING LOOP</span>
