@@ -101,8 +101,7 @@ A widget or accessibility toolbar must never be represented as proof that the we
 
 ### AI LAB — draft/private page, 6 visible sections
 - The current structure explains the learning concept, audience, practical activities and includes a registration form.
-- The registration form is configured as a lead submission. Before publication, verify the actual backend handling, consent/privacy wording, confirmation flow, and whether the programme is genuinely open for registration.
-- EN / FR / AR form copy is inconsistent: the French variant refers to a first free experience and session details being configured, while EN/AR use more general interest-registration wording. Align all variants and state whether this is a waitlist, interest form or confirmed registration.
+- The registration form is configured as a lead submission. Its EN / FR / AR copy has now been aligned as an expression of interest while AI LAB is being prepared; it does not promise a confirmed place, free session or announced schedule. Before publication, verify actual backend handling, consent/privacy wording and confirmation flow.
 - Do not publish or advertise a live cohort until dates, delivery format, learning outcomes and signup operations are confirmed. The approved Training 01 pilot can inform the content, but should not be presented as a delivered programme unless it has been delivered.
 
 ### From Idea to MVP — draft/private learning page, 7 modules
@@ -112,7 +111,7 @@ A widget or accessibility toolbar must never be represented as proof that the we
 
 ### Blog — route is application-driven; CMS page record is draft/private
 - The application routes `/blog` to the dedicated BlogPage component rather than the draft CMS Blog page record. Treat the draft CMS record as legacy/stale until code and data ownership are reconciled.
-- The Blog CMS record contains an empty hero, spacer, and two duplicate Contact Channels sections with an older `hello@naiimbsili.com` address. These sections should not be used as the source of truth for the live blog route.
+- The Blog CMS record contains an empty hero, spacer, and two duplicate Contact Channels sections. Their email fields were updated to the canonical `hi@naiimbsili.com`, but these legacy sections should not be used as the source of truth for the live blog route.
 - The header and footer both expose Blog. Verify the dedicated BlogPage's language behavior, empty states, pagination, category/filter clarity and article reading experience separately.
 - Several public blog articles exist; review article quality, language consistency, publication dates and internal links as a separate content pass.
 
@@ -123,7 +122,7 @@ A widget or accessibility toolbar must never be represented as proof that the we
 ### Work and case studies — public
 - The Work route is application-driven and the Work CMS page record is a one-section catalog shell.
 - The registry contains public case studies for WINNI, Assestini, Cha9a9a, Naïm Copilot, Career OS, Saudi Government, Saudi Banking, DGA, Saudi Regulatory and MHAF Accessibility.
-- The two inactive experiments Naïm Copilot and Career OS should not be promoted as current active work. Naïm Copilot is still marked featured in the projects table; review its featured flag and current public status before the final Work curation.
+- The two inactive experiments Naïm Copilot and Career OS should not be promoted as current active work. Both are now unfeatured in the projects table; their case-study records remain published/directly accessible pending a separate decision about whether to hide those routes from public Work.
 - The Work landing page should group or label independent products, professional contributions and experiments clearly. Each case study needs consistent context, role, constraints, contribution, evidence, confidentiality and outcome language.
 - Assestini is the confirmed canonical spelling and route: `/work/assestini`.
 
@@ -134,7 +133,7 @@ A widget or accessibility toolbar must never be represented as proof that the we
 ### Navigation and shared contact
 - Header currently exposes Home, About, Work, Resources and Blog. Services should be added only with its release.
 - Footer has About, Work, Blog and Home; inactive Copilot, Agents, Career and Lab links are already hidden.
-- Contact data is inconsistent across CMS: the Services draft uses `hi@naiimbsili.com`, while the duplicate Blog CMS Contact sections still use `hello@naiimbsili.com`. Confirm one canonical public contact address and update the active source(s) during the appropriate release.
+- The owner confirmed `hi@naiimbsili.com` as the canonical public contact address. All CMS page-section email fields and Content Registry metadata previously containing `hello@naiimbsili.com` were updated; a database verification found zero remaining occurrences in page-section configs.
 - The app has explicit routes for Work, case studies, Resources, Blog, About and dynamic CMS pages; visual and link QA must test each route, not infer it from the CMS registry alone.
 
 ## Release and validation gates
@@ -153,3 +152,11 @@ A widget or accessibility toolbar must never be represented as proof that the we
 - Confirm whether the public Naïm Copilot and Career OS case-study pages should remain directly accessible but unfeatured, or be hidden from public Work entirely.
 - Confirm whether My Journey should remain a separate Arabic story or be consolidated into About.
 - Provide exact LinkedIn recommendation text, attribution, source links and permission before any testimonial is published.
+
+
+## Owner decisions and latest staged updates — 2026-12-08
+
+- Canonical public email confirmed: **hi@naiimbsili.com**. Updated the legacy duplicate Blog Contact Channels sections and all other page-section / Content Registry metadata occurrences. Verified zero remaining `hello@naiimbsili.com` references in `page_sections.config`.
+- Naïm Copilot is now `is_featured=false`, matching inactive Career OS. Both case-study records remain `published`; no route was deleted or unpublished. This removes the inactive prototype from featured promotion without destroying its history.
+- AI LAB's form wording now consistently collects an expression of interest in EN / FR / AR. It no longer claims that a free session is available or that a place is reserved. The page remains draft/private pending backend, privacy, and visual checks.
+- Home, About, and Services publication states were not changed. The Home published snapshot remains unchanged.
