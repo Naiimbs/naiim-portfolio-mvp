@@ -922,7 +922,11 @@ export function normalizeSectionConfig(sectionType, rawConfig = {}) {
     }));
   }
 
-  if (type === 'home_recommendations' && !Array.isArray(config.recommendations)) {\n    config.recommendations = [];\n  }\n\n  if (type === 'workflow') {
+  if (type === 'home_recommendations' && !Array.isArray(config.recommendations)) {
+    config.recommendations = [];
+  }
+
+  if (type === 'workflow') {
     if (!Array.isArray(config.steps)) config.steps = [];
   }
 
