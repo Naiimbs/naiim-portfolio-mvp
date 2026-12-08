@@ -133,7 +133,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
                 <div className="recommendation-card-top">
                   <span className="recommendation-index">0{index + 1}</span>
                   <span className="recommendation-mark" aria-hidden="true">“</span>
-                  <span className="recommendation-source"><i className="bi bi-linkedin" /> LinkedIn</span>
+                  <span className={`recommendation-source ${item.proposed ? "is-proposed" : ""}`}>{item.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> LinkedIn</>}</span>
                 </div>
                 <p className="recommendation-preview">{preview}</p>
                 <div className="recommendation-card-bottom">
@@ -173,7 +173,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
               </button>
             </header>
             <div className="recommendation-dialog-meta">
-              <span><i className="bi bi-linkedin" /> {copy.verified}</span>
+              <span>{active.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> {copy.verified}</>}</span>
               {active.date && <time>{active.date}</time>}
             </div>
             <div className="recommendation-chat">
