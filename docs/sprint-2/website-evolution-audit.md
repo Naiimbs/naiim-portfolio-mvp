@@ -17,8 +17,10 @@
 ### Home
 
 - The homepage is CMS-driven through `HomePage.jsx` and `PageRenderer`.
-- The published Home page currently has 10 visible sections, including a hero, a workflow section, independent builds, MHAF Accessibility use case, career/lab/about/contact sections, and additional project-list/grid sections.
-- The current workflow section is labelled **How I Build** and contains five steps (Understand, Design, Build, Test, Improve in the localized content inspected). This does not match the established brand framework **4I: I Think, I Design, I Experiment, I Build**. Review and align the homepage workflow with the approved 4I philosophy; do not silently preserve the five-step model as the brand framework.
+- The published Home page currently has 10 CMS sections, including a hero, a workflow section, independent builds, MHAF Accessibility use case, career/lab/about/contact sections, and additional project-list/grid sections.
+- The current workflow section is labelled **How I Build** and contained five steps in the previous published content. This did not match the established brand framework **4I: I Think, I Design, I Experiment, I Build**.
+- The working CMS configuration has now been staged with the approved four 4I steps and EN/FR/AR localized copy. The published snapshot remains unchanged.
+- Other homepage modules still need a full content and visibility review, especially the legacy Copilot/Career/Lab/About/Contact blocks and overlapping project-list/grid modules.
 - The live CMS snapshot and actual responsive visual behavior still need browser QA.
 
 ### About
@@ -32,8 +34,9 @@
 - A Services page already exists in Supabase with slug `services`, but its page status is `draft`.
 - Its Content Registry entry is also `draft` and `private`, with route `/p/services`; it is therefore not publicly accessible yet.
 - It has 16 visible CMS sections, localized in Arabic, French, and English. The current structure covers: hero, approach, engagement models, capabilities, 4I method, technical ecosystem, selected work, training/team enablement, engagement approach, and final CTA.
-- The Services page’s own 4I method section already uses the approved four steps (I Think, I Design, I Experiment, I Build) with localized AR/FR copy; keep it as the reference when aligning the homepage.
+- The Services page’s own 4I method section uses the approved four steps (I Think, I Design, I Experiment, I Build) with localized AR/FR copy; keep it as the reference when aligning the homepage.
 - The existing copy includes an explicit disclaimer that listed training themes are adaptable services and are not a claim that every programme has already been delivered. Preserve this evidence-conscious framing.
+- All pricing/rate/currency information has been removed from the Services page content. Engagements are described as scoped around the client's needs, with no published price.
 - The header navigation currently has no visible Services item. Add it only as part of the release that makes the page public.
 - The page has no published snapshot yet; review and preview the saved draft before changing publication state.
 
@@ -54,7 +57,7 @@
 
 2. **Services publication readiness**
    - Review each section and all three language variants.
-   - Verify engagement model/capability cards, CTA destinations, rate wording, responsive layout, and SEO metadata.
+   - Verify engagement model/capability cards, CTA destinations, responsive layout, and SEO metadata.
    - Preview the saved CMS draft; publish only after content, links, language and visual checks.
    - Add a visible Services navigation item in the same release.
 
@@ -68,14 +71,13 @@
 
 5. **Release**
    - Keep code changes on this branch, validate build and localization, review the diff, and use the established deployment/rollback process.
-   - Do not modify production CMS publication state or deploy until the page content, pricing, recommendations, and QA gates are resolved.
+   - Do not modify production CMS publication state or deploy until the page content and QA gates are resolved.
 
 ## 4. Open inputs / release gates
 
-- Confirm the canonical product spelling: the CV uses **Assettini**, while the dossier and current CMS route use **Assestini**.
+- Canonical spelling confirmed by the owner: **Assestini**. Use this spelling consistently in website copy and project references. The existing public route remains `/work/assestini`.
 - Supply the LinkedIn recommendations in their original wording, with author details and source links; confirm permission for website republication.
-- Complete live visual QA against the deployed website; the public web fetch available during this audit returned stale cached metadata and is not sufficient evidence of the current rendered experience.
-
+- Complete live visual QA against the deployed website; public web metadata alone is not sufficient evidence of the current rendered experience.
 
 ## 5. First staged content change
 
