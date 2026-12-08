@@ -42,6 +42,7 @@ import HomeLab from '../lab/LabSection';
 import HomeAbout from '../about/AboutSection';
 import HomeContact from '../common/ContactSection';
 import WorkCatalog from '../work/WorkCatalog';
+import HomeRecommendationsSection from '../work/HomeRecommendationsSection';
 import {
   AboutHeroSection,
   AboutJourneySection,
@@ -822,7 +823,7 @@ export const SECTION_REGISTRY = {
   lab: LabBlock,
   home_about: HomeAboutBlock,
   home_contact: HomeContactBlock,
-  work_catalog: WorkCatalogBlock,
+  work_catalog: WorkCatalogBlock,\n  home_recommendations: HomeRecommendationsBlock,
 
   // Editorial About Me sections (docs/about-me-page-proposal.md)
   about_hero: AboutHeroSection,
