@@ -97,3 +97,13 @@
 ## 7. Services page content review
 
 A detailed review of all 16 CMS sections and the EN/FR/AR publication preparation is documented in [Services Page — Content Review & Publication Readiness](services-content-review.md). The draft no longer displays any price/rate information. It remains private and unpublished pending visual preview and final editorial checks.
+
+
+## 8. Visitor-first experience review
+
+The broader first-pass page audit and experience direction are documented in [Visitor-First Experience Plan](visitor-first-experience-plan.md). It covers the public routes, draft pages, navigation, work catalogue, language behavior, accessibility baseline, visitor journeys and remaining owner decisions.
+
+- Staged a new visitor-first Home hero headline and supporting copy in EN / FR / AR. The message now explains the outcome (making complex digital products easier to use) and the combination of product thinking, UX/UI and hands-on implementation. The primary CTA now routes directly to `/work`.
+- Verified all three localized hero variants in the working CMS. The Home page's published snapshot hash and publication timestamp remain unchanged.
+- First-pass review identified additional page-level issues: the Work catalogue still marks inactive Naïm Copilot as featured; the AI LAB form has inconsistent language/registration messaging; the Blog CMS shell is stale relative to the app-driven Blog route and contains duplicate contact blocks with an old email; My Journey overlaps the About narrative and has no active EN counterpart; and the homepage project-list module may be redundant beside the project grid.
+- No further public content was published. These findings are staged for the next review and implementation pass.
