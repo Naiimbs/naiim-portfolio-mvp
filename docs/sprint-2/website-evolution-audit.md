@@ -3,7 +3,7 @@
 **Working branch:** `sprint-2/website-evolution`  
 **Baseline:** `migration/react-phase-1`  
 **Audit date:** 2026-12-08  
-**Status:** Initial source and CMS audit; visual/browser QA and implementation remain open.
+**Status:** Initial audit completed; Services content revised in the saved CMS draft. Authenticated visual QA and publication remain open.
 
 ## 1. Verified baseline
 
@@ -31,10 +31,9 @@
 
 - A Services page already exists in Supabase with slug `services`, but its page status is `draft`.
 - Its Content Registry entry is also `draft` and `private`, with route `/p/services`; it is therefore not publicly accessible yet.
-- It has 16 visible CMS sections, localized in Arabic, French, and English. The current structure covers: hero, approach, engagement models, capabilities, 4I method, technical ecosystem, selected work, training/team enablement, indicative rate, and final CTA.
+- It has 16 visible CMS sections, localized in Arabic, French, and English. The current structure covers: hero, approach, engagement models, capabilities, 4I method, technical ecosystem, selected work, training/team enablement, engagement approach, and final CTA.
 - The Services page’s own 4I method section already uses the approved four steps (I Think, I Design, I Experiment, I Build) with localized AR/FR copy; keep it as the reference when aligning the homepage.
 - The existing copy includes an explicit disclaimer that listed training themes are adaptable services and are not a claim that every programme has already been delivered. Preserve this evidence-conscious framing.
-- The page currently states **400 TND/day** in all three languages. Confirm the current commercial rate and whether the displayed figure is intended for all services or only a particular engagement type before publishing.
 - The header navigation currently has no visible Services item. Add it only as part of the release that makes the page public.
 - The page has no published snapshot yet; review and preview the saved draft before changing publication state.
 
@@ -56,7 +55,7 @@
 2. **Services publication readiness**
    - Review each section and all three language variants.
    - Verify engagement model/capability cards, CTA destinations, rate wording, responsive layout, and SEO metadata.
-   - Preview the saved CMS draft; publish only after content and pricing confirmation.
+   - Preview the saved CMS draft; publish only after content, links, language and visual checks.
    - Add a visible Services navigation item in the same release.
 
 3. **Recommendations**
@@ -73,23 +72,23 @@
 
 ## 4. Open inputs / release gates
 
-- Confirm the current public rate and whether it is a general day rate or a training-specific rate.
+- Confirm the canonical product spelling: the CV uses **Assettini**, while the dossier and current CMS route use **Assestini**.
 - Supply the LinkedIn recommendations in their original wording, with author details and source links; confirm permission for website republication.
 - Complete live visual QA against the deployed website; the public web fetch available during this audit returned stale cached metadata and is not sufficient evidence of the current rendered experience.
 
 
-## 6. First staged content change
+## 5. First staged content change
 
 - Updated the working CMS configuration for the homepage workflow section from the five-step “How I Build” model to the four approved 4I steps: **I Think, I Design, I Experiment, I Build**.
 - Added localized EN/FR/AR titles and descriptions.
 - Verified the working CMS row now contains four steps in all three languages.
 - The Home page remains `published`, and its existing `published_snapshot` was not changed. The staged content is therefore not yet the public version; it must be reviewed in the authorized CMS preview and deliberately published through the normal workflow after QA.
 
-## 7. Evidence inspected
+## 6. Evidence inspected
 
 - Repository `README.md`, `package.json`, `src/App.jsx`, `src/pages/HomePage.jsx`, `src/pages/AboutPage.jsx`, `src/pages/CmsDynamicPage.jsx`, `src/components/cms/PageRenderer.jsx`, and `src/styles/services-page.css`.
 - Supabase page records, page sections, Content Registry entries, and navigation items for the `mywebsite` project.
 
-## 8. Services page content review
+## 7. Services page content review
 
 A detailed review of all 16 CMS sections and the EN/FR/AR publication preparation is documented in [Services Page — Content Review & Publication Readiness](services-content-review.md). The draft no longer displays any price/rate information. It remains private and unpublished pending visual preview and final editorial checks.
