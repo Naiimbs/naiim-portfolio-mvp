@@ -571,6 +571,26 @@ html[lang="fr"] .hero h1 {
   height: 100%;
   object-fit: cover;
 }
+.project-image--placeholder {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(8, 127, 102, 0.14), transparent 34%),
+    linear-gradient(135deg, #f1f5f2 0%, #e5eee9 100%);
+}
+.project-image-monogram {
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 10vw, 132px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(8, 127, 102, 0.18);
+  border-radius: 28px;
+  color: var(--green, #087f66);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.08em;
+}
 .project-badge {
   position: absolute;
   top: 15px;
@@ -2363,6 +2383,9 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-process-section .section-heading p,
 .homepage-lab-section .section-heading p { max-width: 520px; font-size: 0.98rem; }
 .homepage-featured-projects > div { display: flex; }
+.homepage-featured-projects { align-items: stretch; }
+.homepage-featured-projects .project-image { min-height: 220px; }
+.homepage-featured-projects .project-badge { inset-inline-start: 15px; inset-inline-end: auto; }
 .homepage-featured-projects .project-card {
   width: 100%; border-radius: 26px; border-color: #dbe7e2;
   box-shadow: 0 14px 40px rgba(20, 48, 53, 0.055);
