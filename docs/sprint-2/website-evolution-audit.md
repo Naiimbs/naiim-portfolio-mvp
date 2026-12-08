@@ -116,3 +116,38 @@ The broader first-pass page audit and experience direction are documented in [Vi
 - Updated the AI LAB lead form copy in EN / FR / AR to collect an expression of interest while the programme is being prepared. Removed the unsupported French promise to reserve a place in a free session. The page remains draft/private.
 - Set the inactive Naïm Copilot project's `is_featured` to `false`, matching Career OS. Both records remain `published` and their routes are preserved; no public case study was deleted or unpublished.
 - Re-verified that the Home page remains published with the same publication timestamp and published-snapshot hash. No CMS page was published as part of these updates.
+
+
+## 10. Homepage project-card review — verified implementation findings
+
+A source-level review of `src/components/cms/sectionRegistry.jsx`, `src/components/work/SelectedWorkSection.jsx`, `ProjectCard.jsx` and `MiniProjectCard.jsx` identified a more specific issue than the initial CMS-only inspection:
+
+- The Home CMS currently has a `project_list` section titled “Independent Builds & Prototypes” with one explicit entry (MHAF Accessibility), followed by a separate `project_grid` titled “Selected Case Studies” with an empty `projectIds` array.
+- The generic `ProjectGridSection` implementation treats an empty `projectIds` array as a request to load the first six records from `getAdminProjects()`. That means the visible selection is not editorially explicit and can depend on the service's returned ordering. The empty CMS selection must not be mistaken for an intentional curated set.
+- The generic `ProjectListSection` renders its wrapper even when its project array is empty. The separate bottom-of-page “Project List” CMS section is empty, while the “Project Grid” is also unconfigured. These are candidates for removal from the visible page once the section order and replacement are verified.
+- A richer, data-driven homepage implementation already exists: `SelectedWorkSection.jsx` reads the public Content Registry, filters to supported public case-study routes, and renders featured projects with `ProjectCard` plus non-featured projects with `MiniProjectCard`. However, the current CMS page sections use the generic `project_list` / `project_grid` types rather than the `selected_work` composite type, so this richer component is not currently wired into those CMS slots.
+- The richer card design supports a localized title, kicker, short description, tags, image, badge and case-study link. This is a stronger foundation than the generic grid's category badge, 200px image and generic “View Project” button.
+
+### Recommended homepage card composition
+
+Use one editorial “Selected work” section, not two competing project modules:
+
+1. **Assestini — Independent product / concept in development.** Keep its early-stage status explicit; show product thinking and operational workflow design without implying commercial release.
+2. **WINNI — Independent product experience.** Lead with the QR-based recovery experience and the principle that a finder should not need to register.
+3. **Saudi Banking — Professional contribution.** Label it clearly as work contributed to within WEVIOO / ENVNT, with confidential client details omitted. Emphasize UX flows, Figma and Mendix UI implementation rather than implying sole ownership.
+
+Keep Cha9a9a, DGA, MODHS and other work available in the full Work catalogue or as compact secondary links. Do not mix prototypes, independent products and professional contributions without visible labels. Avoid presenting Naïm Copilot or Career OS as current builds.
+
+### Visual card direction
+
+- Use a responsive editorial grid: one large lead card plus two supporting cards on desktop, stacked cleanly on mobile.
+- Each card should include one strong project image, a small context/status label, a clear title, a one- or two-line description of the problem/contribution, and a consistent “View case study” link.
+- Use the same image ratio and text hierarchy across cards; avoid excessive tags and decorative badges.
+- Use localized card content in EN / FR / AR, and ensure Arabic RTL changes the reading order as well as alignment.
+- Keep the full catalogue link visible at the section heading.
+
+### Data and release caution
+
+- The project table and Content Registry are separate sources. A previous update set Naïm Copilot's `projects.is_featured=false`, but the latest direct Content Registry query still showed `content_registry.featured=true` for `naim-copilot`. The homepage's richer `SelectedWorkSection` treats the Content Registry as authoritative. This mismatch must be reconciled before wiring that component into the homepage; do not claim that the Copilot card is fully unfeatured on the live homepage yet.
+- The current CMS page sections and published snapshot must remain untouched until the replacement section is previewed in EN / FR / AR, including RTL and mobile.
+- No homepage card or visibility change was published as part of this source review.
