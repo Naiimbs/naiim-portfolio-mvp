@@ -89,3 +89,7 @@
 
 - Repository `README.md`, `package.json`, `src/App.jsx`, `src/pages/HomePage.jsx`, `src/pages/AboutPage.jsx`, `src/pages/CmsDynamicPage.jsx`, `src/components/cms/PageRenderer.jsx`, and `src/styles/services-page.css`.
 - Supabase page records, page sections, Content Registry entries, and navigation items for the `mywebsite` project.
+
+## 8. Services page content review
+
+A detailed review of all 16 CMS sections and the EN/FR/AR publication preparation is documented in [Services Page — Content Review & Publication Readiness](services-content-review.md). The draft no longer displays any price/rate information. It remains private and unpublished pending visual preview and final editorial checks.
