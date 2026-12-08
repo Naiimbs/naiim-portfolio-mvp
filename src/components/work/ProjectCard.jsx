@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
  * ProjectCard — Featured project card for catalog presentation.
  * Authoritative source: Content Registry metadata via normalized project object.
  */
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, variant = 'catalog' }) {
   const { t, i18n } = useTranslation();
   if (!project) return null;
 
@@ -36,11 +36,14 @@ export default function ProjectCard({ project }) {
   const displayKicker = tx.kicker || kicker || card?.kicker || '';
   const displayDescription = tx.description || tx.short_description || description || short_description || card?.description || '';
   const displayTags = tags || card?.tags || [];
+  const localizedRoles = tx.roles ?? tx.role;
+  const displayRoles = (Array.isArray(localizedRoles) ? localizedRoles : localizedRoles ? [localizedRoles] : (Array.isArray(project.roles) ? project.roles : []))
+    .filter((role) => typeof role === 'string' && role.trim());
   const displayLogoMark = logoMark || card?.logoMark || null;
   const route = public_route || `/work/${slug}`;
 
   return (
-    <article className="project-card">
+      <article className={`project-card${variant === 'story' ? ' project-card--story' : ''}`}>
       <div className={`project-image${heroImage ? '' : ' project-image--placeholder'}`}>
         {heroImage ? (
           <img src={heroImage} alt={heroImageAlt || displayTitle} loading="lazy" decoding="async" />
@@ -64,6 +67,14 @@ export default function ProjectCard({ project }) {
           )}
         </div>
         {displayDescription && <p>{displayDescription}</p>}
+        {variant === 'story' && displayRoles.length > 0 && (
+          <div className="project-role-list">
+            <span className="project-role-label">{t('work.roleLabel', 'Roles')}</span>
+            <ul>
+              {displayRoles.map((role, index) => <li key={`${role}-${index}`}>{role}</li>)}
+            </ul>
+          </div>
+        )}
         {displayTags && displayTags.length > 0 && (
           <div className="tag-row">
             {displayTags.map((tag, index) => (

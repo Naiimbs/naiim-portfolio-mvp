@@ -138,3 +138,33 @@ export async function updateProject(id, updates) {
     return { data: null, error: err };
   }
 }
+
+
+/**
+ * Fetch role labels for published projects referenced by the public Content Registry.
+ * This does not fall back to local project data or alter registry publication state.
+ */
+export async function getPublishedProjectRoles(slugs = []) {
+  const requestedSlugs = [...new Set((Array.isArray(slugs) ? slugs : []).filter((slug) => typeof slug === 'string' && slug.trim()))];
+  if (!isSupabaseConfigured || !supabase || requestedSlugs.length === 0) {
+    return { data: {}, error: null, source: 'unconfigured' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('slug, roles')
+      .eq('status', 'published')
+      .in('slug', requestedSlugs)
+      .limit(requestedSlugs.length);
+
+    if (error) return { data: {}, error, source: 'error' };
+    const rolesBySlug = Object.fromEntries((data || []).map((project) => [
+      project.slug,
+      Array.isArray(project.roles) ? project.roles.filter((role) => typeof role === 'string' && role.trim()) : [],
+    ]));
+    return { data: rolesBySlug, error: null, source: 'supabase' };
+  } catch (error) {
+    return { data: {}, error, source: 'error' };
+  }
+}

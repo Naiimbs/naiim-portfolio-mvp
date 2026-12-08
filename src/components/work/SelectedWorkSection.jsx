@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProjectCard from './ProjectCard';
 import { getPublishedPublicContent, normalizeRegistryEntry } from '../../services/contentRegistry';
+import { getPublishedProjectRoles } from '../../services/projects';
 import { isPublicRouteImplemented } from '../../services/contentRouteResolver';
 import { isHiddenPublicSlug } from '../../config/publicVisibility';
+import { useScrollStoryStages } from '../../motion/useScrollExperience';
 
 /**
  * SelectedWorkSection — homepage work section.
@@ -20,10 +22,13 @@ import { isHiddenPublicSlug } from '../../config/publicVisibility';
  */
 export default function SelectedWorkSection() {
   const { t } = useTranslation();
+  const sectionRef = useRef(null);
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [empty, setEmpty] = useState(false);
+  const featuredEntries = entries.filter((entry) => entry.featured);
+  useScrollStoryStages(sectionRef, !loading && !error && !empty && featuredEntries.length > 0);
 
   useEffect(() => {
     let isMounted = true;
@@ -51,7 +56,13 @@ export default function SelectedWorkSection() {
           (entry) => (!entry.content_type || entry.content_type === 'case-study') && isPublicRouteImplemented(entry) && !isHiddenPublicSlug(entry.slug)
         );
         const normalized = supported.map((entry) => normalizeRegistryEntry(entry));
-        setEntries(normalized);
+        const featuredSlugs = normalized.filter((project) => project.featured).map((project) => project.slug);
+        const rolesResult = await getPublishedProjectRoles(featuredSlugs);
+        if (!isMounted) return;
+        setEntries(normalized.map((project) => ({
+          ...project,
+          roles: rolesResult.data?.[project.slug] || project.roles || [],
+        })));
         if (normalized.length === 0) {
           setEmpty(true);
         }
@@ -69,7 +80,7 @@ export default function SelectedWorkSection() {
   // ── Loading ───────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <section className="section-pad pt-5 homepage-work-section" id="work" aria-busy="true">
+      <section ref={sectionRef} className="section-pad pt-5 homepage-work-section" id="work" aria-busy="true">
         <div className="container">
           <div data-scroll-reveal><SectionHeading /></div>
           <div className="visually-hidden" role="status" aria-live="polite">{t('work.loading')}</div>
@@ -96,7 +107,7 @@ export default function SelectedWorkSection() {
   // ── Error or unconfigured — do not silently fall back to local catalog ────────
   if (error) {
     return (
-      <section className="section-pad pt-5 homepage-work-section" id="work">
+      <section ref={sectionRef} className="section-pad pt-5 homepage-work-section" id="work">
         <div className="container">
           <div data-scroll-reveal><SectionHeading /></div>
           <p className="text-muted text-center py-4">
@@ -110,7 +121,7 @@ export default function SelectedWorkSection() {
   // ── Empty — Registry has no published+public entries yet ──────────────────────
   if (empty) {
     return (
-      <section className="section-pad pt-5 homepage-work-section" id="work">
+      <section ref={sectionRef} className="section-pad pt-5 homepage-work-section" id="work">
         <div className="container">
           <div data-scroll-reveal><SectionHeading /></div>
           <p className="text-muted text-center py-4">{t('work.empty')}</p>
@@ -120,19 +131,23 @@ export default function SelectedWorkSection() {
   }
 
   // ── Registry ready — split by featured flag (authoritatively from Registry) ──
-  const featuredEntries = entries.filter((e) => e.featured);
-
   return (
-    <section className="section-pad pt-5 homepage-work-section" id="work">
+    <section ref={sectionRef} className="section-pad pt-5 homepage-work-section" id="work">
       <div className="container">
         <div data-scroll-reveal><SectionHeading /></div>
 
         {/* Featured projects */}
         {featuredEntries.length > 0 && (
-          <div className="row g-4 homepage-featured-projects">
+          <div className="homepage-project-story" role="list" aria-label={t('work.homeTitle')}>
             {featuredEntries.map((project, index) => (
-              <div className="col-md-6 col-xl-4" key={project.id || project.slug} data-scroll-reveal style={{ '--scroll-reveal-delay': `${Math.min(index, 3) * 75}ms` }}>
-                <ProjectCard project={project} />
+              <div
+                className="homepage-project-story-stage"
+                key={project.id || project.slug}
+                role="listitem"
+                data-scroll-story-stage
+                data-scroll-story-index={index}
+              >
+                <ProjectCard project={project} variant="story" />
               </div>
             ))}
           </div>

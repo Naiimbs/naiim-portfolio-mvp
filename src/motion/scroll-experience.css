@@ -17,6 +17,10 @@
   transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
 }
 
+.scroll-story-enabled [data-scroll-story-stage] {
+  scroll-margin-block: 7rem;
+}
+
 @media (max-width: 767.98px) {
   .homepage-redesign [data-scroll-parallax-layer] {
     transform: none;
@@ -25,10 +29,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .homepage-redesign [data-scroll-reveal],
-  .homepage-redesign [data-scroll-parallax-layer] {
+  .homepage-redesign [data-scroll-parallax-layer],
+  [data-scroll-story-stage],
+  [data-scroll-story-stage].is-active {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

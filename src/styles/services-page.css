@@ -406,3 +406,65 @@
 .services-engagement-terms .cms-text-content p {
   max-width: 54rem;
 }
+
+/* Services capabilities become a sequential vertical story on tablet and desktop. */
+@media (min-width: 576px) {
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a,
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container,
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container {
+    inline-size: 100%;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: clamp(1.25rem, 3vw, 2.25rem) !important;
+  }
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container > [data-scroll-story-stage],
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container > [data-scroll-story-stage] {
+    display: flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: clamp(20rem, 55svh, 42rem);
+    grid-column: 1 / -1 !important;
+    flex-direction: column;
+    justify-content: center;
+    scroll-margin-block: 12vh;
+    transition: background-color 220ms ease, border-color 220ms ease;
+  }
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container > [data-scroll-story-stage] > *,
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container > [data-scroll-story-stage] > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container > [data-scroll-story-stage] .cms-text-content,
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container > [data-scroll-story-stage] .cms-text-content {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+  .services-page-content.scroll-story-enabled > .cms-page-content > .services-capabilities-grid-a [data-scroll-story-stage].is-active,
+  .services-page-content.scroll-story-enabled > .cms-page-content > .services-capabilities-grid-b [data-scroll-story-stage].is-active {
+    border-block-start-color: var(--green-dark, #075b4b);
+    background-color: rgba(8, 127, 102, 0.045);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container > [data-scroll-story-stage],
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container > [data-scroll-story-stage] {
+    display: block;
+    min-block-size: 0;
+    scroll-margin-block: 0;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-page-content > .cms-page-content > .services-capabilities-grid-a .cms-layout-grid-container > [data-scroll-story-stage],
+  .services-page-content > .cms-page-content > .services-capabilities-grid-b .cms-layout-grid-container > [data-scroll-story-stage] {
+    transform: none !important;
+    transition: none !important;
+  }
+}

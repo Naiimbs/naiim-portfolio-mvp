@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { getAdminProjects } from '../../services/projects';
 import { getAdminAgents } from '../../services/agents';
 import StoryPresentationSection from './StoryPresentationSection';
@@ -30,6 +30,7 @@ import LearningModuleSection from './LearningModuleSection';
 import MotionHero from '../../motion/MotionHero';
 import Markdown from './Markdown';
 import CmsFormSection from './CmsFormSection';
+import { useScrollStoryStages } from '../../motion/useScrollExperience';
 
 // Real homepage block components — wrapped as composite CMS sections (Approach A).
 // These render the exact live components so the builder mirrors the real page.
@@ -468,8 +469,57 @@ function TimelineSection({ config = {} }) {
 function WorkflowSection({ config = {}, section = {} }) {
   const { title, steps = [] } = config;
   const isFourIMethod = section?.label === 'Home · How I Build';
+  const storyRef = useRef(null);
+  const activeStage = useScrollStoryStages(storyRef, isFourIMethod);
+
+  if (isFourIMethod) {
+    return (
+      <section className="cms-section cms-section-workflow homepage-workflow-redesign homepage-workflow-redesign--4i py-5">
+        <div className="container">
+          <div className="workflow-heading">
+            {title && <h2 className="mb-3 fw-bold">{title}</h2>}
+          </div>
+          <div className="workflow-story-layout" ref={storyRef}>
+            <nav className="workflow-story-progress" aria-label={title || '4I Method'}>
+              <ol>
+                {steps.map((step, idx) => (
+                  <li key={idx}>
+                    <a
+                      href={`#home-4i-stage-${idx + 1}`}
+                      aria-label={`${String(idx + 1).padStart(2, '0')}: ${step.title}`}
+                      aria-current={activeStage === idx ? 'step' : undefined}
+                    >
+                      <span className="workflow-story-progress-number" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="workflow-story-progress-label">{step.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <div className="workflow-story-stages" role="list">
+              {steps.map((step, idx) => (
+                <article
+                  id={`home-4i-stage-${idx + 1}`}
+                  key={idx}
+                  className="workflow-story-stage"
+                  role="listitem"
+                  data-scroll-story-stage
+                  data-scroll-story-index={idx}
+                >
+                  <span className="workflow-step-number" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className={`cms-section cms-section-workflow homepage-workflow-redesign py-5${isFourIMethod ? ' homepage-workflow-redesign--4i' : ''}`}>
+    <section className="cms-section cms-section-workflow homepage-workflow-redesign py-5">
       <div className="container">
         <div className="workflow-heading">
           <span className="eyebrow"><span></span> THE BUILDING LOOP</span>

@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const REVEAL_SELECTOR = '[data-scroll-reveal]';
 const PARALLAX_SELECTOR = '[data-scroll-parallax-layer]';
+const STORY_STAGE_SELECTOR = '[data-scroll-story-stage]';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -124,4 +125,140 @@ export function useScrollExperience(rootRef) {
       disable(false);
     };
   }, [rootRef]);
+}
+
+/**
+ * Track the stage nearest the viewport centre inside one story root. Targets
+ * remain in the DOM and in normal flow; the hook only adds an active class and
+ * never intercepts or drives document scrolling.
+ */
+export function useScrollStoryStages(rootRef, enabled = true) {
+  const [activeStage, setActiveStage] = useState(-1);
+
+  useEffect(() => {
+    const root = rootRef?.current;
+    if (!root || !enabled || typeof window === 'undefined') {
+      setActiveStage(-1);
+      return undefined;
+    }
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let stageObserver = null;
+    let stageMutationObserver = null;
+    let observedStages = new Set();
+    let currentStage = -1;
+
+    const stages = () => Array.from(root.querySelectorAll(STORY_STAGE_SELECTOR));
+
+    const clearActiveStage = (updateState = true) => {
+      currentStage = -1;
+      root.classList.remove('scroll-story-enabled');
+      root.removeAttribute('data-scroll-story-active-index');
+      stages().forEach((stage) => {
+        stage.classList.remove('is-active');
+        delete stage.dataset.scrollStoryIntersecting;
+      });
+      observedStages.forEach((stage) => stageObserver?.unobserve(stage));
+      observedStages = new Set();
+      if (updateState) setActiveStage(-1);
+    };
+
+    const setCurrentStage = (stage) => {
+      const allStages = stages();
+      const nextIndex = stage
+        ? Number.parseInt(stage.dataset.scrollStoryIndex, 10)
+        : -1;
+      const validIndex = Number.isFinite(nextIndex) ? nextIndex : allStages.indexOf(stage);
+      if (validIndex === currentStage) return;
+
+      currentStage = validIndex;
+      if (validIndex < 0) {
+        root.removeAttribute('data-scroll-story-active-index');
+      } else {
+        root.dataset.scrollStoryActiveIndex = String(validIndex);
+      }
+      allStages.forEach((candidate) => candidate.classList.toggle('is-active', candidate === stage));
+      setActiveStage(validIndex);
+    };
+
+    const updateActiveStage = () => {
+      const visibleStages = stages().filter((stage) => stage.dataset.scrollStoryIntersecting === 'true');
+      if (visibleStages.length === 0) {
+        setCurrentStage(null);
+        return;
+      }
+
+      const viewportCenter = window.innerHeight / 2;
+      const active = visibleStages.reduce((nearest, stage) => {
+        const rect = stage.getBoundingClientRect();
+        const nearestRect = nearest.getBoundingClientRect();
+        return Math.abs(rect.top + rect.height / 2 - viewportCenter)
+          < Math.abs(nearestRect.top + nearestRect.height / 2 - viewportCenter)
+          ? stage
+          : nearest;
+      });
+      setCurrentStage(active);
+    };
+
+    const syncStoryTargets = () => {
+      if (!stageObserver || reduceMotion?.matches) return;
+      const currentStages = new Set(stages());
+      observedStages.forEach((stage) => {
+        if (!currentStages.has(stage)) {
+          stageObserver.unobserve(stage);
+          observedStages.delete(stage);
+        }
+      });
+      currentStages.forEach((stage) => {
+        if (observedStages.has(stage)) return;
+        observedStages.add(stage);
+        stageObserver.observe(stage);
+      });
+    };
+
+    const disable = (updateState = true) => {
+      stageObserver?.disconnect();
+      stageMutationObserver?.disconnect();
+      stageObserver = null;
+      stageMutationObserver = null;
+      clearActiveStage(updateState);
+    };
+
+    const enable = () => {
+      if (reduceMotion?.matches || !('IntersectionObserver' in window)) {
+        disable(true);
+        return;
+      }
+
+      stageObserver?.disconnect();
+      stageObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.dataset.scrollStoryIntersecting = entry.isIntersecting ? 'true' : 'false';
+        });
+        updateActiveStage();
+      }, { root: null, rootMargin: '-38% 0px -38% 0px', threshold: 0 });
+      root.classList.add('scroll-story-enabled');
+      syncStoryTargets();
+
+      if ('MutationObserver' in window && !stageMutationObserver) {
+        stageMutationObserver = new MutationObserver(syncStoryTargets);
+        stageMutationObserver.observe(root, { childList: true, subtree: true });
+      }
+    };
+
+    const syncMotionPreference = () => {
+      if (reduceMotion?.matches) disable(true);
+      else enable();
+    };
+
+    syncMotionPreference();
+    reduceMotion?.addEventListener?.('change', syncMotionPreference);
+
+    return () => {
+      reduceMotion?.removeEventListener?.('change', syncMotionPreference);
+      disable(false);
+    };
+  }, [rootRef, enabled]);
+
+  return activeStage;
 }
