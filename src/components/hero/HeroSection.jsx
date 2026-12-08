@@ -35,14 +35,14 @@ export default function HeroSection({ config = {}, homepage = false }) {
     ...HERO_DEFAULTS.primaryCta,
     ...(cfg.primaryCta || {}),
     label: homepage
-      ? t('hero.exploreWork', 'Explore projects')
+      ? (config?.primaryCta?.label || t('hero.exploreWork', 'Explore projects'))
       : (config?.primaryCta?.label || HERO_DEFAULTS.primaryCta.label || t('hero.exploreWork')),
   };
   const secondaryCta = {
     ...HERO_DEFAULTS.secondaryCta,
     ...(cfg.secondaryCta || {}),
     label: homepage
-      ? t('hero.talk', 'Let’s talk')
+      ? (config?.secondaryCta?.label || t('hero.talk', 'Let’s talk'))
       : (config?.secondaryCta?.label || HERO_DEFAULTS.secondaryCta.label || t('hero.talkCopilot')),
   };
 
@@ -103,7 +103,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
             {primaryCta.label && (
               <a
                 className="hero-redesign__primary"
-                href={homepage ? '#work' : (primaryCta.href || '#work')}
+                href={primaryCta.href || '#work'}
               >
                 {primaryCta.label}
                 <span aria-hidden="true">{homepage ? '↓' : '→'}</span>
@@ -112,7 +112,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
             {secondaryCta.label && (
               <a
                 className="hero-redesign__secondary"
-                href={homepage ? '/about#contact' : (secondaryCta.href || '#copilot')}
+                href={secondaryCta.href || (homepage ? '/about#contact' : '#copilot')}
               >
                 {secondaryCta.label}
                 <span aria-hidden="true">↗</span>
