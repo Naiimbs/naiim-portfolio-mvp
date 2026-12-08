@@ -387,3 +387,22 @@
     grid-column: span 12 !important;
   }
 }
+
+
+/* Custom, scope-led collaboration section — no public rate card. */
+.services-engagement-terms .cms-section-text {
+  padding-block: clamp(3rem, 6vw, 5rem) !important;
+}
+.services-engagement-terms .cms-text-content {
+  max-width: 62rem;
+  margin-inline: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-inline-start: 3px solid var(--green, #087f66);
+  background: #f7f8f5;
+}
+.services-engagement-terms .cms-text-content h2 {
+  margin-bottom: 1rem;
+}
+.services-engagement-terms .cms-text-content p {
+  max-width: 54rem;
+}

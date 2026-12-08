@@ -41,12 +41,16 @@ export default function ProjectCard({ project }) {
 
   return (
     <article className="project-card">
-      {heroImage && (
-        <div className="project-image">
+      <div className={`project-image${heroImage ? '' : ' project-image--placeholder'}`}>
+        {heroImage ? (
           <img src={heroImage} alt={heroImageAlt || displayTitle} loading="lazy" decoding="async" />
-          {displayBadge && <span className="project-badge">{displayBadge}</span>}
-        </div>
-      )}
+        ) : (
+          <span className="project-image-monogram" aria-hidden="true">
+            {displayLogoMark?.letter || displayTitle.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+          </span>
+        )}
+        {displayBadge && <span className="project-badge">{displayBadge}</span>}
+      </div>
       <div className="project-body">
         <div className="project-title-row">
           <div>
