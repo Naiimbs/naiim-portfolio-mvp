@@ -96,6 +96,20 @@ function getInitials(name, fallback = 'NB') {
   return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || fallback;
 }
 
+function getLocalizedQuote(item, lang) {
+  if (!item) return '';
+  if (item.translations?.[lang]) return item.translations[lang];
+
+  const translationEntry = QUOTE_TRANSLATIONS[item.id]
+    || DEFAULT_RECOMMENDATIONS.find((recommendation) => (
+      String(recommendation.name || '').trim().toLowerCase() === String(item.name || '').trim().toLowerCase()
+    )) && QUOTE_TRANSLATIONS[DEFAULT_RECOMMENDATIONS.find((recommendation) => (
+      String(recommendation.name || '').trim().toLowerCase() === String(item.name || '').trim().toLowerCase()
+    )).id];
+
+  return translationEntry?.[lang] || item.quote || '';
+}
+
 export default function HomeRecommendationsSection({ config = {} }) {
   const { i18n } = useTranslation();
   const lang = String(i18n?.language || 'en').slice(0, 2);
@@ -119,7 +133,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
     };
   }, [active]);
 
-  const localizedQuote = active ? (active.translations?.[lang] || QUOTE_TRANSLATIONS[active.id]?.[lang] || active.quote || '') : '';
+  const localizedQuote = active ? getLocalizedQuote(active, lang) : '';
   const paragraphs = String(localizedQuote).split(/\n\s*\n/).filter(Boolean);
 
   return (
@@ -141,7 +155,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
           {recommendations.map((item, index) => {
             const name = item.name || 'A colleague';
             const role = [item.role, item.company].filter(Boolean).join(' · ');
-            const quote = String(item.quote || '');
+            const quote = String(getLocalizedQuote(item, lang));
             const preview = quote.length > 172 ? `${quote.slice(0, 172).trim()}…` : quote;
             return (
               <article className={`recommendation-card ${item.featured ? 'is-featured' : ''}`} key={item.id || name}>
