@@ -75,7 +75,15 @@
 - Supply the LinkedIn recommendations in their original wording, with author details and source links; confirm permission for website republication.
 - Complete live visual QA against the deployed website; the public web fetch available during this audit returned stale cached metadata and is not sufficient evidence of the current rendered experience.
 
-## 5. Evidence inspected
+
+## 6. First staged content change
+
+- Updated the working CMS configuration for the homepage workflow section from the five-step “How I Build” model to the four approved 4I steps: **I Think, I Design, I Experiment, I Build**.
+- Added localized EN/FR/AR titles and descriptions.
+- Verified the working CMS row now contains four steps in all three languages.
+- The Home page remains `published`, and its existing `published_snapshot` was not changed. The staged content is therefore not yet the public version; it must be reviewed in the authorized CMS preview and deliberately published through the normal workflow after QA.
+
+## 7. Evidence inspected
 
 - Repository `README.md`, `package.json`, `src/App.jsx`, `src/pages/HomePage.jsx`, `src/pages/AboutPage.jsx`, `src/pages/CmsDynamicPage.jsx`, `src/components/cms/PageRenderer.jsx`, and `src/styles/services-page.css`.
 - Supabase page records, page sections, Content Registry entries, and navigation items for the `mywebsite` project.
