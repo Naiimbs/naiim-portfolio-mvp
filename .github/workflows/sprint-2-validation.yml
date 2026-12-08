@@ -1,0 +1,63 @@
+name: Sprint 2 Validation
+
+on:
+  pull_request:
+    branches:
+      - migration/react-phase-1
+  push:
+    branches:
+      - sprint-2/website-evolution
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sprint-2-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build, localization and regression checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate localization
+        run: npm run validate:i18n
+
+      - name: Run homepage priority tests
+        run: npm run test:homepage-priority
+
+      - name: Run case-study stage tests
+        run: npm run test:case-study-stages
+
+      - name: Run custom case-study content tests
+        run: npm run test:custom-case-study-content
+
+      - name: Run native case-study CMS binding tests
+        run: npm run test:native-case-study-cms
+
+      - name: Run learning experience tests
+        run: npm run test:learning-experience
+
+      - name: Run learning player tests
+        run: npm run test:learning-player
+
+      - name: Run unified case-study tests
+        run: npm run test:unified-case-study
+
+      - name: Run privacy and consent tests
+        run: npm run test:privacy-consent
+
+      - name: Build production bundle
+        run: npm run build
