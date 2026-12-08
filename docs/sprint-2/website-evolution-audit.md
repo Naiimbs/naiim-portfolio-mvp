@@ -3,7 +3,7 @@
 **Working branch:** `sprint-2/website-evolution`  
 **Baseline:** `migration/react-phase-1`  
 **Audit date:** 2026-12-08  
-**Status:** Initial audit completed; Services content revised in the saved CMS draft. Authenticated visual QA and publication remain open.
+**Status:** Initial audit completed; Services content revised in the saved CMS draft; inactive homepage content hidden in the working CMS configuration. Authenticated visual QA and publication remain open.
 
 ## 1. Verified baseline
 
@@ -17,10 +17,12 @@
 ### Home
 
 - The homepage is CMS-driven through `HomePage.jsx` and `PageRenderer`.
-- The published Home page currently has 10 CMS sections, including a hero, a workflow section, independent builds, MHAF Accessibility use case, career/lab/about/contact sections, and additional project-list/grid sections.
-- The current workflow section is labelled **How I Build** and contained five steps in the previous published content. This did not match the established brand framework **4I: I Think, I Design, I Experiment, I Build**.
-- The working CMS configuration has now been staged with the approved four 4I steps and EN/FR/AR localized copy. The published snapshot remains unchanged.
-- Other homepage modules still need a full content and visibility review, especially the legacy Copilot/Career/Lab/About/Contact blocks and overlapping project-list/grid modules.
+- The Home page has 10 CMS sections: hero, 4I workflow, independent builds, MHAF Accessibility use case, Copilot/Career, Lab, About, Contact, and two project-list/grid modules.
+- The working CMS configuration contains the approved four 4I steps with EN/FR/AR localized copy. The published snapshot remains unchanged.
+- Per owner direction, the inactive **Copilot + Career** homepage section is now hidden in the working CMS configuration (not deleted).
+- Naïm Copilot was also removed from the homepage hero's “currently building” items and from the independent-builds list in EN/FR/AR. This avoids presenting an inactive prototype as a current active build while preserving its project page and source content.
+- The separate project-list section currently has no explicit project IDs; the adjacent project-grid module is retained for the selected case studies. Review the rendered result before any further consolidation.
+- The Lab, About and Contact modules remain visible pending browser QA; do not remove them solely based on empty CMS config objects because their rendering may be component-driven.
 - The live CMS snapshot and actual responsive visual behavior still need browser QA.
 
 ### About
@@ -79,12 +81,13 @@
 - Supply the LinkedIn recommendations in their original wording, with author details and source links; confirm permission for website republication.
 - Complete live visual QA against the deployed website; public web metadata alone is not sufficient evidence of the current rendered experience.
 
-## 5. First staged content change
+## 5. Staged homepage CMS changes
 
-- Updated the working CMS configuration for the homepage workflow section from the five-step “How I Build” model to the four approved 4I steps: **I Think, I Design, I Experiment, I Build**.
-- Added localized EN/FR/AR titles and descriptions.
-- Verified the working CMS row now contains four steps in all three languages.
-- The Home page remains `published`, and its existing `published_snapshot` was not changed. The staged content is therefore not yet the public version; it must be reviewed in the authorized CMS preview and deliberately published through the normal workflow after QA.
+- Updated the working CMS configuration for the homepage workflow section to the four approved 4I steps: **I Think, I Design, I Experiment, I Build**, with localized EN/FR/AR titles and descriptions.
+- Set the legacy **Home · Copilot + Career** section's `is_visible` flag to `false`; the row and its content remain preserved.
+- Removed the inactive Naïm Copilot card from the homepage hero's “currently building” items and the independent-builds list in all three languages.
+- Verified the hidden section remains in the CMS with `is_visible=false`, and the homepage hero and independent-builds lists no longer contain Naïm Copilot.
+- The Home page remains `published`; its `published_at` and `published_snapshot` were not changed. These are staged working-CMS changes and are not yet the public version. Review them in the authorized CMS preview and deliberately publish through the normal workflow only after QA.
 
 ## 6. Evidence inspected
 
