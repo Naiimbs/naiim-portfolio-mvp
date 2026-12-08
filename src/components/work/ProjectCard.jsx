@@ -46,7 +46,7 @@ export default function ProjectCard({ project }) {
           <img src={heroImage} alt={heroImageAlt || displayTitle} loading="lazy" decoding="async" />
         ) : (
           <span className="project-image-monogram" aria-hidden="true">
-            {displayLogoMark?.letter || displayTitle.split(/\\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+            {displayLogoMark?.letter || displayTitle.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
           </span>
         )}
         {displayBadge && <span className="project-badge">{displayBadge}</span>}
