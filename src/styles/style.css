@@ -594,7 +594,7 @@ html[lang="fr"] .hero h1 {
 .project-badge {
   position: absolute;
   top: 15px;
-  left: 15px;
+  inset-inline-start: 15px;
   background: #fff;
   border-radius: 30px;
   padding: 5px 10px;
