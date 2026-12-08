@@ -215,3 +215,12 @@ Keep Cha9a9a, DGA, MODHS and other work available in the full Work catalogue or 
 - Added `.github/workflows/sprint-2-validation.yml` to run npm install, localization validation, homepage/case-study/learning/privacy regression scripts, and production build on pushes to the Sprint 2 branch and PRs targeting `migration/react-phase-1`.
 - The Home page's published snapshot remains unchanged. The selected-work section arrangement is saved in the working CMS configuration and still needs authenticated visual preview before publishing. Content Registry featured metadata and card copy are public data and therefore can affect the live Work catalogue independently of the Home page snapshot.
 - GitHub Actions run for commit `7a6a0d1` is in progress at the time of this note. Localization validation and all listed regression scripts have passed; production build is still running. Do not merge until the build completes successfully and the PR is marked ready for review.
+
+
+## 14. Final automated validation status
+
+- Latest Sprint 2 head at this checkpoint: `95154a82197097ed5f565df012dc8bcacf8b79bf`.
+- Sprint 2 Validation run `48058060928`: **success** for the latest head, including dependency installation, localization validation, homepage priority, case-study stages/content/CMS bindings, learning experience/player, privacy-consent tests, and production build.
+- Existing Case Study Validation run `48058061226`: **success** for the same latest head.
+- The PR is no longer Draft and is ready for review.
+- Remaining merge gate: authenticated visual inspection of the saved Home draft on desktop, mobile and Arabic RTL. The connected browser context was unavailable in this session, and the public site crawler does not expose a usable rendered preview. No merge or production deployment has been performed.
