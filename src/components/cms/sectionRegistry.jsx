@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { getAdminProjects } from '../../services/projects';
 import { getAdminAgents } from '../../services/agents';
 import StoryPresentationSection from './StoryPresentationSection';
@@ -30,6 +30,7 @@ import LearningModuleSection from './LearningModuleSection';
 import MotionHero from '../../motion/MotionHero';
 import Markdown from './Markdown';
 import CmsFormSection from './CmsFormSection';
+import { useScrollStoryStages } from '../../motion/useScrollExperience';
 
 // Real homepage block components — wrapped as composite CMS sections (Approach A).
 // These render the exact live components so the builder mirrors the real page.
@@ -467,9 +468,146 @@ function TimelineSection({ config = {} }) {
 // 12. Workflow Section
 function WorkflowSection({ config = {}, section = {} }) {
   const { title, steps = [] } = config;
-  const isFourIMethod = section?.label === 'Home · How I Build';
+  const sectionIdentity = [section?.label, section?.slug, section?.title, title]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  const isFourIMethod = /how i build|4i|four steps/.test(sectionIdentity)
+    || (sectionIdentity.includes('home') && steps.length === 4)
+    || (sectionIdentity.includes('home') && /plan|create|manage/.test(steps.map((step) => step.title || '').join(' ').toLowerCase()));
+  const fourIStepDefaults = [
+    { title: 'Plan', description: 'Shape the strategy and clarify the direction before making.' },
+    { title: 'Create', description: 'Turn the direction into clear, useful product experiences.' },
+    { title: 'Publish', description: 'Prepare the work to be shared, tested, and put into use.' },
+    { title: 'Manage', description: 'Learn from results and keep improving what is working.' },
+  ];
+  const hasLegacyFourISteps = isFourIMethod
+    && /plan/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
+    && /create/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
+    && /manage/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
+    && !/publish/.test(steps.map((step) => step.title || '').join(' ').toLowerCase());
+  const workflowSteps = hasLegacyFourISteps
+    ? fourIStepDefaults.map((fallback) => steps.find((step) => step.title?.toLowerCase() === fallback.title.toLowerCase()) || fallback)
+    : steps;
+  const storyRef = useRef(null);
+  const observedStage = useScrollStoryStages(storyRef, isFourIMethod, isFourIMethod);
+  const [selectedStage, setSelectedStage] = useState(0);
+
+  useEffect(() => {
+    if (observedStage >= 0) setSelectedStage(observedStage);
+  }, [observedStage]);
+
+  const activeStage = Math.min(Math.max(selectedStage, 0), Math.max(workflowSteps.length - 1, 0));
+  const activeStep = workflowSteps[activeStage];
+
+  const selectStage = (index) => {
+    setSelectedStage(index);
+    const marker = storyRef.current?.querySelector(`[data-scroll-story-index="${index}"]`);
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    marker?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  };
+
+  const handleTabKeyDown = (event, index) => {
+    if (!workflowSteps.length) return;
+    let nextIndex = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % workflowSteps.length;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + workflowSteps.length) % workflowSteps.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = workflowSteps.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    document.getElementById(`home-4i-tab-${nextIndex + 1}`)?.focus();
+    selectStage(nextIndex);
+  };
+
+  if (isFourIMethod) {
+    return (
+      <section className="cms-section cms-section-workflow homepage-workflow-redesign homepage-workflow-redesign--4i py-5">
+        <div className="container">
+          <div className="workflow-heading">
+            {title && <h2 className="mb-3 fw-bold">{title}</h2>}
+          </div>
+          <div className="workflow-story-layout" ref={storyRef}>
+            <div className="workflow-story-runway" aria-hidden="true">
+              {workflowSteps.map((step, idx) => (
+                <div
+                  id={`home-4i-stage-${idx + 1}`}
+                  key={`marker-${idx}`}
+                  className="workflow-story-marker"
+                  data-scroll-story-stage
+                  data-scroll-story-index={idx}
+                />
+              ))}
+            </div>
+            <div className="workflow-story-presentation">
+              <nav className="workflow-story-progress" role="tablist" aria-label={title || '4I Method'}>
+              <ol>
+                {workflowSteps.map((step, idx) => (
+                  <li key={idx}>
+                    <button
+                      type="button"
+                      id={`home-4i-tab-${idx + 1}`}
+                      className="workflow-story-tab"
+                      role="tab"
+                      aria-controls="home-4i-stage-panel"
+                      aria-selected={activeStage === idx}
+                      tabIndex={activeStage === idx ? 0 : -1}
+                      aria-current={activeStage === idx ? 'step' : undefined}
+                      aria-label={`${String(idx + 1).padStart(2, '0')}: ${step.title}`}
+                      onClick={() => selectStage(idx)}
+                      onKeyDown={(event) => handleTabKeyDown(event, idx)}
+                    >
+                      <span className="workflow-story-progress-number" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="workflow-story-progress-label">{step.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              </nav>
+              <div
+                className="workflow-story-panel"
+                id="home-4i-stage-panel"
+                role="tabpanel"
+                aria-labelledby={`home-4i-tab-${activeStage + 1}`}
+                aria-live="polite"
+              >
+                {activeStep && (
+                  <>
+                    <div className="workflow-story-copy" key={`copy-${activeStage}`}>
+                  <span className="workflow-step-counter" aria-hidden="true">
+                        {String(activeStage + 1).padStart(2, '0')} / {String(workflowSteps.length).padStart(2, '0')}
+                      </span>
+                      <h3>{activeStep.title}</h3>
+                      <p>{activeStep.description}</p>
+                    </div>
+                    <div className="workflow-step-visual" aria-hidden="true">
+                      <div className="workflow-step-visual-orbit">
+                        {workflowSteps.map((step, idx) => (
+                          <span key={`node-${idx}`} className={idx === activeStage ? 'is-active' : ''}>
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="workflow-step-visual-card">
+                        <span>{String(activeStage + 1).padStart(2, '0')}</span>
+                        <strong>{activeStep.title}</strong>
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className={`cms-section cms-section-workflow homepage-workflow-redesign py-5${isFourIMethod ? ' homepage-workflow-redesign--4i' : ''}`}>
+    <section className="cms-section cms-section-workflow homepage-workflow-redesign py-5">
       <div className="container">
         <div className="workflow-heading">
           <span className="eyebrow"><span></span> THE BUILDING LOOP</span>
