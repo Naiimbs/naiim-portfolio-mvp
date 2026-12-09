@@ -11,6 +11,7 @@ const registry = fs.readFileSync(new URL('../src/components/cms/sectionRegistry.
 const schemas = fs.readFileSync(new URL('../src/components/cms/sectionSchemas.js', import.meta.url), 'utf8');
 const pageRenderer = fs.readFileSync(new URL('../src/components/cms/PageRenderer.jsx', import.meta.url), 'utf8');
 const servicesCss = fs.readFileSync(new URL('../src/styles/services-page.css', import.meta.url), 'utf8');
+const workflowCss = fs.readFileSync(new URL('../src/styles/style.css', import.meta.url), 'utf8');
 
 for (const title of ['I Think', 'I Design', 'I Experiment', 'I Build']) {
   assert.match(schemas, new RegExp(`title: '${title.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}'`));
@@ -78,10 +79,18 @@ assert.match(registry, /normalizeWorkflowSteps/);
 assert.match(registry, /configuredSteps\.map\(\(step, idx\) =>/);
 assert.match(registry, /getWorkflowArrowIndex/);
 assert.match(registry, /getWorkflowId/);
+assert.match(registry, /id=\{`\$\{workflowId\}-stage-\$\{idx \+ 1\}`\}/);
 assert.match(registry, /aria-controls=\{`\$\{workflowId\}-stage-panel`\}/);
 assert.match(registry, /aria-labelledby=\{`\$\{workflowId\}-tab-\$\{activeStage \+ 1\}`\}/);
+assert.equal((registry.match(/4i-stage-\$\{stageNumber\}/g) || []).length, 1);
+assert.doesNotMatch(registry, /workflow-step-visual-orbit/);
+assert.match(registry, /data-workflow-stage=\{activeStage\}/);
 assert.doesNotMatch(registry, /id="home-4i-tab-/);
 assert.doesNotMatch(registry, /id="home-4i-stage-panel"/);
+assert.match(workflowCss, /\.workflow-stage-illustration/);
+assert.match(workflowCss, /@keyframes workflow-illustration-enter/);
+assert.match(workflowCss, /prefers-reduced-motion: reduce/);
+assert.match(workflowCss, /\.workflow-stage-illustration,\n  \.workflow-step-visual/);
 assert.match(pageRenderer, /page\.slug === 'services'/);
 assert.match(pageRenderer, /data-scroll-story-stage/);
 assert.match(servicesCss, /services-capabilities-grid-a/);

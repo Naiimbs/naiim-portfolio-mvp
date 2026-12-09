@@ -466,6 +466,19 @@ function TimelineSection({ config = {} }) {
   );
 }
 
+function WorkflowStageIllustration({ stageIndex }) {
+  const stageNumber = Math.min(Math.max(Number(stageIndex) || 0, 0), 3) + 1;
+  return (
+    <img
+      className={`workflow-stage-illustration workflow-stage-illustration--stage-${stageNumber}`}
+      src={`/assets/workflow/4i-stage-${stageNumber}.png`}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+    />
+  );
+}
+
 // 12. Workflow Section
 function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
   const { title = '', steps = [] } = config && typeof config === 'object' ? config : {};
@@ -518,7 +531,7 @@ function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
             <div className="workflow-story-runway" aria-hidden="true">
               {workflowSteps.map((step, idx) => (
                 <div
-                  id={`home-4i-stage-${idx + 1}`}
+                  id={`${workflowId}-stage-${idx + 1}`}
                   key={`marker-${idx}`}
                   className="workflow-story-marker"
                   data-scroll-story-stage
@@ -527,7 +540,8 @@ function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
               ))}
             </div>
             <div className="workflow-story-presentation">
-              <nav className="workflow-story-progress" role="tablist" aria-label={title || '4I Method'}>
+              <div className="workflow-story-shell">
+                <nav className="workflow-story-progress" role="tablist" aria-label={title || '4I Method'}>
                 <ol>
                   {workflowSteps.map((step, idx) => (
                     <li key={idx}>
@@ -550,9 +564,9 @@ function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
                   </li>
                 ))}
               </ol>
-              </nav>
-              <div
-                className="workflow-story-panel"
+                </nav>
+                <div
+                  className="workflow-story-panel"
                 id={`${workflowId}-stage-panel`}
                 role="tabpanel"
                 aria-labelledby={`${workflowId}-tab-${activeStage + 1}`}
@@ -567,24 +581,12 @@ function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
                       <h3>{activeStep.title}</h3>
                       <p>{activeStep.description}</p>
                     </div>
-                    <div className="workflow-step-visual" aria-hidden="true">
-                      <div className="workflow-step-visual-orbit">
-                        {workflowSteps.map((step, idx) => (
-                          <span key={`node-${idx}`} className={idx === activeStage ? 'is-active' : ''}>
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="workflow-step-visual-card">
-                        <span>{String(activeStage + 1).padStart(2, '0')}</span>
-                        <strong>{activeStep.title}</strong>
-                        <i />
-                        <i />
-                        <i />
-                      </div>
+                    <div className="workflow-step-visual" data-workflow-stage={activeStage} aria-hidden="true">
+                      <WorkflowStageIllustration stageIndex={activeStage} />
                     </div>
                   </>
                 )}
+                </div>
               </div>
             </div>
           </div>
