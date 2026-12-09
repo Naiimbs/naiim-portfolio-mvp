@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useId, useRef, useState, useEffect } from 'react';
 import { getAdminProjects } from '../../services/projects';
 import { getAdminAgents } from '../../services/agents';
 import StoryPresentationSection from './StoryPresentationSection';
@@ -31,6 +31,7 @@ import MotionHero from '../../motion/MotionHero';
 import Markdown from './Markdown';
 import CmsFormSection from './CmsFormSection';
 import { useScrollStoryStages } from '../../motion/useScrollExperience';
+import { getWorkflowArrowIndex, getWorkflowId, normalizeWorkflowSteps, resolveFourIWorkflowSteps } from './workflowUtils';
 
 // Real homepage block components — wrapped as composite CMS sections (Approach A).
 // These render the exact live components so the builder mirrors the real page.
@@ -466,32 +467,19 @@ function TimelineSection({ config = {} }) {
 }
 
 // 12. Workflow Section
-function WorkflowSection({ config = {}, section = {} }) {
-  const { title, steps = [] } = config;
+function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
+  const { title = '', steps = [] } = config && typeof config === 'object' ? config : {};
+  const configuredSteps = normalizeWorkflowSteps(steps);
   const sectionIdentity = [section?.label, section?.slug, section?.title, title]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
-  const isFourIMethod = /how i build|4i|four steps/.test(sectionIdentity)
-    || (sectionIdentity.includes('home') && steps.length === 4)
-    || (sectionIdentity.includes('home') && /plan|create|manage/.test(steps.map((step) => step.title || '').join(' ').toLowerCase()));
-  const fourIStepDefaults = [
-    { title: 'Plan', description: 'Shape the strategy and clarify the direction before making.' },
-    { title: 'Create', description: 'Turn the direction into clear, useful product experiences.' },
-    { title: 'Publish', description: 'Prepare the work to be shared, tested, and put into use.' },
-    { title: 'Manage', description: 'Learn from results and keep improving what is working.' },
-  ];
-  const hasLegacyFourISteps = isFourIMethod
-    && /plan/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
-    && /create/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
-    && /manage/.test(steps.map((step) => step.title || '').join(' ').toLowerCase())
-    && !/publish/.test(steps.map((step) => step.title || '').join(' ').toLowerCase());
-  const workflowSteps = hasLegacyFourISteps
-    ? fourIStepDefaults.map((fallback) => steps.find((step) => step.title?.toLowerCase() === fallback.title.toLowerCase()) || fallback)
-    : steps;
+  const { isFourIMethod, steps: workflowSteps } = resolveFourIWorkflowSteps(configuredSteps, sectionIdentity, activeLang);
   const storyRef = useRef(null);
   const observedStage = useScrollStoryStages(storyRef, isFourIMethod, isFourIMethod);
   const [selectedStage, setSelectedStage] = useState(0);
+  const reactId = useId();
+  const workflowId = getWorkflowId(section, title, reactId);
 
   useEffect(() => {
     if (observedStage >= 0) setSelectedStage(observedStage);
@@ -509,14 +497,13 @@ function WorkflowSection({ config = {}, section = {} }) {
 
   const handleTabKeyDown = (event, index) => {
     if (!workflowSteps.length) return;
-    let nextIndex = null;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % workflowSteps.length;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + workflowSteps.length) % workflowSteps.length;
-    if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = workflowSteps.length - 1;
+    const direction = storyRef.current?.closest('[dir="rtl"]') ? 'rtl' : (document.documentElement.dir || 'ltr');
+    let nextIndex = getWorkflowArrowIndex(index, event.key, workflowSteps.length, direction);
+    if (event.key === 'ArrowDown') nextIndex = (index + 1) % workflowSteps.length;
+    if (event.key === 'ArrowUp') nextIndex = (index - 1 + workflowSteps.length) % workflowSteps.length;
     if (nextIndex === null) return;
     event.preventDefault();
-    document.getElementById(`home-4i-tab-${nextIndex + 1}`)?.focus();
+    document.getElementById(`${workflowId}-tab-${nextIndex + 1}`)?.focus();
     selectStage(nextIndex);
   };
 
@@ -541,15 +528,15 @@ function WorkflowSection({ config = {}, section = {} }) {
             </div>
             <div className="workflow-story-presentation">
               <nav className="workflow-story-progress" role="tablist" aria-label={title || '4I Method'}>
-              <ol>
-                {workflowSteps.map((step, idx) => (
-                  <li key={idx}>
-                    <button
-                      type="button"
-                      id={`home-4i-tab-${idx + 1}`}
-                      className="workflow-story-tab"
-                      role="tab"
-                      aria-controls="home-4i-stage-panel"
+                <ol>
+                  {workflowSteps.map((step, idx) => (
+                    <li key={idx}>
+                      <button
+                        type="button"
+                        id={`${workflowId}-tab-${idx + 1}`}
+                        className="workflow-story-tab"
+                        role="tab"
+                        aria-controls={`${workflowId}-stage-panel`}
                       aria-selected={activeStage === idx}
                       tabIndex={activeStage === idx ? 0 : -1}
                       aria-current={activeStage === idx ? 'step' : undefined}
@@ -566,9 +553,9 @@ function WorkflowSection({ config = {}, section = {} }) {
               </nav>
               <div
                 className="workflow-story-panel"
-                id="home-4i-stage-panel"
+                id={`${workflowId}-stage-panel`}
                 role="tabpanel"
-                aria-labelledby={`home-4i-tab-${activeStage + 1}`}
+                aria-labelledby={`${workflowId}-tab-${activeStage + 1}`}
                 aria-live="polite"
               >
                 {activeStep && (
@@ -615,7 +602,7 @@ function WorkflowSection({ config = {}, section = {} }) {
           <p>From an unclear signal to a tested product direction.</p>
         </div>
         <div className="row g-3 workflow-steps" role="list">
-          {steps.map((step, idx) => (
+          {configuredSteps.map((step, idx) => (
             <div key={idx} className="col-12 col-md-6 col-lg workflow-step-col" role="listitem">
               <div className="workflow-step-card h-100">
                 <span className="workflow-step-number">{String(idx + 1).padStart(2, '0')}</span>

@@ -17,7 +17,8 @@
     "api": "node server/apiServer.js",
     "mcp:check": "node server/mcpCheck.js",
     "test:unified-case-study": "node scripts/test-unified-case-study-foundation.mjs",
-    "test:privacy-consent": "node scripts/test-privacy-consent.mjs"
+    "test:privacy-consent": "node scripts/test-privacy-consent.mjs",
+    "test:regressions": "node scripts/test-4i-workflow.mjs && node scripts/test-project-card-fallbacks.mjs && node scripts/test-scroll-accessibility.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",

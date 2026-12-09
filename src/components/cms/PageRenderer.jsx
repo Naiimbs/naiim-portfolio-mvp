@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { getSectionComponent } from './sectionRegistry';
@@ -6,6 +6,7 @@ import { PAGE_SECTION_TYPES } from './sectionSchemas';
 import { computeSectionStyleObject, scopeCustomCss } from './styleSystem';
 import { getLayoutContainerStyle, resolveResponsiveColumns } from './layoutSystem';
 import { localizeConfig } from '../../utils/localizeConfig';
+import { useScrollStoryStages } from '../../motion/useScrollExperience';
 
 function getLocalizedColumnSlot(section, localizedConfig, columnIndex) {
   const baseSlot = section?.config?.columnSlots?.[columnIndex];
@@ -51,6 +52,8 @@ export default function PageRenderer({
   activeLang = null,
 }) {
   const isEditorMode = Boolean(onSelectSection);
+  const storyRootRef = useRef(null);
+  useScrollStoryStages(storyRootRef, Boolean(!isEditorMode && page?.slug === 'services' && !loading && !error));
   const { i18n } = useTranslation();
   const lang = String(activeLang || i18n?.language || 'en').split('-')[0];
 
@@ -87,7 +90,7 @@ export default function PageRenderer({
   const localizedSeoDescription = pageTranslation.seo_description || pageTranslation.description || page.seo_description || page.description;
 
   return (
-    <div className={`cms-page-wrapper page-template-${page.template || 'default'} ${page.slug === 'services' ? 'services-page-content' : ''}`}>
+    <div ref={storyRootRef} className={`cms-page-wrapper page-template-${page.template || 'default'} ${page.slug === 'services' ? 'services-page-content' : ''}`}>
       <Helmet>
         <title>{localizedSeoTitle}</title>
         {localizedSeoDescription && <meta name="description" content={localizedSeoDescription} />}
@@ -95,7 +98,7 @@ export default function PageRenderer({
         {page.canonical_url && <link rel="canonical" href={page.canonical_url} />}
       </Helmet>
 
-      <main className="cms-page-content">
+      <div className="cms-page-content">
         {displaySections.length > 0 ? (
           displaySections.map((sec, idx) => {
             const SectionComp = getSectionComponent(sec.section_type);
@@ -126,6 +129,13 @@ export default function PageRenderer({
             // Localized content for the active language (styles/layout stay on base config).
             const localizedConfig = localizeConfig(sec.config, lang);
             const customClass = sec.config?.customClassName ? String(sec.config.customClassName).trim() : '';
+            const capabilityStageOffset = !isEditorMode && page.slug === 'services'
+              ? customClass === 'services-capabilities-grid-a'
+                ? 0
+                : customClass === 'services-capabilities-grid-b'
+                ? 3
+                : null
+              : null;
             const sectionStyles = computeSectionStyleObject(sec.config?.style, viewport);
             const scopedCss = sec.config?.style?.customCss ? scopeCustomCss(sec.config.style.customCss, sec.id) : null;
             const layoutConfig = sec.config?.layout;
@@ -357,7 +367,12 @@ export default function PageRenderer({
                         if (SlotComp) {
                           const slotLocalizedConfig = localizeConfig(colSlot.config || {}, lang);
                           return (
-                            <div key={colIdx} style={{ gridColumn: `span ${span}`, minWidth: 0, width: '100%' }}>
+                            <div
+                              key={colIdx}
+                              data-scroll-story-stage={capabilityStageOffset !== null && colIdx < 3 ? 'true' : undefined}
+                              data-scroll-story-index={capabilityStageOffset !== null && colIdx < 3 ? capabilityStageOffset + colIdx : undefined}
+                              style={{ gridColumn: `span ${span}`, minWidth: 0, width: '100%' }}
+                            >
                               <SlotComp config={slotLocalizedConfig} section={{ ...sec, id: `${sec.id}-slot-${colIdx}` }} activeLang={lang} />
                             </div>
                           );
@@ -366,7 +381,12 @@ export default function PageRenderer({
 
                       if (colIdx === 0) {
                         return (
-                          <div key={colIdx} style={{ gridColumn: `span ${span}`, minWidth: 0, width: '100%' }}>
+                          <div
+                            key={colIdx}
+                            data-scroll-story-stage={capabilityStageOffset !== null && colIdx < 3 ? 'true' : undefined}
+                            data-scroll-story-index={capabilityStageOffset !== null && colIdx < 3 ? capabilityStageOffset + colIdx : undefined}
+                            style={{ gridColumn: `span ${span}`, minWidth: 0, width: '100%' }}
+                          >
                             <SectionComp config={localizedConfig} section={sec} activeLang={lang} />
                           </div>
                         );
@@ -393,7 +413,7 @@ export default function PageRenderer({
             </p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

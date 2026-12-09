@@ -19,6 +19,9 @@ on:
       - 'scripts/test-native-case-study-cms-bindings.mjs'
       - 'scripts/test-custom-case-study-content.mjs'
       - 'scripts/test-unified-case-study-foundation.mjs'
+      - 'scripts/test-4i-workflow.mjs'
+      - 'scripts/test-project-card-fallbacks.mjs'
+      - 'scripts/test-scroll-accessibility.mjs'
       - 'docs/custom-case-study-cms-schema.md'
       - 'docs/unified-case-study-architecture.md'
       - 'src/styles/style.css'
@@ -61,6 +64,9 @@ jobs:
 
       - name: Test unified case-study schema
         run: npm run test:unified-case-study
+
+      - name: Run regression suite
+        run: npm run test:regressions
 
       - name: Build production bundle
         run: npm run build

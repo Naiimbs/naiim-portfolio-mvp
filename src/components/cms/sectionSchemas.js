@@ -470,13 +470,12 @@ export const PAGE_SECTION_TYPES = {
     description: 'Structured multi-step process overview.',
     hasEditor: true,
     defaultConfig: {
-      title: 'How I Build',
+      title: 'How I Work',
       steps: [
-        { title: 'Understand', description: 'Clarify the real problem, constraints, and success criteria.' },
-        { title: 'Design', description: 'Map user journeys and prototype a clear, accessible interface.' },
-        { title: 'Build', description: 'Turn the chosen flow into components, integrations, and working behavior.' },
-        { title: 'Test', description: 'Check scenarios, edge cases, accessibility, and performance.' },
-        { title: 'Improve', description: 'Use feedback and observed behavior to refine and iterate.' },
+        { title: 'I Think', description: 'Frame the problem through discovery, people, context, assumptions, constraints, opportunities, and priorities.' },
+        { title: 'I Design', description: 'Shape product direction, structure, journeys, interactions, and coherent interfaces.' },
+        { title: 'I Experiment', description: 'Prototype, test assumptions, explore with AI where useful, learn from feedback, and iterate.' },
+        { title: 'I Build', description: 'Implement front-end, low-code, AI-assisted, and connected systems that are tested and ready to deliver.' },
       ],
     },
     validate: (cfg = {}) => {

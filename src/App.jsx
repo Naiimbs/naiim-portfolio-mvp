@@ -125,7 +125,6 @@ export default function App() {
           <Route path="/fr/blog/:slug" element={<LocalizedPublicRoute><BlogPostPage /></LocalizedPublicRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/copilot" element={<Navigate to="/work" replace />} />
           <Route path="/p/:slug" element={<CmsDynamicPage />} />
 
           {/* Legacy redirects for old static URLs */}

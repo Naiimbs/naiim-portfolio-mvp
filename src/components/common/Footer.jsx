@@ -100,7 +100,7 @@ export default function Footer() {
 
   return (
     <footer className="footer">
-      <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div className="container d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3">
         <Link className="brand" to="/">
           <BrandMark className="brand-mark--footer" />
           <span className="brand-wordmark">{brandName}</span>
