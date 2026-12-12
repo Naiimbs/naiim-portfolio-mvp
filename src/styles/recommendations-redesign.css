@@ -747,3 +747,48 @@
     animation: none !important;
   }
 }
+
+
+/* Story-like interaction: the card follows the finger, then glides to the next item. */
+@media (max-width: 767.98px) {
+  .home-recommendations .recommendations-feature .recommendation-feature-card {
+    transform: translate3d(var(--recommendation-drag-x, 0px), 0, 0);
+    transition: transform 460ms cubic-bezier(.22,.68,0,1);
+    will-change: transform;
+  }
+  .home-recommendations .recommendations-side-left {
+    transform: translate3d(calc(-126% + var(--recommendation-drag-x, 0px)), 0, 0);
+    transition: transform 460ms cubic-bezier(.22,.68,0,1);
+  }
+  .home-recommendations .recommendations-side-right {
+    transform: translate3d(calc(26% + var(--recommendation-drag-x, 0px)), 0, 0);
+    transition: transform 460ms cubic-bezier(.22,.68,0,1);
+  }
+  .home-recommendations .recommendations-carousel.is-dragging .recommendations-feature-card,
+  .home-recommendations .recommendations-carousel.is-dragging .recommendations-side-left,
+  .home-recommendations .recommendations-carousel.is-dragging .recommendations-side-right {
+    transition: none !important;
+  }
+  .home-recommendations .recommendations-carousel.is-dragging .recommendations-feature-card {
+    animation: none !important;
+  }
+}
+@keyframes recommendation-story-next {
+  from { opacity: .88; transform: translate3d(32%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes recommendation-story-previous {
+  from { opacity: .88; transform: translate3d(-32%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.home-recommendations .recommendations-layout[data-slide-direction="next"] .recommendations-feature-card {
+  animation: recommendation-story-next 480ms cubic-bezier(.22,.68,0,1) both;
+}
+.home-recommendations .recommendations-layout[data-slide-direction="previous"] .recommendations-feature-card {
+  animation: recommendation-story-previous 480ms cubic-bezier(.22,.68,0,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-recommendations .recommendations-layout[data-slide-direction] .recommendations-feature-card {
+    animation: none !important;
+  }
+}
