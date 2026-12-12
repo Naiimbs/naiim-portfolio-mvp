@@ -10,6 +10,7 @@ export default function Navbar() {
   const { t, i18n } = useTranslation();
   const [navItems, setNavItems] = useState(DEFAULT_HEADER_NAV);
   const [siteSettings, setSiteSettings] = useState(null);
+  const [navReady, setNavReady] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
   const location = useLocation();
@@ -36,6 +37,8 @@ export default function Navbar() {
         if (isMounted) {
           setNavItems(DEFAULT_HEADER_NAV);
         }
+      } finally {
+        if (isMounted) setNavReady(true);
       }
     }
     fetchNavAndSettings();
@@ -274,8 +277,8 @@ export default function Navbar() {
       <div className="container">
         <Link className="navbar-brand brand" to="/" onClick={closeNav}>
           <BrandMark className="brand-mark--nav" />
-          <span className="brand-wordmark">{brandName}</span>
-          <span className="beta-badge">{t('nav.beta', 'Beta')}</span>
+          <span className="brand-wordmark" style={{ visibility: navReady ? 'visible' : 'hidden' }}>{brandName}</span>
+          <span className="beta-badge" style={{ visibility: navReady ? 'visible' : 'hidden' }}>{t('nav.beta', 'Beta')}</span>
         </Link>
 
         <button
@@ -290,14 +293,14 @@ export default function Navbar() {
         </button>
 
         <div className={`collapse navbar-collapse ${isNavOpen ? 'show' : ''}`} id="mainNav">
-          <ul className="navbar-nav mx-auto gap-lg-2">
+          <ul className="navbar-nav mx-auto gap-lg-2" style={{ visibility: navReady ? 'visible' : 'hidden' }} aria-hidden={!navReady}>
             {displayItems.map((item, idx) => (
               <li key={item.id || `nav-${item.href || idx}`} className="nav-item">
                 {renderNavLink(item)}
               </li>
             ))}
           </ul>
-          <div className="navbar-actions d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <div className="navbar-actions d-flex align-items-center gap-2 mt-3 mt-lg-0" style={{ visibility: navReady ? 'visible' : 'hidden' }} aria-hidden={!navReady}>
             <LanguageSwitcher className="navbar-language" />
             <button
               type="button"
