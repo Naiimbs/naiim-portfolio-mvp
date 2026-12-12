@@ -156,6 +156,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const initialFeaturedIndex = Math.max(0, recommendations.findIndex((item) => item.id === 'iheb-maatali-riahi' || item.featured));
   const [featuredIndex, setFeaturedIndex] = useState(initialFeaturedIndex);
   const [active, setActive] = useState(null);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
   const featuredRecommendation = recommendations[safeFeaturedIndex];
   const sideCount = Math.min(2, Math.floor((recommendations.length - 1) / 2));
@@ -163,6 +164,19 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const rightRecommendations = Array.from({ length: Math.min(2, recommendations.length - 1 - sideCount) }, (_, index) => recommendations[(safeFeaturedIndex + index + 1) % recommendations.length]);
   const goToPreviousRecommendation = () => setFeaturedIndex((current) => (current - 1 + recommendations.length) % recommendations.length);
   const goToNextRecommendation = () => setFeaturedIndex((current) => (current + 1) % recommendations.length);
+
+  useEffect(() => {
+    if (active || isCarouselPaused || recommendations.length < 2) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setFeaturedIndex((current) => (current + 1) % recommendations.length);
+      }
+    }, 7000);
+
+    return () => window.clearInterval(intervalId);
+  }, [active, isCarouselPaused, recommendations.length]);
 
   useEffect(() => {
     if (!active) return undefined;
@@ -232,7 +246,17 @@ export default function HomeRecommendationsSection({ config = {} }) {
           </div>
         </div>
 
-        <div className="recommendations-carousel" aria-roledescription="carousel" aria-label={copy.title}>
+        <div
+          className="recommendations-carousel"
+          aria-roledescription="carousel"
+          aria-label={copy.title}
+          onMouseEnter={() => setIsCarouselPaused(true)}
+          onMouseLeave={() => setIsCarouselPaused(false)}
+          onFocusCapture={() => setIsCarouselPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setIsCarouselPaused(false);
+          }}
+        >
           <div className="recommendations-layout" aria-live="polite">
             <div className="recommendations-side recommendations-side-left">
               {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
