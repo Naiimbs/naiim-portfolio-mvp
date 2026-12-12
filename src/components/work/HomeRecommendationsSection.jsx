@@ -173,7 +173,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
       if (document.visibilityState === 'visible') {
         setFeaturedIndex((current) => (current + 1) % recommendations.length);
       }
-    }, 7000);
+    }, 5200);
 
     return () => window.clearInterval(intervalId);
   }, [active, isCarouselPaused, recommendations.length]);
