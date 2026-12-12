@@ -573,3 +573,146 @@
     transition: none !important;
   }
 }
+
+
+/* Mobile card stack: side recommendations stay full-size and sit behind the featured card. */
+@media (max-width: 575.98px) {
+  .home-recommendations .recommendations-layout {
+    position: relative;
+    display: block;
+    min-height: 322px;
+    padding: 0;
+    overflow: visible;
+    isolation: isolate;
+  }
+  .home-recommendations .recommendations-feature {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    width: 84%;
+    min-height: 300px;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .home-recommendations .recommendations-feature .recommendation-feature-card {
+    width: 100%;
+    min-height: 300px;
+    height: 100%;
+    padding: 1.05rem .95rem;
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgba(6, 61, 57, .24);
+  }
+  .home-recommendations .recommendations-side {
+    position: absolute;
+    top: 12px;
+    z-index: 1;
+    display: block;
+    width: 84%;
+    height: 276px;
+    min-width: 0;
+    pointer-events: none;
+  }
+  .home-recommendations .recommendations-side-left {
+    left: 50%;
+    transform: translateX(-126%);
+  }
+  .home-recommendations .recommendations-side-right {
+    left: 50%;
+    transform: translateX(26%);
+  }
+  .home-recommendations .recommendations-side .recommendation-card {
+    display: flex;
+    width: 100%;
+    height: 276px;
+    min-height: 276px;
+    padding: 1rem;
+    border-radius: 18px;
+    opacity: .96;
+    box-shadow: 0 12px 28px rgba(23,50,39,.10);
+  }
+  .home-recommendations .recommendations-side .recommendation-card:nth-child(n + 2) {
+    display: none;
+  }
+  .home-recommendations .recommendations-side .recommendation-card-top {
+    min-height: 30px;
+  }
+  .home-recommendations .recommendations-side .recommendation-mark {
+    font-size: 2.8rem;
+  }
+  .home-recommendations .recommendations-side .recommendation-source {
+    font-size: .62rem;
+  }
+  .home-recommendations .recommendations-side .recommendation-preview {
+    margin: .65rem 0 1rem;
+    font-size: .78rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 5;
+    overflow-wrap: normal;
+  }
+  .home-recommendations .recommendations-side .recommendation-card-bottom {
+    display: flex;
+    padding-top: .7rem;
+  }
+  .home-recommendations .recommendations-side .recommendation-avatar {
+    display: inline-flex;
+  }
+  .home-recommendations .recommendations-side .recommendation-person-copy strong {
+    font-size: .68rem;
+    overflow-wrap: normal;
+  }
+  .home-recommendations .recommendations-side .recommendation-person-copy small {
+    display: -webkit-box;
+    font-size: .56rem;
+  }
+  .home-recommendations .recommendations-side .recommendation-open {
+    display: inline-flex;
+  }
+  .home-recommendations .recommendations-feature .recommendation-feature-card .recommendation-preview {
+    -webkit-line-clamp: 6;
+    font-size: .76rem;
+    line-height: 1.52;
+  }
+  .home-recommendations .recommendations-carousel-controls {
+    position: relative;
+    z-index: 4;
+    margin-top: 1rem;
+  }
+}
+@media (max-width: 360px) {
+  .home-recommendations .recommendations-layout {
+    min-height: 310px;
+  }
+  .home-recommendations .recommendations-feature,
+  .home-recommendations .recommendations-side {
+    width: 86%;
+  }
+  .home-recommendations .recommendations-feature .recommendation-feature-card {
+    min-height: 288px;
+  }
+  .home-recommendations .recommendations-side {
+    height: 264px;
+  }
+  .home-recommendations .recommendations-side .recommendation-card {
+    height: 264px;
+    min-height: 264px;
+  }
+}
+
+/* A measured, uninterrupted cadence; transitions remain gentle rather than snappy. */
+.home-recommendations .recommendation-card {
+  transition:
+    opacity 820ms cubic-bezier(.22,.61,.36,1),
+    transform 820ms cubic-bezier(.22,.61,.36,1),
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+.home-recommendations .recommendations-layout {
+  transition: opacity 480ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-recommendations .recommendation-card,
+  .home-recommendations .recommendations-layout {
+    transition: none !important;
+    animation: none !important;
+  }
+}
