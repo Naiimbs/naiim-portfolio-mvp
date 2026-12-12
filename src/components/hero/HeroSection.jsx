@@ -81,7 +81,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
       <div className="hero-redesign__wrap">
         <div className="hero-redesign__copy">
           {homepage && availabilityLabel && (
-            <div className="hero-redesign__status">
+            <div className="hero-redesign__status" data-scroll-reveal style={{ '--scroll-reveal-delay': '30ms' }}>
               <span aria-hidden="true" />
               {availabilityLabel}
             </div>
