@@ -1,0 +1,88 @@
+/* Experience motion layer — scoped to the redesigned public homepage. */
+.hero-redesign--home {
+  --experience-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  isolation: isolate;
+}
+.hero-redesign--home .hero-redesign__grid {
+  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
+  will-change: transform;
+}
+.hero-redesign--home .hero-redesign__visual {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+.hero-redesign--home .hero-redesign__portrait-frame {
+  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
+  transition: transform 900ms var(--experience-ease);
+  will-change: transform;
+}
+.hero-redesign--home .hero-redesign__orbit {
+  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
+  transition: transform 1s var(--experience-ease), opacity 700ms ease;
+  will-change: transform;
+}
+.hero-redesign--home .hero-redesign__orbit--outer {
+  --scroll-parallax-y: 0px;
+}
+.hero-redesign--home .hero-redesign__orbit--inner {
+  --scroll-parallax-y: 0px;
+}
+.hero-redesign--home .hero-redesign__chip {
+  transition: transform 650ms var(--experience-ease), box-shadow 450ms ease, border-color 450ms ease;
+  will-change: transform;
+}
+.hero-redesign--home .hero-redesign__chip--one { --chip-lift: -5px; }
+.hero-redesign--home .hero-redesign__chip--two { --chip-lift: 4px; }
+.hero-redesign--home .hero-redesign__chip--three { --chip-lift: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-redesign--home .hero-redesign__chip:hover {
+    transform: translate3d(0, calc(var(--chip-lift, -4px) - 5px), 0);
+    box-shadow: 0 18px 42px rgba(8, 52, 47, 0.16);
+  }
+  .homepage-lab-section .lab-card,
+  .homepage-lab-section .plugin-card {
+    transition: transform 600ms var(--experience-ease), box-shadow 600ms var(--experience-ease), border-color 400ms ease;
+  }
+  .homepage-lab-section .lab-card:hover,
+  .homepage-lab-section .plugin-card:hover {
+    transform: translate3d(0, -7px, 0);
+    box-shadow: 0 22px 48px rgba(14, 42, 47, 0.11);
+    border-color: rgba(8, 127, 102, 0.35);
+  }
+}
+.homepage-lab-section {
+  position: relative;
+  isolation: isolate;
+}
+.homepage-lab-section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8% 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 12% 20%, rgba(8, 127, 102, 0.055), transparent 48%);
+}
+.homepage-redesign [data-scroll-reveal] {
+  backface-visibility: hidden;
+}
+@media (max-width: 767.98px) {
+  .hero-redesign--home .hero-redesign__grid,
+  .hero-redesign--home .hero-redesign__portrait-frame,
+  .hero-redesign--home .hero-redesign__orbit {
+    transform: none;
+    will-change: auto;
+  }
+  .hero-redesign--home .hero-redesign__chip {
+    transition-duration: 350ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-redesign--home *,
+  .homepage-lab-section .lab-card,
+  .homepage-lab-section .plugin-card {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+    scroll-behavior: auto !important;
+  }
+}
