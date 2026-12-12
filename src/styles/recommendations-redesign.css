@@ -365,3 +365,29 @@
   .recommendations-carousel-controls button { transition: none; }
   .recommendations-carousel-controls button:hover { transform: none; }
 }
+
+
+/* Keep the focused testimonial readable even when legacy/global card rules load later. */
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card:hover {
+  background-color: #07584f !important;
+  background-image:
+    radial-gradient(circle at 88% 10%, rgba(114, 210, 174, .24), transparent 34%),
+    linear-gradient(145deg, #087f66 0%, #07584f 58%, #063d39 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card *,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-preview,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-person-copy strong,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-person-copy small,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-source,
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-open {
+  color: #ffffff !important;
+}
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-card-bottom {
+  border-color: rgba(255,255,255,.24) !important;
+}
+.home-recommendations .recommendations-feature .recommendation-card.recommendation-feature-card .recommendation-open i {
+  background: rgba(255,255,255,.16) !important;
+}
