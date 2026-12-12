@@ -12,7 +12,7 @@ export default function LabSection() {
   return (
     <section className="section-pad homepage-lab-section" id="lab">
       <div className="container">
-        <div className="section-heading d-flex justify-content-between align-items-end mb-4">
+        <div className="section-heading d-flex justify-content-between align-items-end mb-4" data-scroll-reveal>
           <div>
             <div className="eyebrow">
               <span></span> {t('lab.eyebrow')}
@@ -24,7 +24,7 @@ export default function LabSection() {
 
         <div className="row g-3">
           {experiments.map((exp, index) => (
-            <div className="col-6 col-lg-2" key={index}>
+            <div className="col-6 col-lg-2" key={index} data-scroll-reveal style={{ '--scroll-reveal-delay': `${Math.min(index * 70, 350)}ms` }}>
               <LabCard
                 icon={LAB_ICONS[index] || 'bi-box'}
                 title={exp.title}
@@ -34,7 +34,7 @@ export default function LabSection() {
           ))}
         </div>
 
-        <div className="plugin-showcase mt-5">
+        <div className="plugin-showcase mt-5" data-scroll-reveal style={{ '--scroll-reveal-delay': '120ms' }}>
           <div className="eyebrow">
             <span></span> {t('lab.pluginsEyebrow')}
           </div>
