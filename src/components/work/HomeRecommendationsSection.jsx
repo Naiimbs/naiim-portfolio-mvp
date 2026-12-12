@@ -167,11 +167,9 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const leftRecommendations = Array.from({ length: sideCount }, (_, index) => recommendations[(safeFeaturedIndex - sideCount + index + recommendations.length) % recommendations.length]);
   const rightRecommendations = Array.from({ length: Math.min(2, recommendations.length - 1 - sideCount) }, (_, index) => recommendations[(safeFeaturedIndex + index + 1) % recommendations.length]);
   const goToPreviousRecommendation = () => {
-    setSlideDirection('previous');
     setFeaturedIndex((current) => (current - 1 + recommendations.length) % recommendations.length);
   };
   const goToNextRecommendation = () => {
-    setSlideDirection('next');
     setFeaturedIndex((current) => (current + 1) % recommendations.length);
   };
 
@@ -181,7 +179,6 @@ export default function HomeRecommendationsSection({ config = {} }) {
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        setSlideDirection('next');
         setFeaturedIndex((current) => (current + 1) % recommendations.length);
       }
     }, 5200);
@@ -272,14 +269,14 @@ export default function HomeRecommendationsSection({ config = {} }) {
             touchStartX.current = event.touches[0]?.clientX ?? null;
             setIsDragging(true);
             setIsCarouselPaused(true);
-            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
           }}
           onTouchMove={(event) => {
             if (touchStartX.current === null || !carouselRef.current) return;
             const currentX = event.touches[0]?.clientX;
             if (typeof currentX !== 'number') return;
             const deltaX = currentX - touchStartX.current;
-            carouselRef.current.style.setProperty('--recommendation-drag-x', `${deltaX * 0.88}px`);
+            carouselRef.current.style.setProperty('--drag-rotation', `${-deltaX * 0.32}deg`);
           }}
           onTouchEnd={(event) => {
             const startX = touchStartX.current;
@@ -295,19 +292,26 @@ export default function HomeRecommendationsSection({ config = {} }) {
             }
             touchStartX.current = null;
             setIsDragging(false);
-            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
             setIsCarouselPaused(false);
           }}
         >
-          <div className={`recommendations-layout${isDragging ? ' is-dragging' : ''}`} data-slide-direction={slideDirection} aria-live="polite">
-            <div className="recommendations-side recommendations-side-left">
-              {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
-            </div>
-            <div className="recommendations-feature">
-              {featuredRecommendation && renderRecommendationCard(featuredRecommendation, safeFeaturedIndex, true)}
-            </div>
-            <div className="recommendations-side recommendations-side-right">
-              {rightRecommendations.map((item, index) => renderRecommendationCard(item, safeFeaturedIndex + index + 1))}
+          <div
+            className="recommendations-orbit-scene"
+            style={{ '--orbit-rotation': `${-(safeFeaturedIndex * 360 / recommendations.length)}deg` }}
+            aria-live="polite"
+          >
+            <div className="recommendations-orbit" style={{ '--orbit-count': recommendations.length }}>
+              {recommendations.map((item, index) => (
+                <div
+                  className={`recommendation-orbit-item${index === safeFeaturedIndex ? ' is-front' : ''}`}
+                  key={item.id || item.name || index}
+                  style={{ '--card-angle': `${index * 360 / recommendations.length}deg` }}
+                  aria-hidden={index !== safeFeaturedIndex}
+                >
+                  {renderRecommendationCard(item, index, index === safeFeaturedIndex)}
+                </div>
+              ))}
             </div>
           </div>
           {recommendations.length > 1 && (
