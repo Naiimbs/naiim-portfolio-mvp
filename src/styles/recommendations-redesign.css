@@ -716,3 +716,34 @@
     animation: none !important;
   }
 }
+
+
+/* Seamless-feeling card handoff: each new position enters with a short, soft glide. */
+@keyframes recommendation-loop-enter {
+  0% { opacity: .35; transform: translateY(10px) scale(.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.home-recommendations .recommendations-layout .recommendation-card {
+  animation: recommendation-loop-enter 680ms cubic-bezier(.22,.61,.36,1) both;
+}
+.home-recommendations .recommendations-layout .recommendations-feature .recommendation-card {
+  animation-duration: 760ms;
+}
+.home-recommendations .recommendations-carousel {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (max-width: 767.98px) {
+  .home-recommendations .recommendations-carousel {
+    cursor: grab;
+  }
+  .home-recommendations .recommendations-carousel:active {
+    cursor: grabbing;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-recommendations .recommendations-layout .recommendation-card {
+    animation: none !important;
+  }
+}
