@@ -916,3 +916,120 @@
     transition: none !important;
   }
 }
+
+
+/* Readability-first visual refinement for the 3D recommendations carousel. */
+.home-recommendations .recommendations-orbit-scene {
+  height: clamp(430px, 42vw, 520px);
+  perspective: 1500px;
+  perspective-origin: 50% 44%;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(8,127,102,.075) 0%, rgba(8,127,102,.025) 34%, transparent 68%);
+}
+.home-recommendations .recommendation-orbit-item {
+  width: clamp(340px, 34vw, 430px);
+  height: 380px;
+  transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(clamp(330px, 36vw, 465px)) rotateY(calc(var(--card-facing-angle) * 0));
+}
+.home-recommendations .recommendation-orbit-item:not(.is-front) {
+  opacity: .24;
+  filter: saturate(.58) blur(.65px);
+  transition: opacity 650ms ease, filter 650ms ease;
+}
+.home-recommendations .recommendation-orbit-item:not(.is-front) .recommendation-card {
+  transform: scale(.9);
+  box-shadow: 0 10px 28px rgba(15,35,28,.07) !important;
+}
+.home-recommendations .recommendation-orbit-item.is-front {
+  opacity: 1;
+  filter: none;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card:hover {
+  background: #fbfcfa !important;
+  background-image: linear-gradient(145deg, #ffffff 0%, #f5f8f5 100%) !important;
+  color: #17332d !important;
+  border: 1px solid rgba(8,127,102,.18) !important;
+  border-radius: 24px;
+  box-shadow: 0 28px 70px rgba(13,48,39,.17), 0 4px 14px rgba(13,48,39,.06) !important;
+  padding: 1.65rem 1.75rem;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card * ,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-preview,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-person-copy strong,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-person-copy small,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-source,
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-open {
+  color: #17332d !important;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-mark {
+  color: #087f66 !important;
+  opacity: .8;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-preview {
+  font-size: clamp(.9rem, 1.1vw, 1rem);
+  line-height: 1.72;
+  letter-spacing: .002em;
+  -webkit-line-clamp: 7;
+  color: #40534c !important;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-card-bottom {
+  border-color: rgba(23,51,45,.13) !important;
+  padding-top: 1rem;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-person-copy strong {
+  font-size: .88rem;
+  font-weight: 700;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-person-copy small {
+  color: #687a72 !important;
+  line-height: 1.45;
+}
+.home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-open i {
+  background: rgba(8,127,102,.10) !important;
+  color: #087f66 !important;
+}
+.home-recommendations .recommendations-carousel-controls {
+  margin-top: .25rem;
+}
+.home-recommendations .recommendations-footnote {
+  color: #718079;
+}
+@media (max-width: 767.98px) {
+  .home-recommendations .recommendations-orbit-scene {
+    height: 420px;
+    perspective: 1050px;
+    perspective-origin: 50% 45%;
+  }
+  .home-recommendations .recommendation-orbit-item {
+    width: min(86vw, 370px);
+    height: 350px;
+    transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(218px) rotateY(calc(var(--card-facing-angle) * 0));
+  }
+  .home-recommendations .recommendation-orbit-item:not(.is-front) .recommendation-card {
+    transform: scale(.88);
+  }
+  .home-recommendations .recommendation-orbit-item.is-front .recommendation-card {
+    padding: 1.2rem 1.15rem;
+    border-radius: 20px;
+  }
+  .home-recommendations .recommendation-orbit-item.is-front .recommendation-card .recommendation-preview {
+    font-size: .84rem;
+    line-height: 1.65;
+    -webkit-line-clamp: 7;
+  }
+}
+@media (max-width: 380px) {
+  .home-recommendations .recommendations-orbit-scene { height: 400px; }
+  .home-recommendations .recommendation-orbit-item {
+    width: 88vw;
+    height: 338px;
+    transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(198px) rotateY(calc(var(--card-facing-angle) * 0));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-recommendations .recommendation-orbit-item,
+  .home-recommendations .recommendation-orbit-item:not(.is-front) {
+    transition: none !important;
+  }
+}
