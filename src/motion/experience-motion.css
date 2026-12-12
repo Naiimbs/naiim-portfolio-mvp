@@ -87,7 +87,6 @@
   pointer-events: none;
 }
 .homepage-work-section .section-heading {
-  transform-origin: inline-start;
 }
 .homepage-work-section .homepage-work-cta {
   transition: opacity 650ms var(--experience-ease), transform 750ms var(--experience-ease);
