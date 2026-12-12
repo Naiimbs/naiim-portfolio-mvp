@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../../styles/recommendations-redesign.css';
 
@@ -157,6 +157,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const [featuredIndex, setFeaturedIndex] = useState(initialFeaturedIndex);
   const [active, setActive] = useState(null);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const touchStartX = useRef(null);
   const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
   const featuredRecommendation = recommendations[safeFeaturedIndex];
   const sideCount = Math.min(2, Math.floor((recommendations.length - 1) / 2));
@@ -255,6 +256,23 @@ export default function HomeRecommendationsSection({ config = {} }) {
           onFocusCapture={() => setIsCarouselPaused(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setIsCarouselPaused(false);
+          }}
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches[0]?.clientX ?? null;
+            setIsCarouselPaused(true);
+          }}
+          onTouchEnd={(event) => {
+            const startX = touchStartX.current;
+            const endX = event.changedTouches[0]?.clientX;
+            if (startX !== null && typeof endX === 'number') {
+              const deltaX = endX - startX;
+              if (Math.abs(deltaX) > 42) {
+                if (deltaX > 0) goToPreviousRecommendation();
+                else goToNextRecommendation();
+              }
+            }
+            touchStartX.current = null;
+            setIsCarouselPaused(false);
           }}
         >
           <div className="recommendations-layout" aria-live="polite">
