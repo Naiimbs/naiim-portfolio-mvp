@@ -210,36 +210,36 @@
     "contactCta": "Start a conversation"
   },
   "about": {
-    "eyebrow": "THE JOURNEY",
-    "titleLine1": "From making things with my hands",
-    "titleLine2": "to building intelligent products.",
+    "eyebrow": "ABOUT · MY JOURNEY",
+    "titleLine1": "From engineering to",
+    "titleLine2": "independent product building",
     "nowLabel": "NOW",
     "timeline": [
       {
-        "title": "Mechanical design",
-        "subtitle": "& fabrication"
+        "title": "Mechanical engineering",
+        "subtitle": "& industry"
       },
       {
-        "title": "Industrial environments",
-        "small": "Process & maintenance · chlorine industry"
+        "title": "Graphic design",
+        "small": "Self-taught · print · teaching"
       },
       {
-        "title": "Plastic injection",
-        "small": "Moulding & manufacturing"
+        "title": "Business & digital work",
+        "small": "NWays · Forssagros · web development"
       },
       {
-        "title": "Digital design",
-        "subtitle": "& UX/UI"
+        "title": "Enterprise UX/UI",
+        "small": "Wevioo / ENVNT · Saudi Arabia"
       },
       {
-        "title": "Product Design",
-        "subtitle": "& AI Product Building"
+        "title": "Independent Product Engineer & AI Builder",
+        "small": "Self-employed · Tunis · Hybrid · Dec 2026–present"
       }
     ],
-    "cardEyebrow": "ABOUT ME",
-    "cardTitleLine1": "Designing with curiosity.",
-    "cardTitleLine2": "Building with purpose.",
-    "bio": "I'm Naïm, a product designer and AI builder based in Tunisia. I enjoy taking ambiguous ideas, giving them structure, designing the experience, and turning them into something people can actually use.",
+    "cardEyebrow": "CURRENT ROLE",
+    "cardTitleLine1": "Independent Product",
+    "cardTitleLine2": "Engineer & AI Builder",
+    "bio": "I’m Naïm, an independent Product Engineer & AI Builder in Tunis. I work with businesses and teams to turn ideas, business challenges, and workflows into practical digital products.",
     "skills": [
       "UX/UI",
       "Product Design",
@@ -255,44 +255,53 @@
     "certLine1": "PSM I",
     "certLine2": "Mendix Rapid Developer",
     "certLine3": "Design — ISSAT Sousse",
-    "heroEyebrow": "PRODUCT DESIGNER · AI BUILDER",
+    "heroEyebrow": "INDEPENDENT PRODUCT ENGINEER · AI BUILDER",
     "heroHeadline": "I DESIGN. I BUILD. I EXPERIMENT.",
-    "heroLead": "I turn complex problems into usable digital products through product design, AI, low-code, and automation.",
+    "heroLead": "I work independently with businesses and teams to transform ideas, business challenges, and workflows into practical digital products.",
     "exploreWork": "Explore My Work",
     "letsTalk": "Let's Talk",
-    "journeyEyebrow": "SIGNATURE EVOLUTION",
-    "journeyTitle": "From Mechanical Design to AI",
-    "journeySubtitle": "A visual progression connecting physical engineering, visual craft, human-centered UX, low-code delivery, and autonomous AI systems.",
+    "journeyEyebrow": "MY JOURNEY",
+    "journeyTitle": "From Mechanical Engineering to Independent Product Building",
+    "journeySubtitle": "A path from industry and visual design to enterprise UX/UI, product engineering, and AI-assisted digital products.",
     "stages": {
       "1": {
-        "title": "Mechanical Design & Fabrication",
-        "tag": "Physical Engineering",
-        "exp": "Learning how physical things are designed, manufactured, and refined under real-world constraints; developing a rigorous, practical approach to problem-solving.",
-        "lesson": "Physical constraints teach you that every millimeter matters before production begins."
+        "title": "Mechanical Engineering & Industry",
+        "tag": "Systems thinking",
+        "exp": "I graduated in mechanical engineering in 2015 and worked in production and industrial maintenance. Those environments taught me to understand how systems, people, and constraints interact.",
+        "lesson": "A degree is only part of what you need; keep the way of thinking and analysis it teaches you."
       },
       "2": {
-        "title": "Graphic & Visual Design",
-        "tag": "Visual Communication",
-        "exp": "Turning concepts into visual communication and developing a sharp intuition for typography, layout hierarchy, contrast, and visual clarity.",
-        "lesson": "Clarity is kindness; design begins with how information is perceived and understood."
+        "title": "From Industry to Graphic Design",
+        "tag": "Self-learning & making",
+        "exp": "After leaving industry, I started with print work and learned graphic design through practice. A short Photoshop course led to teaching and a long-running client relationship.",
+        "lesson": "Start with what you have, then look for the next opportunity to learn by doing."
       },
       "3": {
-        "title": "UX/UI & Product Design",
-        "tag": "Human-Centered Design",
-        "exp": "Understanding human mental models, mapping user journeys, and structuring cohesive, accessible digital experiences across web and mobile platforms.",
-        "lesson": "The best interface is the one that removes friction between the human and their goal."
+        "title": "Building, Teaching & Starting Again",
+        "tag": "Business & digital delivery",
+        "exp": "I founded NWays, ran practical workshops, and learned from a business shutdown during COVID. Work with Forssagros and web projects widened my view of how digital tools support day-to-day business.",
+        "lesson": "A good idea needs a sustainable model, clear costs, and a way to reach its users."
       },
       "4": {
-        "title": "Low-Code & Implementation",
-        "tag": "Mendix & OutSystems",
-        "exp": "Connecting design decisions directly to production application behavior, data structures, and APIs—bridging the gap between design vision and engineered reality.",
-        "lesson": "A design is only as strong as what actually ships and survives production."
+        "title": "Enterprise UX/UI & Product Systems",
+        "tag": "UX engineering · Low-code",
+        "exp": "Through Wevioo and ENVNT, I worked on enterprise UX/UI and low-code delivery for Saudi digital environments. I connected user workflows, design systems, and implementation while working within project and confidentiality boundaries.",
+        "lesson": "Understand the workflow and requirements, and be clear about what your role included."
       },
       "5": {
-        "title": "AI Product Building & Automation",
-        "tag": "Agents & Orchestration",
-        "exp": "Experimenting with agentic workflows, Model Context Protocol (MCP), API automations, and LLM orchestration to build connected, intelligent digital systems.",
-        "lesson": "AI expands the leverage of one builder, but human discernment defines the taste and quality."
+        "title": "Independent Product Engineer & AI Builder",
+        "tag": "Self-employed · Tunis, Tunisia · Hybrid",
+        "exp": "Working independently with businesses and teams to transform ideas, business challenges, and workflows into practical digital products.",
+        "lesson": "Start, build real things, and let each experience add a step.",
+        "capabilities": [
+          "Forward Deployed Engineering principles",
+          "Product discovery & strategy",
+          "UX/UI design & UX engineering",
+          "Vibe Coding & AI-assisted product development",
+          "AI Skills, MCP integrations & workflow engineering",
+          "Low-code & enterprise solutions",
+          "Corporate AI training, workshops & team upskilling"
+        ]
       }
     },
     "philosophyEyebrow": "HOW I THINK",
@@ -380,16 +389,16 @@
     "closingTitle": "Let's Build Something Meaningful",
     "closingDesc": "I'm interested in meaningful product challenges where design, technology, and AI come together. Whether you are building an ambitious system or exploring workflow automation, let's talk.",
     "displayName": "Naïm Bsili",
-    "portraitRole": "Product Engineer · UX/UI · AI Builder",
+    "portraitRole": "Independent Product Engineer & AI Builder",
     "currentBuildingLabel": "CURRENTLY BUILDING",
     "stageLabel": "STAGE",
-    "keyLessonLabel": "Key lesson learned",
+    "keyLessonLabel": "A lesson I share",
     "periods": {
-      "foundations": "Foundations",
-      "visualCraft": "Visual craft",
-      "digitalSystems": "Digital systems",
-      "productionDelivery": "Implementation",
-      "currentFrontier": "Current experiments"
+      "foundations": "2015 · Mechanical engineering",
+      "visualCraft": "After industry · 2016",
+      "digitalSystems": "2018 · COVID and beyond",
+      "productionDelivery": "Wevioo / ENVNT · Saudi Arabia",
+      "currentFrontier": "Dec 2026 — Present"
     },
     "signatureStatement": "I think. I design. I experiment. I build.",
     "signatureLabel": "SIGNATURE STATEMENT",
@@ -426,7 +435,8 @@
     "buildingTitle": "WINNI Identity & Connected Product Workflows",
     "buildingDescription": "Refining the physical-to-digital QR/NFC recovery flow and experimenting with connected workflows via Model Context Protocol (MCP).",
     "closingEyebrow": "GET IN TOUCH",
-    "buildingNote": "WINNI Identity Ecosystem · Connected AI Workflows"
+    "buildingNote": "WINNI Identity Ecosystem · Connected AI Workflows",
+    "workCombinesLabel": "My work combines"
   },
   "copilot": {
     "kicker": "AI ASSISTANT",

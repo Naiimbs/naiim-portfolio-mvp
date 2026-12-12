@@ -210,36 +210,36 @@
     "contactCta": "Commençons la conversation"
   },
   "about": {
-    "eyebrow": "LE PARCOURS",
-    "titleLine1": "De la création de mes propres mains",
-    "titleLine2": "à la conception de produits intelligents.",
-    "nowLabel": "AUJOURD'HUI",
+    "eyebrow": "À PROPOS · MON PARCOURS",
+    "titleLine1": "De l’ingénierie à la",
+    "titleLine2": "création indépendante de produits",
+    "nowLabel": "ACTUEL",
     "timeline": [
       {
-        "title": "Conception mécanique",
-        "subtitle": "& fabrication"
+        "title": "Génie mécanique",
+        "subtitle": "& industrie"
       },
       {
-        "title": "Environnements industriels",
-        "small": "Procédés & maintenance · industrie du chlore"
+        "title": "Design graphique",
+        "small": "Autodidacte · print · formation"
       },
       {
-        "title": "Injection plastique",
-        "small": "Moulage & fabrication"
+        "title": "Entreprise & numérique",
+        "small": "NWays · Forssagros · développement web"
       },
       {
-        "title": "Design numérique",
-        "subtitle": "& UX/UI"
+        "title": "UX/UI d’entreprise",
+        "small": "Wevioo / ENVNT · Arabie saoudite"
       },
       {
-        "title": "Product Design",
-        "subtitle": "& Conception de produits IA"
+        "title": "Independent Product Engineer & AI Builder",
+        "small": "Indépendant · Tunis · hybride · depuis déc. 2026"
       }
     ],
-    "cardEyebrow": "À PROPOS DE MOI",
-    "cardTitleLine1": "Concevoir avec curiosité.",
-    "cardTitleLine2": "Bâtir avec raison d'être.",
-    "bio": "Je m'appelle Naïm, product designer et créateur de solutions IA basé en Tunisie. J'aime prendre des idées complexes, leur donner une structure claire, en soigner l'expérience utilisateur et les concrétiser en produits tangibles et utiles au quotidien.",
+    "cardEyebrow": "RÔLE ACTUEL",
+    "cardTitleLine1": "Independent Product",
+    "cardTitleLine2": "Engineer & AI Builder",
+    "bio": "Je suis Naïm, Independent Product Engineer & AI Builder à Tunis. J’aide les entreprises et les équipes à transformer leurs idées, leurs défis métier et leurs workflows en produits numériques concrets.",
     "skills": [
       "UX/UI",
       "Product Design",
@@ -255,44 +255,53 @@
     "certLine1": "PSM I",
     "certLine2": "Mendix Rapid Developer",
     "certLine3": "Design — ISSAT Sousse",
-    "heroEyebrow": "DESIGNER PRODUIT · BÂTISSEUR IA",
+    "heroEyebrow": "INDEPENDENT PRODUCT ENGINEER · AI BUILDER",
     "heroHeadline": "JE CONÇOIS. JE BÂTIS. J'EXPÉRIMENTE.",
-    "heroLead": "Je transforme des problèmes complexes en produits numériques utilisables grâce au design produit, à l'IA, au low-code et à l'automatisation.",
+    "heroLead": "Je travaille en indépendant avec des entreprises et des équipes pour transformer des idées, des défis métier et des workflows en produits numériques concrets.",
     "exploreWork": "Explorer mes réalisations",
     "letsTalk": "Discutons",
-    "journeyEyebrow": "ÉVOLUTION PHARE",
-    "journeyTitle": "Du design mécanique à l'IA",
-    "journeySubtitle": "Une progression visuelle reliant l'ingénierie physique, le craft visuel, l'UX centré utilisateur, la livraison low-code et les systèmes autonomes d'IA.",
+    "journeyEyebrow": "MON PARCOURS",
+    "journeyTitle": "Du génie mécanique à la création indépendante de produits",
+    "journeySubtitle": "Un parcours de l’industrie et du design visuel à l’UX/UI d’entreprise, à l’ingénierie produit et aux produits numériques assistés par l’IA.",
     "stages": {
       "1": {
-        "title": "Conception mécanique & fabrication",
-        "tag": "Ingénierie physique",
-        "exp": "Apprendre comment les objets physiques sont conçus, fabriqués et perfectionnés sous des contraintes concrètes ; développer une démarche pragmatique et rigoureuse.",
-        "lesson": "Les contraintes physiques vous apprennent que chaque millimètre compte avant la mise en production."
+        "title": "Génie mécanique & industrie",
+        "tag": "Pensée systémique",
+        "exp": "Diplômé en génie mécanique en 2015, j’ai travaillé en production et en maintenance industrielle. Ces environnements m’ont appris à comprendre les interactions entre systèmes, personnes et contraintes.",
+        "lesson": "Le diplôme ne suffit pas à lui seul ; gardez la méthode de réflexion et d’analyse qu’il vous a apportée."
       },
       "2": {
-        "title": "Design graphique & visuel",
-        "tag": "Communication visuelle",
-        "exp": "Traduire des idées en communication visuelle et forger une intuition précise de la typographie, de la hiérarchie de composition et de la clarté.",
-        "lesson": "La clarté est une forme d'empathie ; le design commence par la perception de l'information."
+        "title": "De l’industrie au design graphique",
+        "tag": "Apprendre en faisant",
+        "exp": "Après l’industrie, j’ai commencé par des travaux d’impression et appris le design graphique par la pratique. Une courte formation Photoshop m’a conduit à enseigner et à garder une relation durable avec un client.",
+        "lesson": "Commencez avec ce que vous avez, puis cherchez la prochaine occasion d’apprendre en faisant."
       },
       "3": {
-        "title": "UX/UI & Design produit",
-        "tag": "Design centré humain",
-        "exp": "Comprendre les modèles mentaux des utilisateurs, cartographier leurs parcours et concevoir des expériences numériques fluides et accessibles sur le web et mobile.",
-        "lesson": "La meilleure interface est celle qui élimine toute friction entre l'humain et son objectif."
+        "title": "Créer, transmettre et recommencer",
+        "tag": "Entreprise & produits numériques",
+        "exp": "J’ai fondé NWays, animé des ateliers pratiques et appris de la fermeture de l’activité pendant le COVID. L’expérience chez Forssagros et les projets web m’ont montré comment les outils numériques répondent aux besoins quotidiens d’une entreprise.",
+        "lesson": "Une bonne idée a besoin d’un modèle durable, de coûts clairs et d’un moyen d’atteindre ses utilisateurs."
       },
       "4": {
-        "title": "Low-Code & Implémentation",
-        "tag": "Mendix & OutSystems",
-        "exp": "Relier les décisions de design au comportement réel des applications, aux structures de données et aux APIs — comblant le fossé entre la vision design et la production.",
-        "lesson": "Un design n'a de valeur que s'il est fidèlement déployé et pérenne en production."
+        "title": "UX/UI d’entreprise & systèmes produit",
+        "tag": "UX engineering · Low-code",
+        "exp": "Chez Wevioo et ENVNT, j’ai travaillé sur l’UX/UI d’entreprise et la livraison low-code pour des environnements numériques saoudiens. J’ai relié les parcours utilisateurs, les systèmes de design et l’implémentation, dans le respect des périmètres projet et de confidentialité.",
+        "lesson": "Comprenez le workflow et les exigences, et définissez clairement votre rôle."
       },
       "5": {
-        "title": "Création de produits IA & Automatisation",
-        "tag": "Agents & Orchestration",
-        "exp": "Expérimenter avec les workflows agentiques, le Model Context Protocol (MCP), les automatisations API et l'orchestration de LLMs pour bâtir des écosystèmes numériques intelligents.",
-        "lesson": "L'IA décuple la portée d'un bâtisseur, mais le discernement humain définit le goût et l'exigence de qualité."
+        "title": "Independent Product Engineer & AI Builder",
+        "tag": "Indépendant · Tunis, Tunisie · hybride",
+        "exp": "J’accompagne en indépendant des entreprises et des équipes pour transformer des idées, des défis métier et des workflows en produits numériques concrets.",
+        "lesson": "Commencez, construisez des choses réelles et laissez chaque expérience vous faire avancer.",
+        "capabilities": [
+          "Principes du Forward Deployed Engineering",
+          "Discovery produit et stratégie",
+          "Design UX/UI et UX engineering",
+          "Vibe coding et développement produit assisté par l’IA",
+          "AI Skills, intégrations MCP et ingénierie des workflows",
+          "Solutions low-code et d’entreprise",
+          "Formations IA en entreprise, ateliers et montée en compétences des équipes"
+        ]
       }
     },
     "philosophyEyebrow": "MA FAÇON DE PENSER",
@@ -380,16 +389,16 @@
     "closingTitle": "Bâtissons quelque chose qui compte",
     "closingDesc": "Je m'intéresse aux défis de produits ambitieux où le design, la technologie et l'IA se rencontrent. Que vous construisiez un système complexe ou exploriez l'automatisation, parlons-en.",
     "displayName": "Naïm Bsili",
-    "portraitRole": "Product Engineer · UX/UI · Créateur IA",
+    "portraitRole": "Independent Product Engineer & AI Builder",
     "currentBuildingLabel": "EN COURS D’EXPLORATION",
     "stageLabel": "ÉTAPE",
-    "keyLessonLabel": "Leçon à retenir",
+    "keyLessonLabel": "Une leçon que je partage",
     "periods": {
-      "foundations": "Fondations",
-      "visualCraft": "Savoir-faire visuel",
-      "digitalSystems": "Systèmes numériques",
-      "productionDelivery": "Mise en œuvre",
-      "currentFrontier": "Expérimentations actuelles"
+      "foundations": "2015 · Génie mécanique",
+      "visualCraft": "Après l’industrie · 2016",
+      "digitalSystems": "2018 · COVID et après",
+      "productionDelivery": "Wevioo / ENVNT · Arabie saoudite",
+      "currentFrontier": "Déc. 2026 — Aujourd’hui"
     },
     "signatureStatement": "Je pense. Je conçois. J’expérimente. Je construis.",
     "signatureLabel": "MA DÉMARCHE",
@@ -426,7 +435,8 @@
     "buildingTitle": "WINNI — identité produit et workflows connectés",
     "buildingDescription": "Affiner le parcours de récupération QR/NFC entre monde physique et numérique, tout en expérimentant des workflows connectés avec le Model Context Protocol (MCP).",
     "closingEyebrow": "PRENONS CONTACT",
-    "buildingNote": "Écosystème d’identité WINNI · workflows IA connectés"
+    "buildingNote": "Écosystème d’identité WINNI · workflows IA connectés",
+    "workCombinesLabel": "Mon travail combine"
   },
   "copilot": {
     "kicker": "ASSISTANT IA",
