@@ -264,31 +264,37 @@ export default function HomeRecommendationsSection({ config = {} }) {
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setIsCarouselPaused(false);
           }}
-          onTouchStart={(event) => {
-            touchStartX.current = event.touches[0]?.clientX ?? null;
+          onPointerDown={(event) => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            touchStartX.current = event.clientX;
             setIsDragging(true);
             setIsCarouselPaused(true);
+            event.currentTarget.setPointerCapture?.(event.pointerId);
             if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
           }}
-          onTouchMove={(event) => {
+          onPointerMove={(event) => {
             if (touchStartX.current === null || !carouselRef.current) return;
-            const currentX = event.touches[0]?.clientX;
-            if (typeof currentX !== 'number') return;
-            const deltaX = currentX - touchStartX.current;
-            carouselRef.current.style.setProperty('--drag-rotation', `${-deltaX * 0.32}deg`);
+            const deltaX = event.clientX - touchStartX.current;
+            carouselRef.current.style.setProperty('--drag-rotation', `${-deltaX * 0.22}deg`);
           }}
-          onTouchEnd={(event) => {
+          onPointerUp={(event) => {
             const startX = touchStartX.current;
-            const endX = event.changedTouches[0]?.clientX;
-            if (startX !== null && typeof endX === 'number') {
-              const deltaX = endX - startX;
-              if (Math.abs(deltaX) > 48) {
-                const isRtl = lang === 'ar';
-                const direction = ((deltaX < 0) !== isRtl) ? 'next' : 'previous';
-                if (direction === 'next') goToNextRecommendation();
-                else goToPreviousRecommendation();
-              }
+            const deltaX = startX === null ? 0 : event.clientX - startX;
+            if (Math.abs(deltaX) > 42) {
+              const isRtl = lang === 'ar';
+              const direction = ((deltaX < 0) !== isRtl) ? 'next' : 'previous';
+              if (direction === 'next') goToNextRecommendation();
+              else goToPreviousRecommendation();
             }
+            touchStartX.current = null;
+            setIsDragging(false);
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
+            setIsCarouselPaused(false);
+            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+          }}
+          onPointerCancel={() => {
             touchStartX.current = null;
             setIsDragging(false);
             if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
