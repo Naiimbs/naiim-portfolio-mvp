@@ -27,7 +27,9 @@ export default function SelectedWorkSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [empty, setEmpty] = useState(false);
-  const featuredEntries = entries.filter((entry) => entry.featured);
+  const featuredEntries = entries
+    .filter((entry) => entry.featured)
+    .sort((a, b) => Number(isMhafAccessibility(b)) - Number(isMhafAccessibility(a)));
   const storyRef = useRef(null);
   const storyEnabled = !loading && !error && !empty && featuredEntries.length > 0;
   const activeStoryIndex = useScrollStoryStages(storyRef, storyEnabled);
@@ -59,11 +61,14 @@ export default function SelectedWorkSection() {
           (entry) => (!entry.content_type || entry.content_type === 'case-study') && isPublicRouteImplemented(entry) && !isHiddenPublicSlug(entry.slug)
         );
         const normalized = supported.map((entry) => normalizeRegistryEntry(entry));
-        const featuredSlugs = normalized.filter((project) => project.featured).map((project) => project.slug);
+        const featuredSlugs = normalized
+          .filter((project) => project.featured || isMhafAccessibility(project))
+          .map((project) => project.slug);
         const rolesResult = await getPublishedProjectRoles(featuredSlugs);
         if (!isMounted) return;
         setEntries(normalized.map((project) => ({
           ...project,
+          featured: Boolean(project.featured || isMhafAccessibility(project)),
           roles: rolesResult.data?.[project.slug] || project.roles || [],
         })));
         if (normalized.length === 0) {
@@ -188,15 +193,29 @@ export default function SelectedWorkSection() {
           </div>
         )}
 
-        <div className="homepage-work-cta" data-scroll-reveal>
-          <p>{t('work.viewAllHint', 'See the full collection of projects and case studies.')}</p>
-          <Link to="/work" className="btn btn-dark homepage-work-cta-link">
-            {t('work.viewAll', 'View all projects')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+        <div className="homepage-work-more" data-scroll-reveal>
+          <Link to="/work" className="project-card homepage-work-more-card">
+            <div className="project-image project-image--placeholder homepage-work-more-visual" aria-hidden="true">
+              <span className="homepage-work-more-symbol"><i className="bi bi-arrow-up-right"></i></span>
+              <span className="project-badge">{t('work.viewAll', 'View all work')}</span>
+            </div>
+            <div className="project-body">
+              <span className="project-kicker">{t('work.eyebrow')}</span>
+              <h3>{t('work.exploreAllTitle', 'Explore all work')}</h3>
+              <p>{t('work.viewAllHint', 'See the full collection of projects and case studies.')}</p>
+              <span className="card-link">
+                {t('work.viewAll', 'View all projects')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+              </span>
+            </div>
           </Link>
         </div>
       </div>
     </section>
   );
+}
+
+function isMhafAccessibility(project) {
+  return ['mhaf-accessibility', 'mhaf-accessibility-saas'].includes(String(project?.slug || '').toLowerCase());
 }
 
 // ── Shared section heading ───────────────────────────────────────────────────
