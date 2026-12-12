@@ -8,7 +8,7 @@ import portraitCutout from '../../assets/images/naim-portrait.webp';
  *
  * 9 Core Sections:
  * 1. Hero — Beyond a Job Title
- * 2. My Journey — From Mechanical Design to AI (Interactive 5-stage timeline)
+ * 2. My Journey — From Mechanical Engineering to Independent Product Building (Interactive 5-stage timeline)
  * 3. How I Think — My Philosophy (3 principles + signature statement)
  * 4. What I Do — Areas of Expertise (3 structured capability clusters)
  * 5. Selected Work — Proof, Not Claims (WINNI, Copilot, Enterprise, Lab)
@@ -20,76 +20,78 @@ import portraitCutout from '../../assets/images/naim-portrait.webp';
 export default function AboutMeProposal({ pageData = null }) {
   const { t, i18n } = useTranslation();
   const currentLang = i18n?.language?.slice(0, 2) || 'en';
-  const [activeStage, setActiveStage] = useState(4); // Default to current stage (0-indexed: 4 = AI Product Building)
+  const [activeStage, setActiveStage] = useState(4); // Default to the current independent role
 
   // Multilingual or metadata overrides
   const pageTx = (currentLang !== 'en' && (pageData?.metadata?.i18n?.[currentLang]?.about || pageData?.i18n?.[currentLang]?.about)) || {};
   const defAbout = pageData?.metadata?.about || {};
 
   // 1. Hero Content
-  const heroEyebrow = pageTx.heroEyebrow || defAbout.heroEyebrow || t('about.heroEyebrow', 'PRODUCT DESIGNER · AI BUILDER');
+  const heroEyebrow = pageTx.heroEyebrow || defAbout.heroEyebrow || t('about.heroEyebrow', 'INDEPENDENT PRODUCT ENGINEER · AI BUILDER');
   const heroHeadline = pageTx.heroHeadline || defAbout.heroHeadline || t('about.heroHeadline', 'I DESIGN. I BUILD. I EXPERIMENT.');
-  const heroLead = pageTx.heroLead || defAbout.heroLead || t('about.heroLead', 'I turn complex problems into usable digital products through product design, AI, low-code, and automation.');
+  const heroLead = pageTx.heroLead || defAbout.heroLead || t('about.heroLead', 'I work independently with businesses and teams to transform ideas, business challenges, and workflows into practical digital products.');
   const exploreCtaText = pageTx.exploreCta || defAbout.exploreCta || t('about.exploreWork', 'Explore My Work');
   const talkCtaText = pageTx.talkCta || defAbout.talkCta || t('about.letsTalk', "Let's Talk");
 
-  // 2. Journey Stages (5 stages)
+  // 2. Journey Stages (five story chapters, ending with the current role)
   const defaultStages = [
     {
       id: 'mechanical',
       number: '01',
-      period: 'Foundations',
-      title: t('about.stages.1.title', 'Mechanical Design & Fabrication'),
-      tag: t('about.stages.1.tag', 'Physical Engineering'),
+      period: t('about.periods.foundations', '2015 · Foundations'),
+      title: t('about.stages.1.title', 'Mechanical Engineering & Industry'),
+      tag: t('about.stages.1.tag', 'Systems thinking'),
       icon: 'bi-gear-wide-connected',
-      explanation: t('about.stages.1.exp', 'Learning how physical things are designed, manufactured, and refined under real-world constraints; developing a rigorous, practical approach to problem-solving.'),
-      lesson: t('about.stages.1.lesson', 'Physical constraints teach you that every millimeter matters before production begins.'),
+      explanation: t('about.stages.1.exp', 'I graduated in mechanical engineering in 2015 and worked in production and industrial maintenance. Those environments taught me to understand how systems, people, and constraints interact.'),
+      lesson: t('about.stages.1.lesson', 'A degree is only part of what you need; keep the way of thinking and analysis it teaches you.'),
     },
     {
       id: 'graphic',
       number: '02',
-      period: 'Visual Craft',
-      title: t('about.stages.2.title', 'Graphic & Visual Design'),
-      tag: t('about.stages.2.tag', 'Visual Communication'),
+      period: t('about.periods.visualCraft', 'After industry · 2016'),
+      title: t('about.stages.2.title', 'From Industry to Graphic Design'),
+      tag: t('about.stages.2.tag', 'Self-learning & making'),
       icon: 'bi-palette',
-      explanation: t('about.stages.2.exp', 'Turning concepts into visual communication and developing a sharp intuition for typography, layout hierarchy, contrast, and visual clarity.'),
-      lesson: t('about.stages.2.lesson', 'Clarity is kindness; design begins with how information is perceived and understood.'),
+      explanation: t('about.stages.2.exp', 'After leaving industry, I started with print work and learned graphic design through practice. A short Photoshop course led to teaching and a long-running client relationship.'),
+      lesson: t('about.stages.2.lesson', 'Start with what you have, then look for the next opportunity to learn by doing.'),
     },
     {
       id: 'uxui',
       number: '03',
-      period: 'Digital Systems',
-      title: t('about.stages.3.title', 'UX/UI & Product Design'),
-      tag: t('about.stages.3.tag', 'Human-Centered Design'),
+      period: t('about.periods.digitalSystems', '2018 · COVID and beyond'),
+      title: t('about.stages.3.title', 'Building, Teaching & Starting Again'),
+      tag: t('about.stages.3.tag', 'Business & digital delivery'),
       icon: 'bi-window-stack',
-      explanation: t('about.stages.3.exp', 'Understanding human mental models, mapping user journeys, and structuring cohesive, accessible digital experiences across web and mobile platforms.'),
-      lesson: t('about.stages.3.lesson', 'The best interface is the one that removes friction between the human and their goal.'),
+      explanation: t('about.stages.3.exp', 'I founded NWays, ran practical workshops, and learned from a business shutdown during COVID. Work with Forssagros and web projects widened my view of how digital tools support day-to-day business.'),
+      lesson: t('about.stages.3.lesson', 'A good idea needs a sustainable model, clear costs, and a way to reach its users.'),
     },
     {
       id: 'lowcode',
       number: '04',
-      period: 'Production Delivery',
-      title: t('about.stages.4.title', 'Low-Code & Implementation'),
-      tag: t('about.stages.4.tag', 'Mendix & OutSystems'),
+      period: t('about.periods.productionDelivery', 'Wevioo / ENVNT · Saudi Arabia'),
+      title: t('about.stages.4.title', 'Enterprise UX/UI & Product Systems'),
+      tag: t('about.stages.4.tag', 'UX engineering · Low-code'),
       icon: 'bi-code-square',
-      explanation: t('about.stages.4.exp', 'Connecting design decisions directly to production application behavior, data structures, and APIs—bridging the gap between design vision and engineered reality.'),
-      lesson: t('about.stages.4.lesson', 'A design is only as strong as what actually ships and survives production.'),
+      explanation: t('about.stages.4.exp', 'Through Wevioo and ENVNT, I worked on enterprise UX/UI and low-code delivery for Saudi digital environments. I connected user workflows, design systems, and implementation while working within project and confidentiality boundaries.'),
+      lesson: t('about.stages.4.lesson', 'Understand the workflow and requirements, and be clear about what your role included.'),
     },
     {
-      id: 'ai',
+      id: 'independent',
       number: '05',
-      period: 'Current Frontier',
-      title: t('about.stages.5.title', 'AI Product Building & Automation'),
-      tag: t('about.stages.5.tag', 'Agents & Orchestration'),
+      period: t('about.periods.currentFrontier', 'Dec 2026 — Present'),
+      title: t('about.stages.5.title', 'Independent Product Engineer & AI Builder'),
+      tag: t('about.stages.5.tag', 'Self-employed · Tunis, Tunisia · Hybrid'),
       icon: 'bi-stars',
-      explanation: t('about.stages.5.exp', 'Experimenting with agentic workflows, Model Context Protocol (MCP), API automations, and LLM orchestration to build connected, intelligent digital systems.'),
-      lesson: t('about.stages.5.lesson', 'AI expands the leverage of one builder, but human discernment defines the taste and quality.'),
+      explanation: t('about.stages.5.exp', 'Working independently with businesses and teams to transform ideas, business challenges, and workflows into practical digital products.'),
+      lesson: t('about.stages.5.lesson', 'Start, build real things, and let each experience add a step.'),
+      capabilities: t('about.stages.5.capabilities', { returnObjects: true }),
     },
   ];
 
-  const stages = Array.isArray(pageTx.stages) && pageTx.stages.length > 0
-    ? pageTx.stages
-    : defaultStages;
+  const customStages = Array.isArray(pageTx.stages) ? pageTx.stages : [];
+  const stages = defaultStages.map((stage, index) => index === 4
+    ? { ...(customStages[index] || {}), ...stage }
+    : { ...stage, ...(customStages[index] || {}) });
 
   // 3. How I Think (3 Principles)
   const principles = [
@@ -223,7 +225,7 @@ export default function AboutMeProposal({ pageData = null }) {
                   />
                   <div className="p-3 bg-white text-start border-top">
                     <strong className="d-block text-dark fw-bold">Naïm Bsili</strong>
-                    <small className="text-muted">Product Designer · Low-Code & AI Builder</small>
+                  <small className="text-muted">{t('about.portraitRole', 'Independent Product Engineer & AI Builder')}</small>
                   </div>
                 </div>
               </div>
@@ -242,10 +244,10 @@ export default function AboutMeProposal({ pageData = null }) {
               <span></span> {t('about.journeyEyebrow', 'SIGNATURE EVOLUTION')}
             </div>
             <h2 className="display-6 fw-bold text-dark mb-3">
-              {t('about.journeyTitle', 'From Mechanical Design to AI')}
+              {t('about.journeyTitle', 'From Mechanical Engineering to Independent Product Building')}
             </h2>
             <p className="text-secondary" style={{ fontSize: '1.05rem' }}>
-              {t('about.journeySubtitle', 'A visual progression connecting physical engineering, visual craft, human-centered UX, low-code delivery, and autonomous AI systems.')}
+              {t('about.journeySubtitle', 'A path from industry and visual design to enterprise UX/UI, product engineering, and AI-assisted digital products.')}
             </p>
           </div>
 
@@ -274,7 +276,7 @@ export default function AboutMeProposal({ pageData = null }) {
             <div className="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5 mx-auto transition-all" style={{ maxWidth: '880px' }}>
               <div className="d-flex flex-wrap justify-content-between align-items-center mb-3">
                 <span className="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-bold">
-                  STAGE {stages[activeStage].number} · {stages[activeStage].period}
+                  {t('about.stageLabel', 'STAGE')} {stages[activeStage].number} · {stages[activeStage].period}
                 </span>
                 <span className="badge bg-light text-dark border rounded-pill px-3 py-1 fw-semibold">
                   <i className={`bi ${stages[activeStage].icon || 'bi-stars'} me-1 text-primary`} />
@@ -290,9 +292,24 @@ export default function AboutMeProposal({ pageData = null }) {
                 {stages[activeStage].explanation}
               </p>
 
+              {Array.isArray(stages[activeStage].capabilities) && stages[activeStage].capabilities.length > 0 && (
+                <div className="mb-4">
+                  <small className="text-uppercase fw-bold text-muted d-block mb-2" style={{ fontSize: '0.72rem' }}>
+                    {t('about.workCombinesLabel', 'My work combines')}
+                  </small>
+                  <div className="d-flex flex-wrap gap-2">
+                    {stages[activeStage].capabilities.map((capability, index) => (
+                      <span key={`${index}-${capability}`} className="badge bg-light text-dark border rounded-pill px-3 py-2 fw-medium">
+                        {capability}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="p-3 rounded-3 bg-light border-start border-primary border-4">
                 <small className="text-uppercase fw-bold text-primary d-block mb-1" style={{ fontSize: '0.72rem' }}>
-                  <i className="bi bi-lightbulb-fill me-1" /> Key Lesson Learned
+                  <i className="bi bi-lightbulb-fill me-1" /> {t('about.keyLessonLabel', 'A lesson I share')}
                 </small>
                 <div className="text-dark fst-italic fw-medium" style={{ fontSize: '0.95rem' }}>
                   "{stages[activeStage].lesson}"

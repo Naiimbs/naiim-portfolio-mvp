@@ -1317,7 +1317,7 @@ export default function SectionPropertyEditor({ section, onChange, onSave, onCan
             </div>
             <div className="alert alert-info border-0 rounded-3 p-2 small mb-0">
               <i className="bi bi-info-circle me-1"></i>
-              The 5 milestone stages (Mechanical, Visual Craft, UX/UI, Low-Code, AI Product Building) are rendered with interactive stage tabs and key lessons on the canvas.
+              The 5 milestone stages run from mechanical engineering and visual design through business and enterprise work (Wevioo / ENVNT), ending with the current Independent Product Engineer & AI Builder role.
             </div>
           </div>
         );
