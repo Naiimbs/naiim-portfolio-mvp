@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '../../styles/recommendations-redesign.css';
 
 const DEFAULT_RECOMMENDATIONS = [
   {
@@ -10,7 +11,7 @@ const DEFAULT_RECOMMENDATIONS = [
     relationship: 'Managed Naiim directly',
     date: 'December 7, 2026',
     initials: 'AD',
-    featured: true,
+    featured: false,
     linkedinUrl: '',
     quote: "I had the pleasure to work with Naiim. One of his greatest strengths is that he works as both a UX designer and a UI developer. He can think through a user flow, design the interface, and build it himself. That combination helps him carry the intent behind a design all the way into the experience people actually use.\n\nI also appreciate the judgment Naiim brings to AI tools and vibe coding. He uses them to explore ideas quickly, but he doesn't stop at prototypes. He's applied those skills to building commercial products, bringing the same attention to usability that he brings to his design work.\n\nAs his team lead, I valued how he asked thoughtful questions, listened to feedback, followed through on his commitments, and his exponential development through period we worked together. I'd gladly work with Naiim again and recommend him to any team looking for someone who can both design and build a product."
   },
@@ -35,6 +36,18 @@ const DEFAULT_RECOMMENDATIONS = [
     initials: 'AB',
     linkedinUrl: '',
     quote: "I highly recommend Naiim. Having worked alongside him, I've seen his ability to combine creative thinking, strong UX/UI skills, and hands-on technical execution to turn ideas into meaningful digital products.\n\nWhat makes Naiim stand out is his multidisciplinary mindset. He doesn't approach design as just a visual exercise; he thinks about the problem, understands the users and business needs, explores possible solutions, and gets involved in bringing those solutions to life.\n\nHe has a genuine passion for technology and continuous learning, particularly in AI-powered product development, low-code platforms, and modern ways of building software. He's not afraid to experiment with new tools and approaches, but always keeps usability and the actual value of the product in mind.\n\nBeyond his technical abilities, Naiim brings curiosity, initiative, adaptability, and a strong sense of ownership. He is someone who looks beyond the assigned task, challenges assumptions, and constantly seeks better ways to build and improve things.\n\nI believe his combination of product thinking, design expertise, and engineering mindset makes him a valuable asset to any team looking to create thoughtful, user-centered digital products.",
+  }  ,
+  {
+    id: 'iheb-maatali-riahi',
+    name: 'Iheb Maatali Riahi',
+    role: 'Senior OutSystems Developer · O11 & ODC Associate Certified · Reactive Web & Mobile Specialist · OutSystems Tech Lead · IT Solutions Architect · Digital Solutions Consultant · Full-Stack Web Developer',
+    company: '',
+    relationship: 'Worked on the same team',
+    date: 'December 12, 2026',
+    initials: 'IM',
+    featured: true,
+    linkedinUrl: '',
+    quote: "I had the pleasure of working with Naiim Bsili and can confidently say that he is an outstanding UI/UX Designer.\n\nNaiim combines strong design skills, creativity, and a deep understanding of user needs. His ability to transform ideas into intuitive, user-friendly experiences, along with his attention to detail and collaborative mindset, makes him a valuable asset to any team.\n\nIt was a pleasure working alongside him, and I highly recommend him for any Senior UI/UX Designer opportunity.\n\nWishing him continued success in his career!"
   }
 ];
 
@@ -46,6 +59,10 @@ const QUOTE_TRANSLATIONS = {
   'tamer-ahmed': {
     fr: "Ce fut un réel plaisir de travailler avec Naiim chez ENVNT.\n\nIl a un excellent sens de l’UX/UI et une capacité naturelle à transformer les besoins métier en expériences conviviales et engageantes.\n\nCe que j’ai particulièrement apprécié, c’est son esprit collaboratif, sa flexibilité et sa volonté de toujours trouver la meilleure voie à suivre. Travailler avec lui a été très agréable, tant sur le plan professionnel que personnel.\n\nJ’ai sincèrement apprécié notre collaboration et lui souhaite beaucoup de réussite pour la suite !",
     ar: "كان العمل مع نعيم في ENVNT تجربة ممتعة حقاً.\n\nلديه حسّ مميز في UX/UI وقدرة طبيعية على تحويل احتياجات الأعمال إلى تجارب سهلة الاستخدام وجذابة.\n\nأكثر ما قدّرته فيه هو روحه التعاونية، ومرونته، واستعداده الدائم للبحث عن أفضل طريقة للمضي قدماً. كان العمل معه ممتعاً على المستويين المهني والشخصي.\n\nاستمتعت كثيراً بتعاوننا، وأتمنى له كل التوفيق في مرحلته القادمة!"
+  },
+  'iheb-maatali-riahi': {
+    fr: "J’ai eu le plaisir de travailler avec Naiim Bsili et je peux affirmer sans hésitation qu’il est un excellent designer UI/UX.\n\nNaiim associe de solides compétences en design, de la créativité et une compréhension approfondie des besoins des utilisateurs. Sa capacité à transformer des idées en expériences intuitives et faciles à utiliser, ainsi que son souci du détail et son esprit collaboratif, font de lui un atout précieux pour toute équipe.\n\nCe fut un plaisir de travailler à ses côtés et je le recommande vivement pour tout poste de Senior UI/UX Designer.\n\nJe lui souhaite beaucoup de réussite pour la suite de sa carrière !",
+    ar: "سعدت بالعمل مع نعيم بصيلي، ويمكنني القول بثقة إنه مصمم UI/UX متميز.\n\nيجمع نعيم بين مهارات التصميم القوية والإبداع والفهم العميق لاحتياجات المستخدمين. وتجعله قدرته على تحويل الأفكار إلى تجارب سهلة الاستخدام وبديهية، إلى جانب اهتمامه بالتفاصيل وروحه التعاونية، إضافة قيّمة لأي فريق.\n\nكان العمل إلى جانبه تجربة ممتعة، وأوصي به بشدة لأي فرصة مهنية في مجال تصميم UI/UX بمستوى Senior.\n\nأتمنى له دوام النجاح والتوفيق في مسيرته المهنية!"
   },
   'azmi-bsili': {
     fr: "Je recommande Naiim sans hésitation. Ayant travaillé à ses côtés, j’ai pu constater sa capacité à associer créativité, solides compétences UX/UI et mise en œuvre technique pour transformer des idées en produits numériques utiles.\n\nCe qui distingue Naiim, c’est son approche pluridisciplinaire. Pour lui, le design ne se limite pas à l’esthétique : il cherche à comprendre le problème, les utilisateurs et les besoins métier, explore différentes solutions et participe concrètement à leur réalisation.\n\nIl est animé par une réelle passion pour la technologie et l’apprentissage continu, notamment dans le développement de produits assisté par l’IA, les plateformes low-code et les nouvelles méthodes de développement logiciel. Il aime expérimenter, tout en gardant l’utilisabilité et la valeur réelle du produit au centre de ses décisions.\n\nAu-delà de ses compétences techniques, Naiim fait preuve de curiosité, d’initiative, d’adaptabilité et d’un grand sens des responsabilités. Il voit au-delà de la tâche confiée, remet les idées en question et cherche constamment à améliorer les choses.\n\nJe suis convaincu que cette combinaison de vision produit, d’expertise en design et de sensibilité technique fait de lui un atout précieux pour toute équipe qui souhaite créer des produits numériques réfléchis et centrés sur l’utilisateur.",
@@ -64,7 +81,8 @@ const COPY = {
     proposed: 'Proposed copy · awaiting approval',
     from: 'A message from',
     count: 'recommendations',
-    footer: 'More voices will find their place here.'
+    footer: 'More voices will find their place here.',
+    featured: 'Featured recommendation'
   },
   fr: {
     eyebrow: 'Quelques mots de celles et ceux',
@@ -76,7 +94,8 @@ const COPY = {
     proposed: 'Texte proposé · en attente de validation',
     from: 'Un message de',
     count: 'recommandations',
-    footer: 'D’autres voix trouveront leur place ici.'
+    footer: 'D’autres voix trouveront leur place ici.',
+    featured: 'Recommandation à la une'
   },
   ar: {
     eyebrow: 'كلمات من أشخاص شاركتهم العمل',
@@ -88,7 +107,8 @@ const COPY = {
     proposed: 'صياغة مقترحة · في انتظار الموافقة',
     from: 'رسالة من',
     count: 'توصيات',
-    footer: 'وستجد هنا مساحة لأصوات جديدة.'
+    footer: 'وستجد هنا مساحة لأصوات جديدة.',
+    featured: 'توصية مميزة'
   }
 };
 
@@ -114,9 +134,18 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const { i18n } = useTranslation();
   const lang = String(i18n?.language || 'en').slice(0, 2);
   const copy = COPY[lang] || COPY.en;
-  const recommendations = Array.isArray(config.recommendations) && config.recommendations.length
+  const configuredRecommendations = Array.isArray(config.recommendations)
     ? config.recommendations.filter((item) => item && item.isVisible !== false)
+    : [];
+  const hasIheb = configuredRecommendations.some((item) => item.id === 'iheb-maatali-riahi');
+  const recommendations = configuredRecommendations.length
+    ? [...configuredRecommendations, ...(hasIheb ? [] : [DEFAULT_RECOMMENDATIONS.find((item) => item.id === 'iheb-maatali-riahi')])]
     : DEFAULT_RECOMMENDATIONS;
+  const featuredRecommendation = recommendations.find((item) => item.featured) || recommendations[0];
+  const supportingRecommendations = recommendations.filter((item) => item !== featuredRecommendation);
+  const sideSplit = Math.ceil(supportingRecommendations.length / 2);
+  const leftRecommendations = supportingRecommendations.slice(0, sideSplit);
+  const rightRecommendations = supportingRecommendations.slice(sideSplit);
   const [active, setActive] = useState(null);
 
   useEffect(() => {
@@ -132,6 +161,37 @@ export default function HomeRecommendationsSection({ config = {} }) {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [active]);
+
+  const renderRecommendationCard = (item, index, isFeature = false) => {
+    const name = item.name || 'A colleague';
+    const role = [item.role, item.company].filter(Boolean).join(' · ');
+    const quote = String(getLocalizedQuote(item, lang));
+    const previewLimit = isFeature ? 420 : 190;
+    const preview = quote.length > previewLimit ? `${quote.slice(0, previewLimit).trim()}…` : quote;
+    return (
+      <article className={`recommendation-card ${isFeature ? 'is-featured recommendation-feature-card' : 'recommendation-side-card'}`} key={item.id || name}>
+        <div className="recommendation-card-top">
+          <span className="recommendation-index">0{index + 1}</span>
+          <span className="recommendation-mark" aria-hidden="true">“</span>
+          <span className={`recommendation-source ${item.proposed ? 'is-proposed' : ''}`}>{item.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> LinkedIn</>}</span>
+        </div>
+        {isFeature && <span className="recommendation-feature-label">{copy.featured}</span>}
+        <p className="recommendation-preview">{preview}</p>
+        <div className="recommendation-card-bottom">
+          <div className="recommendation-person">
+            <span className={`recommendation-avatar ${isFeature ? 'is-feature-avatar' : ''}`}>{item.initials || getInitials(name)}</span>
+            <span className="recommendation-person-copy">
+              <strong>{name}</strong>
+              <small>{role}</small>
+            </span>
+          </div>
+          <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
+            <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
+          </button>
+        </div>
+      </article>
+    );
+  };
 
   const localizedQuote = active ? getLocalizedQuote(active, lang) : '';
   const paragraphs = String(localizedQuote).split(/\n\s*\n/).filter(Boolean);
@@ -151,35 +211,16 @@ export default function HomeRecommendationsSection({ config = {} }) {
           </div>
         </div>
 
-        <div className="recommendations-grid">
-          {recommendations.map((item, index) => {
-            const name = item.name || 'A colleague';
-            const role = [item.role, item.company].filter(Boolean).join(' · ');
-            const quote = String(getLocalizedQuote(item, lang));
-            const preview = quote.length > 172 ? `${quote.slice(0, 172).trim()}…` : quote;
-            return (
-              <article className={`recommendation-card ${item.featured ? 'is-featured' : ''}`} key={item.id || name}>
-                <div className="recommendation-card-top">
-                  <span className="recommendation-index">0{index + 1}</span>
-                  <span className="recommendation-mark" aria-hidden="true">“</span>
-                  <span className={`recommendation-source ${item.proposed ? "is-proposed" : ""}`}>{item.proposed ? copy.proposed : <><i className="bi bi-linkedin" /> LinkedIn</>}</span>
-                </div>
-                <p className="recommendation-preview">{preview}</p>
-                <div className="recommendation-card-bottom">
-                  <div className="recommendation-person">
-                    <span className="recommendation-avatar">{item.initials || getInitials(name)}</span>
-                    <span className="recommendation-person-copy">
-                      <strong>{name}</strong>
-                      <small>{role}</small>
-                    </span>
-                  </div>
-                  <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
-                    <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+        <div className="recommendations-layout">
+          <div className="recommendations-side recommendations-side-left">
+            {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
+          </div>
+          <div className="recommendations-feature">
+            {featuredRecommendation && renderRecommendationCard(featuredRecommendation, sideSplit, true)}
+          </div>
+          <div className="recommendations-side recommendations-side-right">
+            {rightRecommendations.map((item, index) => renderRecommendationCard(item, sideSplit + index + 1))}
+          </div>
         </div>
         <p className="recommendations-footnote"><span />{copy.footer}</p>
       </div>
