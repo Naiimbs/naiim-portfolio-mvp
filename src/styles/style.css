@@ -4754,3 +4754,63 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   outline-offset: 3px;
 }
 .workflow-story-stage { scroll-margin-block-start: clamp(5.5rem, 12vh, 8rem); }
+
+
+/* Homepage: project-style card linking to the full work archive */
+.homepage-work-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.homepage-work-more-card {
+  display: block;
+  width: min(100%, 420px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.homepage-work-more-card:hover,
+.homepage-work-more-card:focus-visible {
+  color: inherit;
+  text-decoration: none;
+}
+
+.homepage-work-more-visual {
+  height: 220px;
+  position: relative;
+}
+
+.homepage-work-more-symbol {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(8, 127, 102, 0.2);
+  border-radius: 26px;
+  color: var(--green, #087f66);
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 2.2rem;
+  transition: transform 0.3s ease;
+}
+
+.homepage-work-more-card:hover .homepage-work-more-symbol,
+.homepage-work-more-card:focus-visible .homepage-work-more-symbol {
+  transform: translate(4px, -4px);
+}
+
+.homepage-work-more-card .project-body {
+  min-height: 205px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.homepage-work-more-card .project-body p {
+  min-height: 0;
+  margin-bottom: 1.25rem;
+}
+
+.homepage-work-more-card .card-link {
+  margin-top: auto;
+}
