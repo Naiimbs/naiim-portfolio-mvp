@@ -236,7 +236,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
       <div className="container">
         <div className="recommendations-heading">
           <div>
-            <span className="eyebrow"><span />{copy.eyebrow}</span>
+            
             <h2>{copy.title}</h2>
             <p>{copy.intro}</p>
           </div>
