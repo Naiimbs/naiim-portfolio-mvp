@@ -189,26 +189,36 @@ export default function SelectedWorkSection() {
                   </div>
                 );
               })}
+              <div
+                className="homepage-project-story-card homepage-project-story-card--all-work"
+                role="listitem"
+                style={{
+                  '--story-card-spread-width': `${100 / (featuredEntries.length + 1)}%`,
+                  '--story-card-spread-x': `${((featuredEntries.length - (featuredEntries.length + 1) / 2)) * 100}%`,
+                  '--story-card-mobile-x': `${((featuredEntries.length - (featuredEntries.length + 1) / 2)) * 10}vw`,
+                  '--story-card-stack-x': `${Math.max(-2, Math.min(2, featuredEntries.length - Math.max(0, activeStoryIndex))) * 8}vw`,
+                  '--story-card-stack-y': `${Math.min(2, Math.abs(featuredEntries.length - Math.max(0, activeStoryIndex))) * 16}px`,
+                  '--story-card-stack-rotate': `${Math.max(-2, Math.min(2, featuredEntries.length - Math.max(0, activeStoryIndex))) * 2.8}deg`,
+                }}
+              >
+                <Link to="/work" className="project-card project-card--story homepage-work-more-card">
+                  <div className="project-image project-image--placeholder homepage-work-more-visual" aria-hidden="true">
+                    <span className="homepage-work-more-symbol"><i className="bi bi-arrow-up-right"></i></span>
+                    <span className="project-badge">{t('work.viewAll', 'View all work')}</span>
+                  </div>
+                  <div className="project-body">
+                    <span className="project-kicker">{t('work.eyebrow')}</span>
+                    <h3>{t('work.exploreAllTitle', 'Explore all work')}</h3>
+                    <p>{t('work.viewAllHint', 'See the full collection of projects and case studies.')}</p>
+                    <span className="card-link">
+                      {t('work.viewAll', 'View all projects')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </div>
           </div>
         )}
-
-        <div className="homepage-work-more" data-scroll-reveal>
-          <Link to="/work" className="project-card homepage-work-more-card">
-            <div className="project-image project-image--placeholder homepage-work-more-visual" aria-hidden="true">
-              <span className="homepage-work-more-symbol"><i className="bi bi-arrow-up-right"></i></span>
-              <span className="project-badge">{t('work.viewAll', 'View all work')}</span>
-            </div>
-            <div className="project-body">
-              <span className="project-kicker">{t('work.eyebrow')}</span>
-              <h3>{t('work.exploreAllTitle', 'Explore all work')}</h3>
-              <p>{t('work.viewAllHint', 'See the full collection of projects and case studies.')}</p>
-              <span className="card-link">
-                {t('work.viewAll', 'View all projects')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
-              </span>
-            </div>
-          </Link>
-        </div>
       </div>
     </section>
   );
