@@ -158,7 +158,6 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const [active, setActive] = useState(null);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [slideDirection, setSlideDirection] = useState('next');
   const touchStartX = useRef(null);
   const carouselRef = useRef(null);
   const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
