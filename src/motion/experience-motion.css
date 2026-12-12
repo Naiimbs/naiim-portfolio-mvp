@@ -2,7 +2,6 @@
 .hero-redesign--home {
   --experience-ease: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
-  overflow: clip;
 }
 .hero-redesign--home .hero-redesign__grid {
   transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
