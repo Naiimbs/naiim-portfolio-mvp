@@ -792,3 +792,127 @@
     animation: none !important;
   }
 }
+
+
+
+/* True 3D circular orbit: every recommendation occupies a position on one rotating ring. */
+.home-recommendations .recommendations-carousel {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.home-recommendations .recommendations-orbit-scene {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: clamp(390px, 38vw, 500px);
+  place-items: center;
+  overflow: hidden;
+  perspective: 1250px;
+  perspective-origin: 50% 46%;
+  isolation: isolate;
+}
+.home-recommendations .recommendations-orbit {
+  position: relative;
+  width: 1px;
+  height: 1px;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--orbit-rotation, 0deg) + var(--drag-rotation, 0deg)));
+  transition: transform 1050ms cubic-bezier(.2,.72,.18,1);
+  will-change: transform;
+}
+.home-recommendations .recommendation-orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(290px, 30vw, 390px);
+  height: 350px;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(clamp(300px, 34vw, 430px));
+  backface-visibility: hidden;
+  transition: opacity 500ms ease;
+}
+.home-recommendations .recommendation-orbit-item .recommendation-card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  animation: none !important;
+  backface-visibility: hidden;
+  transition: box-shadow 350ms ease, border-color 350ms ease;
+}
+.home-recommendations .recommendation-orbit-item:not(.is-front) {
+  pointer-events: none;
+}
+.home-recommendations .recommendation-orbit-item.is-front {
+  z-index: 2;
+  pointer-events: auto;
+}
+.home-recommendations .recommendation-orbit-item:not(.is-front) .recommendation-card {
+  box-shadow: 0 12px 30px rgba(15, 35, 28, .12);
+}
+.home-recommendations .recommendations-carousel.is-dragging .recommendations-orbit {
+  transition: none !important;
+}
+.home-recommendations .recommendations-carousel-controls {
+  position: relative;
+  z-index: 5;
+}
+@media (max-width: 767.98px) {
+  .home-recommendations .recommendations-orbit-scene {
+    height: 370px;
+    perspective: 900px;
+    perspective-origin: 50% 48%;
+  }
+  .home-recommendations .recommendation-orbit-item {
+    width: min(78vw, 330px);
+    height: 300px;
+    transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(195px);
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-card {
+    padding: 1rem .95rem;
+    border-radius: 18px;
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-preview {
+    margin: .55rem 0 .75rem;
+    font-size: .76rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 6;
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-card-bottom {
+    gap: .35rem;
+    padding-top: .6rem;
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-person-copy strong {
+    font-size: .68rem;
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-person-copy small {
+    font-size: .56rem;
+  }
+  .home-recommendations .recommendation-orbit-item .recommendation-avatar {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+  }
+}
+@media (max-width: 380px) {
+  .home-recommendations .recommendations-orbit-scene {
+    height: 350px;
+  }
+  .home-recommendations .recommendation-orbit-item {
+    width: 80vw;
+    height: 288px;
+    transform: translate(-50%, -50%) rotateY(var(--card-angle)) translateZ(178px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-recommendations .recommendations-orbit {
+    transition: none !important;
+    will-change: auto;
+  }
+  .home-recommendations .recommendation-orbit-item,
+  .home-recommendations .recommendation-orbit-item .recommendation-card {
+    transition: none !important;
+  }
+}
