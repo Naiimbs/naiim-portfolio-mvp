@@ -259,7 +259,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
 
         <div
           ref={carouselRef}
-          className={`recommendations-carousel${isDragging ? ' is-dragging' : ''}`
+          className={`recommendations-carousel${isDragging ? ' is-dragging' : ''}`}
           aria-roledescription="carousel"
           aria-label={copy.title}
           onMouseEnter={() => setIsCarouselPaused(true)}
