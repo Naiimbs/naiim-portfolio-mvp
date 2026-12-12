@@ -7,8 +7,8 @@ export default function ContactSection() {
   return (
     <section className="contact-section homepage-contact-section" id="contact">
       <div className="container">
-        <div className="contact-box">
-          <div>
+        <div className="contact-box" data-scroll-reveal>
+          <div className="homepage-contact-copy">
             <div className="eyebrow light">
               <span></span> {t('contact.eyebrow')}
             </div>
@@ -18,7 +18,7 @@ export default function ContactSection() {
             </h2>
             <p>{t('contact.subtitle')}</p>
           </div>
-          <a className="btn btn-warning rounded-pill px-4" href="mailto:hi@naiimbsili.com">
+          <a className="btn btn-warning rounded-pill px-4 homepage-contact-cta" href="mailto:hi@naiimbsili.com">
             {t('contact.cta')} <i className="bi bi-arrow-up-right"></i>
           </a>
         </div>
