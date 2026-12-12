@@ -161,6 +161,12 @@ export default function SelectedWorkSection() {
                   data-scroll-story-index={index}
                 />
               ))}
+              <div
+                className="homepage-project-story-stage homepage-project-story-stage--all-work"
+                key="stage-all-work"
+                data-scroll-story-stage
+                data-scroll-story-index={featuredEntries.length}
+              />
             </div>
             <div className="homepage-project-story-deck">
               {featuredEntries.map((project, index) => {
@@ -190,7 +196,7 @@ export default function SelectedWorkSection() {
                 );
               })}
               <div
-                className="homepage-project-story-card homepage-project-story-card--all-work"
+                className={`homepage-project-story-card homepage-project-story-card--all-work${activeStoryIndex === featuredEntries.length ? ' is-active' : ''}`}
                 role="listitem"
                 style={{
                   '--story-card-spread-width': `${100 / (featuredEntries.length + 1)}%`,
@@ -241,9 +247,6 @@ function SectionHeading() {
         <h2>{t('work.homeTitle', 'Projects, brought to life.')}</h2>
         <p>{t('work.homeSubtitle', 'Selected products and digital experiences.')}</p>
       </div>
-      <Link to="/work" className="text-link work-all-link">
-        {t('work.viewAll')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
-      </Link>
     </div>
   );
 }
