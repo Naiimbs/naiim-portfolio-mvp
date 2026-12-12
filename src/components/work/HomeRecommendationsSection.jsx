@@ -305,7 +305,10 @@ export default function HomeRecommendationsSection({ config = {} }) {
                 <div
                   className={`recommendation-orbit-item${index === safeFeaturedIndex ? ' is-front' : ''}`}
                   key={item.id || item.name || index}
-                  style={{ '--card-angle': `${index * 360 / recommendations.length}deg` }}
+                  style={{
+                    '--card-angle': `${index * 360 / recommendations.length}deg`,
+                    '--card-facing-angle': `${-index * 360 / recommendations.length * 0.45}deg`
+                  }}
                   aria-hidden={index !== safeFeaturedIndex}
                 >
                   {renderRecommendationCard(item, index, index === safeFeaturedIndex)}
