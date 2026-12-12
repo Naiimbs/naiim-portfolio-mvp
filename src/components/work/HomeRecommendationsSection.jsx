@@ -82,7 +82,9 @@ const COPY = {
     from: 'A message from',
     count: 'recommendations',
     footer: 'More voices will find their place here.',
-    featured: 'Featured recommendation'
+    featured: 'Featured recommendation',
+    sameTeam: 'Worked on the same team',
+    managedDirectly: 'Managed Naiim directly'
   },
   fr: {
     eyebrow: 'Quelques mots de celles et ceux',
@@ -95,7 +97,9 @@ const COPY = {
     from: 'Un message de',
     count: 'recommandations',
     footer: 'D’autres voix trouveront leur place ici.',
-    featured: 'Recommandation à la une'
+    featured: 'Recommandation à la une',
+    sameTeam: 'A travaillé dans la même équipe',
+    managedDirectly: 'A dirigé directement le travail de Naiim'
   },
   ar: {
     eyebrow: 'كلمات من أشخاص شاركتهم العمل',
@@ -108,7 +112,9 @@ const COPY = {
     from: 'رسالة من',
     count: 'توصيات',
     footer: 'وستجد هنا مساحة لأصوات جديدة.',
-    featured: 'توصية مميزة'
+    featured: 'توصية مميزة',
+    sameTeam: 'عملنا ضمن الفريق نفسه',
+    managedDirectly: 'كان مسؤولًا عن عملي مباشرةً'
   }
 };
 
@@ -141,7 +147,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const recommendations = configuredRecommendations.length
     ? [...configuredRecommendations, ...(hasIheb ? [] : [DEFAULT_RECOMMENDATIONS.find((item) => item.id === 'iheb-maatali-riahi')])]
     : DEFAULT_RECOMMENDATIONS;
-  const featuredRecommendation = recommendations.find((item) => item.featured) || recommendations[0];
+  const featuredRecommendation = recommendations.find((item) => item.id === 'iheb-maatali-riahi') || recommendations.find((item) => item.featured) || recommendations[0];
   const supportingRecommendations = recommendations.filter((item) => item !== featuredRecommendation);
   const sideSplit = Math.ceil(supportingRecommendations.length / 2);
   const leftRecommendations = supportingRecommendations.slice(0, sideSplit);
@@ -194,6 +200,11 @@ export default function HomeRecommendationsSection({ config = {} }) {
   };
 
   const localizedQuote = active ? getLocalizedQuote(active, lang) : '';
+  const activeRelationship = active?.relationship === 'Worked on the same team'
+    ? copy.sameTeam
+    : active?.relationship === 'Managed Naiim directly'
+      ? copy.managedDirectly
+      : active?.relationship;
   const paragraphs = String(localizedQuote).split(/\n\s*\n/).filter(Boolean);
 
   return (
@@ -244,6 +255,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
             </header>
             <div className="recommendation-dialog-meta">
               <span><><i className="bi bi-linkedin" /> {copy.verified}</></span>
+              {activeRelationship && <span>{activeRelationship}</span>}
               {active.date && <time>{active.date}</time>}
             </div>
             <div className="recommendation-chat">
