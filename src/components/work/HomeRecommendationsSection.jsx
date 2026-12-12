@@ -157,14 +157,23 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const [featuredIndex, setFeaturedIndex] = useState(initialFeaturedIndex);
   const [active, setActive] = useState(null);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [slideDirection, setSlideDirection] = useState('next');
   const touchStartX = useRef(null);
+  const carouselRef = useRef(null);
   const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
   const featuredRecommendation = recommendations[safeFeaturedIndex];
   const sideCount = Math.min(2, Math.floor((recommendations.length - 1) / 2));
   const leftRecommendations = Array.from({ length: sideCount }, (_, index) => recommendations[(safeFeaturedIndex - sideCount + index + recommendations.length) % recommendations.length]);
   const rightRecommendations = Array.from({ length: Math.min(2, recommendations.length - 1 - sideCount) }, (_, index) => recommendations[(safeFeaturedIndex + index + 1) % recommendations.length]);
-  const goToPreviousRecommendation = () => setFeaturedIndex((current) => (current - 1 + recommendations.length) % recommendations.length);
-  const goToNextRecommendation = () => setFeaturedIndex((current) => (current + 1) % recommendations.length);
+  const goToPreviousRecommendation = () => {
+    setSlideDirection('previous');
+    setFeaturedIndex((current) => (current - 1 + recommendations.length) % recommendations.length);
+  };
+  const goToNextRecommendation = () => {
+    setSlideDirection('next');
+    setFeaturedIndex((current) => (current + 1) % recommendations.length);
+  };
 
   useEffect(() => {
     if (active || isCarouselPaused || recommendations.length < 2) return undefined;
@@ -172,6 +181,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
+        setSlideDirection('next');
         setFeaturedIndex((current) => (current + 1) % recommendations.length);
       }
     }, 5200);
@@ -248,7 +258,8 @@ export default function HomeRecommendationsSection({ config = {} }) {
         </div>
 
         <div
-          className="recommendations-carousel"
+          ref={carouselRef}
+          className={`recommendations-carousel${isDragging ? ' is-dragging' : ''}`
           aria-roledescription="carousel"
           aria-label={copy.title}
           onMouseEnter={() => setIsCarouselPaused(true)}
@@ -259,23 +270,36 @@ export default function HomeRecommendationsSection({ config = {} }) {
           }}
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0]?.clientX ?? null;
+            setIsDragging(true);
             setIsCarouselPaused(true);
+            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
+          }}
+          onTouchMove={(event) => {
+            if (touchStartX.current === null || !carouselRef.current) return;
+            const currentX = event.touches[0]?.clientX;
+            if (typeof currentX !== 'number') return;
+            const deltaX = currentX - touchStartX.current;
+            carouselRef.current.style.setProperty('--recommendation-drag-x', `${deltaX * 0.88}px`);
           }}
           onTouchEnd={(event) => {
             const startX = touchStartX.current;
             const endX = event.changedTouches[0]?.clientX;
             if (startX !== null && typeof endX === 'number') {
               const deltaX = endX - startX;
-              if (Math.abs(deltaX) > 42) {
-                if (deltaX > 0) goToPreviousRecommendation();
-                else goToNextRecommendation();
+              if (Math.abs(deltaX) > 48) {
+                const isRtl = lang === 'ar';
+                const direction = ((deltaX < 0) !== isRtl) ? 'next' : 'previous';
+                if (direction === 'next') goToNextRecommendation();
+                else goToPreviousRecommendation();
               }
             }
             touchStartX.current = null;
+            setIsDragging(false);
+            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
             setIsCarouselPaused(false);
           }}
         >
-          <div className="recommendations-layout" aria-live="polite">
+          <div className={`recommendations-layout${isDragging ? ' is-dragging' : ''}`} data-slide-direction={slideDirection} aria-live="polite">
             <div className="recommendations-side recommendations-side-left">
               {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
             </div>
