@@ -281,3 +281,87 @@
     transform: none;
   }
 }
+
+
+/* Explicit contrast: base site theme may set global card text to white. */
+.home-recommendations .recommendation-side-card,
+.home-recommendations .recommendation-side-card .recommendation-preview,
+.home-recommendations .recommendation-side-card .recommendation-person-copy strong,
+.home-recommendations .recommendation-side-card .recommendation-person-copy small,
+.home-recommendations .recommendation-side-card .recommendation-source,
+.home-recommendations .recommendation-side-card .recommendation-open {
+  color: #24332e;
+}
+.home-recommendations .recommendation-side-card .recommendation-person-copy small,
+.home-recommendations .recommendation-side-card .recommendation-source {
+  color: #68756f;
+}
+.home-recommendations .recommendation-side-card .recommendation-mark {
+  color: #087f66;
+}
+.home-recommendations .recommendation-feature-card,
+.home-recommendations .recommendation-feature-card .recommendation-preview,
+.home-recommendations .recommendation-feature-card .recommendation-person-copy strong,
+.home-recommendations .recommendation-feature-card .recommendation-person-copy small,
+.home-recommendations .recommendation-feature-card .recommendation-source,
+.home-recommendations .recommendation-feature-card .recommendation-open {
+  color: #fff;
+}
+.recommendations-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+.recommendations-carousel-controls button {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #e5ebe7;
+  border-radius: 50%;
+  background: #fff;
+  color: #173c35;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.recommendations-carousel-controls button:last-child {
+  border-color: #07584f;
+  background: #07584f;
+  color: #fff;
+}
+.recommendations-carousel-controls button:hover {
+  transform: translateY(-2px);
+  background: #087f66;
+  color: #fff;
+}
+.recommendations-carousel-controls button:focus-visible {
+  outline: 3px solid rgba(8,127,102,.35);
+  outline-offset: 3px;
+}
+.recommendations-carousel-progress {
+  display: inline-flex;
+  min-width: 76px;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  color: #65736d;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+}
+.recommendations-carousel-progress span {
+  width: 26px;
+  height: 1px;
+  background: #c8d1cc;
+}
+[dir="rtl"] .recommendations-carousel-controls button i {
+  transform: scaleX(-1);
+}
+@media (max-width: 991.98px) {
+  .recommendations-carousel-controls { margin-top: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recommendations-carousel-controls button { transition: none; }
+  .recommendations-carousel-controls button:hover { transform: none; }
+}
