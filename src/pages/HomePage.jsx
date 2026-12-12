@@ -167,8 +167,15 @@ export default function HomePage() {
 
       {canPreviewDraft && previewError ? (
         <section className="section-pad" role="alert"><div className="container"><h2>Preview unavailable</h2><p>{previewError}</p></div></section>
+      ) : loading ? (
+        <section
+          className="homepage-initial-loading"
+          aria-label="Loading homepage content"
+          aria-busy="true"
+          style={{ minHeight: 'min(760px, 100svh)', paddingTop: 'clamp(6rem, 12vh, 8rem)' }}
+        />
       ) : hasCmsSections ? (
-        <PageRenderer page={localizedHomePage} sections={homepageSections} loading={loading} />
+        <PageRenderer page={localizedHomePage} sections={homepageSections} loading={false} />
       ) : canPreviewDraft && isSupabaseConfigured ? (
         <section className="section-pad"><div className="container">Loading saved CMS sections…</div></section>
       ) : (
