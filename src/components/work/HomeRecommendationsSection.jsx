@@ -84,7 +84,9 @@ const COPY = {
     footer: 'More voices will find their place here.',
     featured: 'Featured recommendation',
     sameTeam: 'Worked on the same team',
-    managedDirectly: 'Managed Naiim directly'
+    managedDirectly: 'Managed Naiim directly',
+    previous: 'Previous recommendation',
+    next: 'Next recommendation'
   },
   fr: {
     eyebrow: 'Quelques mots de celles et ceux',
@@ -99,7 +101,9 @@ const COPY = {
     footer: 'D’autres voix trouveront leur place ici.',
     featured: 'Recommandation à la une',
     sameTeam: 'A travaillé dans la même équipe',
-    managedDirectly: 'A dirigé directement le travail de Naiim'
+    managedDirectly: 'A dirigé directement le travail de Naiim',
+    previous: 'Recommandation précédente',
+    next: 'Recommandation suivante'
   },
   ar: {
     eyebrow: 'كلمات من أشخاص شاركتهم العمل',
@@ -114,7 +118,9 @@ const COPY = {
     footer: 'وستجد هنا مساحة لأصوات جديدة.',
     featured: 'توصية مميزة',
     sameTeam: 'عملنا ضمن الفريق نفسه',
-    managedDirectly: 'كان مسؤولًا عن عملي مباشرةً'
+    managedDirectly: 'كان مسؤولًا عن عملي مباشرةً',
+    previous: 'التوصية السابقة',
+    next: 'التوصية التالية'
   }
 };
 
@@ -147,12 +153,16 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const recommendations = configuredRecommendations.length
     ? [...configuredRecommendations, ...(hasIheb ? [] : [DEFAULT_RECOMMENDATIONS.find((item) => item.id === 'iheb-maatali-riahi')])]
     : DEFAULT_RECOMMENDATIONS;
-  const featuredRecommendation = recommendations.find((item) => item.id === 'iheb-maatali-riahi') || recommendations.find((item) => item.featured) || recommendations[0];
-  const supportingRecommendations = recommendations.filter((item) => item !== featuredRecommendation);
-  const sideSplit = Math.ceil(supportingRecommendations.length / 2);
-  const leftRecommendations = supportingRecommendations.slice(0, sideSplit);
-  const rightRecommendations = supportingRecommendations.slice(sideSplit);
+  const initialFeaturedIndex = Math.max(0, recommendations.findIndex((item) => item.id === 'iheb-maatali-riahi' || item.featured));
+  const [featuredIndex, setFeaturedIndex] = useState(initialFeaturedIndex);
   const [active, setActive] = useState(null);
+  const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
+  const featuredRecommendation = recommendations[safeFeaturedIndex];
+  const sideCount = Math.min(2, Math.floor((recommendations.length - 1) / 2));
+  const leftRecommendations = Array.from({ length: sideCount }, (_, index) => recommendations[(safeFeaturedIndex - sideCount + index + recommendations.length) % recommendations.length]);
+  const rightRecommendations = Array.from({ length: Math.min(2, recommendations.length - 1 - sideCount) }, (_, index) => recommendations[(safeFeaturedIndex + index + 1) % recommendations.length]);
+  const goToPreviousRecommendation = () => setFeaturedIndex((current) => (current - 1 + recommendations.length) % recommendations.length);
+  const goToNextRecommendation = () => setFeaturedIndex((current) => (current + 1) % recommendations.length);
 
   useEffect(() => {
     if (!active) return undefined;
@@ -222,16 +232,25 @@ export default function HomeRecommendationsSection({ config = {} }) {
           </div>
         </div>
 
-        <div className="recommendations-layout">
-          <div className="recommendations-side recommendations-side-left">
-            {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
+        <div className="recommendations-carousel" aria-roledescription="carousel" aria-label={copy.title}>
+          <div className="recommendations-layout" aria-live="polite">
+            <div className="recommendations-side recommendations-side-left">
+              {leftRecommendations.map((item, index) => renderRecommendationCard(item, index))}
+            </div>
+            <div className="recommendations-feature">
+              {featuredRecommendation && renderRecommendationCard(featuredRecommendation, safeFeaturedIndex, true)}
+            </div>
+            <div className="recommendations-side recommendations-side-right">
+              {rightRecommendations.map((item, index) => renderRecommendationCard(item, safeFeaturedIndex + index + 1))}
+            </div>
           </div>
-          <div className="recommendations-feature">
-            {featuredRecommendation && renderRecommendationCard(featuredRecommendation, sideSplit, true)}
-          </div>
-          <div className="recommendations-side recommendations-side-right">
-            {rightRecommendations.map((item, index) => renderRecommendationCard(item, sideSplit + index + 1))}
-          </div>
+          {recommendations.length > 1 && (
+            <div className="recommendations-carousel-controls">
+              <button type="button" onClick={goToPreviousRecommendation} aria-label={copy.previous}><i className="bi bi-arrow-left" /></button>
+              <span className="recommendations-carousel-progress">{String(safeFeaturedIndex + 1).padStart(2, '0')} <span /> {String(recommendations.length).padStart(2, '0')}</span>
+              <button type="button" onClick={goToNextRecommendation} aria-label={copy.next}><i className="bi bi-arrow-right" /></button>
+            </div>
+          )}
         </div>
         <p className="recommendations-footnote"><span />{copy.footer}</p>
       </div>
