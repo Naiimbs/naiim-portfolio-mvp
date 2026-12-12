@@ -2,6 +2,7 @@
 .hero-redesign--home {
   --experience-ease: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
+  overflow: clip;
 }
 .hero-redesign--home .hero-redesign__grid {
   transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
@@ -21,9 +22,7 @@
   transition: transform 1s var(--experience-ease), opacity 700ms ease;
   will-change: transform;
 }
-.hero-redesign--home .hero-redesign__orbit--outer {
-  --scroll-parallax-y: 0px;
-}
+.hero-redesign--home .hero-redesign__orbit--outer,
 .hero-redesign--home .hero-redesign__orbit--inner {
   --scroll-parallax-y: 0px;
 }
@@ -34,6 +33,29 @@
 .hero-redesign--home .hero-redesign__chip--one { --chip-lift: -5px; }
 .hero-redesign--home .hero-redesign__chip--two { --chip-lift: 4px; }
 .hero-redesign--home .hero-redesign__chip--three { --chip-lift: -3px; }
+
+/* A quiet visual hand-off from the portrait-led introduction to the work. */
+.homepage-work-section {
+  position: relative;
+  isolation: isolate;
+}
+.homepage-work-section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  inset-inline: max(6vw, calc((100vw - 1240px) / 2));
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(8, 127, 102, 0.24), transparent);
+  pointer-events: none;
+}
+.homepage-work-section .section-heading {
+  transform-origin: inline-start;
+}
+.homepage-work-section .homepage-work-cta {
+  transition: opacity 650ms var(--experience-ease), transform 750ms var(--experience-ease);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hero-redesign--home .hero-redesign__chip:hover {
     transform: translate3d(0, calc(var(--chip-lift, -4px) - 5px), 0);
@@ -75,11 +97,15 @@
   .hero-redesign--home .hero-redesign__chip {
     transition-duration: 350ms;
   }
+  .homepage-work-section::before {
+    inset-inline: 8vw;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-redesign--home *,
   .homepage-lab-section .lab-card,
-  .homepage-lab-section .plugin-card {
+  .homepage-lab-section .plugin-card,
+  .homepage-work-section .homepage-work-cta {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     transform: none !important;
