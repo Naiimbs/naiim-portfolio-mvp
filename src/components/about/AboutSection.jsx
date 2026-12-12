@@ -33,8 +33,8 @@ export default function AboutSection({ pageData, variant = 'full' }) {
   return (
     <section className="section-pad pt-2 homepage-about-section" id="about">
       <div className="container">
-        <div className="row g-5">
-          <div className="col-lg-7">
+        <div className="row g-5 homepage-about-layout">
+          <div className="col-lg-7" data-scroll-reveal style={{ '--scroll-reveal-delay': '70ms' }}>
             <div className="eyebrow">
               <span></span> {eyebrow}
             </div>
@@ -46,7 +46,7 @@ export default function AboutSection({ pageData, variant = 'full' }) {
             <Timeline customTimeline={customTimeline} />
           </div>
 
-          <div className="col-lg-5">
+          <div className="col-lg-5" data-scroll-reveal style={{ '--scroll-reveal-delay': '180ms' }}>
             <AboutCard customCard={customCard} />
           </div>
         </div>
