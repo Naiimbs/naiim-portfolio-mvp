@@ -77,7 +77,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
       dir={i18n.language?.slice(0, 2) === 'ar' ? 'rtl' : 'ltr'}
       aria-labelledby="hero-title"
     >
-      <div className="hero-redesign__grid" aria-hidden="true" />
+      <div className="hero-redesign__grid" data-scroll-parallax-layer="0.18" aria-hidden="true" />
       <div className="hero-redesign__wrap">
         <div className="hero-redesign__copy">
           {homepage && availabilityLabel && (
@@ -87,9 +87,9 @@ export default function HeroSection({ config = {}, homepage = false }) {
             </div>
           )}
 
-          {eyebrow && <p className="hero-redesign__eyebrow">{eyebrow}</p>}
+          {eyebrow && <p className="hero-redesign__eyebrow" data-scroll-reveal style={{ '--scroll-reveal-delay': '80ms' }}>{eyebrow}</p>}
 
-          <h1 id="hero-title" className="hero-redesign__title">
+          <h1 id="hero-title" className="hero-redesign__title" data-scroll-reveal style={{ '--scroll-reveal-delay': '150ms' }}>
             {titleLines.map((line, i) => (
               <span key={i} className={i >= accentFromLine ? 'is-accent' : ''}>
                 {line}
@@ -97,9 +97,9 @@ export default function HeroSection({ config = {}, homepage = false }) {
             ))}
           </h1>
 
-          {lead && <p className="hero-redesign__lead">{lead}</p>}
+          {lead && <p className="hero-redesign__lead" data-scroll-reveal style={{ '--scroll-reveal-delay': '230ms' }}>{lead}</p>}
 
-          <div className="hero-redesign__actions">
+          <div className="hero-redesign__actions" data-scroll-reveal style={{ '--scroll-reveal-delay': '310ms' }}>
             {primaryCta.label && (
               <a
                 className="hero-redesign__primary"
@@ -121,7 +121,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
           </div>
 
           {homepage && (
-            <ul className="hero-redesign__proof" aria-label={t('hero.proofLabel', 'Experience highlights')}>
+            <ul className="hero-redesign__proof" data-scroll-reveal style={{ '--scroll-reveal-delay': '390ms' }} aria-label={t('hero.proofLabel', 'Experience highlights')}>
               {(Array.isArray(proofItems) ? proofItems : []).map((item, index) => (
                 <li key={index}>
                   <strong>{item.title}</strong>
@@ -177,9 +177,9 @@ export default function HeroSection({ config = {}, homepage = false }) {
               <div className="hero-redesign__motion"><MotionHero /></div>
             ) : (
               <div className="hero-redesign__visual" aria-label="Portrait of Naïm Bsili">
-                <div className="hero-redesign__orbit hero-redesign__orbit--outer" aria-hidden="true" />
-                <div className="hero-redesign__orbit hero-redesign__orbit--inner" aria-hidden="true" />
-                <div className="hero-redesign__portrait-frame">
+                <div className="hero-redesign__orbit hero-redesign__orbit--outer" data-scroll-parallax-layer="0.7" aria-hidden="true" />
+                <div className="hero-redesign__orbit hero-redesign__orbit--inner" data-scroll-parallax-layer="0.42" aria-hidden="true" />
+                <div className="hero-redesign__portrait-frame" data-scroll-parallax-layer="0.24">
                   <img src={heroCutout} alt="Naïm Bsili" className="hero-redesign__portrait" />
                   <span className="hero-redesign__visual-label">
                     {visualLabelLine1}<br />
