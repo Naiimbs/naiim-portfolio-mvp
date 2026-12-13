@@ -64,6 +64,19 @@ function metadataList(lead, field) {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string').join(', ') : '';
 }
 
+function metadataFieldEntries(lead) {
+  const fields = lead.metadata?.fields;
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return [];
+  return Object.entries(fields).filter(([, value]) => value !== '' && value !== null && value !== undefined);
+}
+
+function metadataValueLabel(value) {
+  if (Array.isArray(value)) return value.join(', ');
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
 export default function AdminMarketingLeads() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -131,6 +144,15 @@ export default function AdminMarketingLeads() {
       Message: lead.message || '',
       Tags: metadataList(lead, 'lead_tags'),
       'Training topics': metadataList(lead, 'selected_topic_labels'),
+      Phone: lead.metadata?.fields?.phone || '',
+      Level: lead.metadata?.fields?.level || '',
+      'Training format': lead.metadata?.fields?.format || '',
+      Goal: lead.metadata?.fields?.goal || '',
+      'Other topic': lead.metadata?.fields?.other_topic || '',
+      Language: lead.metadata?.fields?.language || '',
+      'UTM source': lead.metadata?.fields?.utm_source || '',
+      'UTM medium': lead.metadata?.fields?.utm_medium || '',
+      'UTM campaign': lead.metadata?.fields?.utm_campaign || '',
       Source: sourceLabel(lead.source),
       'Form type': formTypeLabel(lead),
       'Form ID': lead.form_id || lead.metadata?.form_id || '',
@@ -368,6 +390,20 @@ export default function AdminMarketingLeads() {
                   <div><dt>Resource downloads</dt><dd>{selectedLead.downloads_count ?? 0}</dd></div>
                 </dl>
               </section>
+
+              {metadataFieldEntries(selectedLead).length > 0 && (
+                <section className="mb-4">
+                  <h3 className="h6 fw-bold mb-3">Submitted form data</h3>
+                  <dl className="marketing-lead-detail-list">
+                    {metadataFieldEntries(selectedLead).map(([key, value]) => (
+                      <div key={key}>
+                        <dt>{key.replace(/_/g, ' ')}</dt>
+                        <dd>{metadataValueLabel(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
 
               <section className="mb-4">
                 <h3 className="h6 fw-bold mb-2">Message</h3>
