@@ -420,7 +420,7 @@ export async function captureCvDownload({ email, marketingConsent = false } = {}
 /**
  * Fetch Marketing Leads (Admin)
  */
-export async function getMarketingLeads({ search = '', consent = 'all', status = 'all', priority = 'all', source = 'all', page = 1, pageSize = 20 } = {}) {
+export async function getMarketingLeads({ search = '', consent = 'all', status = 'all', priority = 'all', source = 'all', formType = 'all', page = 1, pageSize = 20 } = {}) {
   let leads = getLocalLeads();
   let totalCount = leads.length;
 
@@ -439,6 +439,7 @@ export async function getMarketingLeads({ search = '', consent = 'all', status =
       if (status !== 'all') query = query.eq('lead_status', status);
       if (priority !== 'all') query = query.eq('priority', priority);
       if (source !== 'all') query = query.eq('source', source);
+      if (formType !== 'all') query = query.filter('metadata->>form_variant', 'eq', formType);
 
       if (search && search.trim()) {
         const q = search.trim().replace(/[\\%_,()]/g, '\\$&');
@@ -479,6 +480,7 @@ export async function getMarketingLeads({ search = '', consent = 'all', status =
   if (status !== 'all') leads = leads.filter((lead) => (lead.lead_status || 'new') === status);
   if (priority !== 'all') leads = leads.filter((lead) => (lead.priority || 'medium') === priority);
   if (source !== 'all') leads = leads.filter((lead) => lead.source === source);
+  if (formType !== 'all') leads = leads.filter((lead) => lead.metadata?.form_variant === formType);
 
   if (search && search.trim()) {
     const q = search.trim().toLowerCase();

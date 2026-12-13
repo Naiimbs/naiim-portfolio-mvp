@@ -26,6 +26,15 @@ const SOURCE_LABELS = {
   cms_form: 'CMS form',
 };
 
+const FORM_TYPE_OPTIONS = [
+  { value: 'training_interest', label: 'Training interest' },
+  { value: 'contact', label: 'Contact' },
+  { value: 'resource_download', label: 'Resource download' },
+  { value: 'cv_download', label: 'CV download' },
+  { value: 'newsletter', label: 'Newsletter' },
+  { value: 'registration', label: 'Registration' },
+];
+
 function formatDate(value, withTime = false) {
   if (!value) return '—';
   const date = new Date(value);
@@ -85,6 +94,7 @@ export default function AdminMarketingLeads() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [formTypeFilter, setFormTypeFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -102,6 +112,7 @@ export default function AdminMarketingLeads() {
         status: statusFilter,
         priority: priorityFilter,
         source: sourceFilter,
+        formType: formTypeFilter,
         page,
         pageSize,
       });
@@ -117,7 +128,7 @@ export default function AdminMarketingLeads() {
 
   useEffect(() => {
     fetchLeads();
-  }, [search, consentFilter, statusFilter, priorityFilter, sourceFilter, page]);
+  }, [search, consentFilter, statusFilter, priorityFilter, sourceFilter, formTypeFilter, page]);
 
   useEffect(() => {
     if (!selectedLead) return undefined;
@@ -251,6 +262,12 @@ export default function AdminMarketingLeads() {
             <select className="form-select form-select-sm" aria-label="Filter by source" value={sourceFilter} onChange={(event) => resetPage(setSourceFilter, event.target.value)}>
               <option value="all">All sources</option>
               {Object.entries(SOURCE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+          <div className="col-6 col-md-4 col-xl-2">
+            <select className="form-select form-select-sm" aria-label="Filter by form type" value={formTypeFilter} onChange={(event) => resetPage(setFormTypeFilter, event.target.value)}>
+              <option value="all">All form types</option>
+              {FORM_TYPE_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </div>
           <div className="col-6 col-md-4 col-xl-2">
