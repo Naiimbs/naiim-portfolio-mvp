@@ -86,7 +86,8 @@ const COPY = {
     sameTeam: 'Worked on the same team',
     managedDirectly: 'Managed Naiim directly',
     previous: 'Previous recommendation',
-    next: 'Next recommendation'
+    next: 'Next recommendation',
+    swipeHint: 'Swipe or use the arrows to browse'
   },
   fr: {
     eyebrow: 'Quelques mots de celles et ceux',
@@ -103,7 +104,8 @@ const COPY = {
     sameTeam: 'A travaillé dans la même équipe',
     managedDirectly: 'A dirigé directement le travail de Naiim',
     previous: 'Recommandation précédente',
-    next: 'Recommandation suivante'
+    next: 'Recommandation suivante',
+    swipeHint: 'Faites glisser ou utilisez les flèches'
   },
   ar: {
     eyebrow: 'كلمات من أشخاص شاركتهم العمل',
@@ -120,7 +122,8 @@ const COPY = {
     sameTeam: 'عملنا ضمن الفريق نفسه',
     managedDirectly: 'كان مسؤولًا عن عملي مباشرةً',
     previous: 'التوصية السابقة',
-    next: 'التوصية التالية'
+    next: 'التوصية التالية',
+    swipeHint: 'اسحب أو استخدم السهمين للتنقل'
   }
 };
 
@@ -160,6 +163,9 @@ export default function HomeRecommendationsSection({ config = {} }) {
   const [isDragging, setIsDragging] = useState(false);
   const touchStartX = useRef(null);
   const carouselRef = useRef(null);
+  const dialogRef = useRef(null);
+  const dialogCloseRef = useRef(null);
+  const dialogOpenerRef = useRef(null);
   const safeFeaturedIndex = recommendations.length ? featuredIndex % recommendations.length : 0;
   const featuredRecommendation = recommendations[safeFeaturedIndex];
   const sideCount = Math.min(2, Math.floor((recommendations.length - 1) / 2));
@@ -175,6 +181,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
   useEffect(() => {
     if (active || isCarouselPaused || recommendations.length < 2) return undefined;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (window.matchMedia?.('(max-width: 767.98px)').matches) return undefined;
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -189,13 +196,27 @@ export default function HomeRecommendationsSection({ config = {} }) {
     if (!active) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    dialogCloseRef.current?.focus();
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setActive(null);
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      dialogOpenerRef.current?.focus();
     };
   }, [active]);
 
@@ -222,7 +243,16 @@ export default function HomeRecommendationsSection({ config = {} }) {
               <small>{role}</small>
             </span>
           </div>
-          <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
+          <button
+            type="button"
+            className="recommendation-open"
+            onClick={(event) => {
+              dialogOpenerRef.current = event.currentTarget;
+              setActive(item);
+            }}
+            aria-label={`${copy.read}: ${name}`}
+            disabled={!isFeature}
+          >
             <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
           </button>
         </div>
@@ -301,6 +331,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
             setIsCarouselPaused(false);
           }}
         >
+          <p className="recommendations-swipe-hint"><i className="bi bi-arrow-left-right" aria-hidden="true" />{copy.swipeHint}</p>
           <div
             className="recommendations-orbit-scene"
             style={{ '--orbit-rotation': `${-(safeFeaturedIndex * 360 / recommendations.length)}deg` }}
@@ -337,7 +368,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
         <div className="recommendation-dialog-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setActive(null);
         }}>
-          <section className="recommendation-dialog" role="dialog" aria-modal="true" aria-labelledby="recommendation-dialog-title">
+          <section ref={dialogRef} className="recommendation-dialog" role="dialog" aria-modal="true" aria-labelledby="recommendation-dialog-title">
             <header className="recommendation-dialog-header">
               <div className="recommendation-dialog-person">
                 <span className="recommendation-avatar is-large">{active.initials || getInitials(active.name)}</span>
@@ -346,7 +377,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
                   <small>{[active.role, active.company].filter(Boolean).join(' · ')}</small>
                 </span>
               </div>
-              <button type="button" className="recommendation-dialog-close" onClick={() => setActive(null)} aria-label={copy.close}>
+              <button ref={dialogCloseRef} type="button" className="recommendation-dialog-close" onClick={() => setActive(null)} aria-label={copy.close}>
                 <i className="bi bi-x-lg" />
               </button>
             </header>
