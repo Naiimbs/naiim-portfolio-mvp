@@ -43,6 +43,22 @@ function sourceLabel(value) {
   return SOURCE_LABELS[value] || value || '—';
 }
 
+function formTypeLabel(lead) {
+  const variant = lead.metadata?.form_variant || '';
+  const formId = lead.form_id || lead.metadata?.form_id || '';
+  const source = lead.source || '';
+  const key = `${variant} ${formId} ${source}`.toLowerCase();
+
+  if (variant === 'training_interest' || key.includes('training')) return 'Training interest';
+  if (source === 'contact_form' || key.includes('contact')) return 'Contact';
+  if (source === 'resource_download' || variant === 'resource_download' || key.includes('resource')) return 'Resource download';
+  if (source === 'cv_download' || key.includes('cv')) return 'CV download';
+  if (variant === 'newsletter' || key.includes('newsletter')) return 'Newsletter';
+  if (variant === 'registration' || key.includes('registration')) return 'Registration';
+  if (formId || lead.metadata?.form_title) return lead.metadata?.form_title || 'CMS form';
+  return sourceLabel(source);
+}
+
 function metadataList(lead, field) {
   const value = lead.metadata?.fields?.[field];
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string').join(', ') : '';
@@ -116,6 +132,7 @@ export default function AdminMarketingLeads() {
       Tags: metadataList(lead, 'lead_tags'),
       'Training topics': metadataList(lead, 'selected_topic_labels'),
       Source: sourceLabel(lead.source),
+      'Form type': formTypeLabel(lead),
       'Form ID': lead.form_id || lead.metadata?.form_id || '',
       Status: statusLabel(lead.lead_status),
       Priority: lead.priority || 'medium',
@@ -237,6 +254,7 @@ export default function AdminMarketingLeads() {
                 <th className="py-3">Tags / interests</th>
                 <th className="py-3">Company / Role</th>
                 <th className="py-3">Source</th>
+                <th className="py-3">Form type</th>
                 <th className="py-3">Status</th>
                 <th className="py-3">Priority</th>
                 <th className="py-3 text-center">Consent</th>
@@ -247,9 +265,9 @@ export default function AdminMarketingLeads() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="11" className="text-center py-5"><span className="spinner-border spinner-border-sm text-primary me-2" role="status" /><span className="text-muted">Loading marketing leads…</span></td></tr>
+                <tr><td colSpan="12" className="text-center py-5"><span className="spinner-border spinner-border-sm text-primary me-2" role="status" /><span className="text-muted">Loading marketing leads…</span></td></tr>
               ) : leads.length === 0 ? (
-                <tr><td colSpan="11" className="text-center py-5 text-muted"><i className="bi bi-inbox fs-3 d-block mb-2" aria-hidden="true"></i>No marketing leads found for these filters.</td></tr>
+                <tr><td colSpan="12" className="text-center py-5 text-muted"><i className="bi bi-inbox fs-3 d-block mb-2" aria-hidden="true"></i>No marketing leads found for these filters.</td></tr>
               ) : leads.map((lead) => (
                 <tr key={lead.id}>
                   <td className="px-3">
@@ -265,6 +283,7 @@ export default function AdminMarketingLeads() {
                   </td>
                   <td><div className="text-dark">{lead.company || '—'}</div><div className="text-muted small">{lead.role || ''}</div></td>
                   <td><span className="badge bg-light text-dark border">{sourceLabel(lead.source)}</span></td>
+                  <td><span className="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{formTypeLabel(lead)}</span></td>
                   <td><span className={`lead-status-badge status-${lead.lead_status || 'new'}`}>{statusLabel(lead.lead_status)}</span></td>
                   <td><span className={`lead-priority-badge priority-${lead.priority || 'medium'}`}>{lead.priority || 'medium'}</span></td>
                   <td className="text-center">
@@ -307,6 +326,7 @@ export default function AdminMarketingLeads() {
                 <span className={`lead-status-badge status-${selectedLead.lead_status || 'new'}`}>{statusLabel(selectedLead.lead_status)}</span>
                 <span className={`lead-priority-badge priority-${selectedLead.priority || 'medium'}`}>{selectedLead.priority || 'medium'} priority</span>
                 <span className="badge bg-light text-dark border">{sourceLabel(selectedLead.source)}</span>
+                <span className="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{formTypeLabel(selectedLead)}</span>
               </div>
 
               <section className="mb-4">
@@ -340,6 +360,7 @@ export default function AdminMarketingLeads() {
                   <div><dt>Training topics</dt><dd>{metadataList(selectedLead, 'selected_topic_labels') || '—'}</dd></div>
                   <div><dt>Training follow-up</dt><dd>{selectedLead.metadata?.form_variant === 'training_interest' ? (selectedLead.metadata?.fields?.contact_consent === true ? 'Allowed' : 'Not allowed') : '—'}</dd></div>
                   <div><dt>Source</dt><dd>{sourceLabel(selectedLead.source)}</dd></div>
+                  <div><dt>Form type</dt><dd>{formTypeLabel(selectedLead)}</dd></div>
                   <div><dt>Form ID</dt><dd><code>{selectedLead.form_id || selectedLead.metadata?.form_id || '—'}</code></dd></div>
                   <div><dt>Marketing consent</dt><dd>{selectedLead.marketing_consent ? 'Granted' : 'Not granted'}{selectedLead.consent_at ? ` · ${formatDate(selectedLead.consent_at, true)}` : ''}</dd></div>
                   <div><dt>First interaction</dt><dd>{formatDate(selectedLead.first_seen_at || selectedLead.created_at, true)}</dd></div>
