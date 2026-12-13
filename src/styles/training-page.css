@@ -146,3 +146,16 @@ html[dir="rtl"] .training-hero h1, html[dir="rtl"] .training-section-heading, ht
     padding-top: 15.5rem;
   }
 }
+
+
+/* Keep the opening portrait fully clear of the fixed header bar */
+.training-hero::after {
+  top: 76px;
+  height: calc(clamp(260px, 37vw, 440px) - 76px);
+}
+@media (max-width: 767.98px) {
+  .training-hero::after {
+    top: 64px;
+    height: 186px;
+  }
+}
