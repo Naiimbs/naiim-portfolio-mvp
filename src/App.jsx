@@ -17,6 +17,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 const ResourceDetailPage = lazy(() => import('./pages/ResourceDetailPage'));
 const CmsDynamicPage = lazy(() => import('./pages/CmsDynamicPage'));
 
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="/fr/blog" element={<LocalizedPublicRoute><BlogPage /></LocalizedPublicRoute>} />
           <Route path="/fr/blog/:slug" element={<LocalizedPublicRoute><BlogPostPage /></LocalizedPublicRoute>} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/p/:slug" element={<CmsDynamicPage />} />
 

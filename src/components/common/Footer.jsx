@@ -110,6 +110,9 @@ export default function Footer() {
         </Link>
         <div className="footer-links">
           {displayNavItems.map((item) => renderFooterLink(item))}
+          <Link to="/contact">
+            {t('nav.letsTalk', "Let's talk")} <i className="bi bi-arrow-up-right ms-1" aria-hidden="true" />
+          </Link>
           <button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => window.dispatchEvent(new Event('open-cv-download'))}>
             {t('nav.downloadCv', 'Download CV')}
           </button>

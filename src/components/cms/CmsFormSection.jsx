@@ -60,7 +60,7 @@ export default function CmsFormSection({ config = {} }) {
         formTitle: config.title || 'CMS Form',
         variant: config.variant || 'custom',
         values,
-        marketingConsent: Boolean(config.marketingConsent),
+        marketingConsent: Boolean(config.marketingConsent) || Boolean(values.marketing_consent),
       });
       if (config.variant === 'resource_download' && config.downloadUrl) {
         const link = document.createElement('a');

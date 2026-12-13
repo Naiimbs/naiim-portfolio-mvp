@@ -1099,6 +1099,57 @@ html[lang="fr"] .hero h1 {
   padding: 45px 0;
   background: #f4f5f1;
 }
+.contact-page {
+  min-height: 70vh;
+  background: linear-gradient(180deg, #fbfcfa 0%, #f1f6f3 100%);
+}
+.contact-page__intro {
+  text-align: center;
+}
+.contact-page__intro .container {
+  max-width: 760px;
+}
+.contact-page__intro h1 {
+  margin: 14px auto 12px;
+  color: var(--ink);
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
+  letter-spacing: -0.065em;
+  line-height: .98;
+}
+.contact-page__intro p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.contact-page .cms-section-form {
+  padding-top: 28px;
+}
+.contact-page .cms-section-form > .container {
+  max-width: 760px;
+}
+.contact-page .cms-section-form .card {
+  border: 1px solid rgba(8, 127, 102, .12) !important;
+  box-shadow: 0 24px 70px rgba(16, 36, 42, .09) !important;
+}
+.contact-page .cms-section-form .form-control,
+.contact-page .cms-section-form select {
+  min-height: 48px;
+  border-color: #d8e4df;
+}
+.contact-page .cms-section-form textarea.form-control {
+  min-height: 140px;
+}
+.contact-page .cms-section-form .form-control:focus,
+.contact-page .cms-section-form select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 .2rem rgba(8, 127, 102, .12);
+}
+.contact-page .cms-section-form .form-check-input:checked {
+  background-color: var(--green);
+  border-color: var(--green);
+}
 .contact-box {
   border-radius: 25px;
   padding: 45px 50px;
@@ -3346,13 +3397,13 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   color: #fff;
 }
 .hero-redesign__primary:hover { transform: translateY(-2px); background: #075b4b; color: #fff; }
-.hero-redesign__primary span { font-size: 1.25rem; line-height: 1; }
+.hero-redesign__primary i { font-size: 1.05rem; line-height: 1; }
 .hero-redesign__secondary {
   border-bottom: 2px solid var(--hero-line);
   color: var(--hero-ink);
 }
 .hero-redesign__secondary:hover { border-color: var(--hero-brand); color: var(--hero-brand); }
-.hero-redesign__secondary span { font-size: 1.1rem; }
+.hero-redesign__secondary i { font-size: 1rem; }
 .hero-redesign__primary:focus-visible,
 .hero-redesign__secondary:focus-visible,
 .hero-redesign__mode-toggle button:focus-visible {
@@ -5118,7 +5169,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   outline: 3px solid var(--hero-brand);
   outline-offset: 3px;
 }
-.hero-redesign__intent-options button span {
+.hero-redesign__intent-options button i {
   flex: 0 0 auto;
   color: var(--hero-brand);
   font-size: 1rem;
