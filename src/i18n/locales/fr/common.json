@@ -478,7 +478,16 @@
     "unavailable": "Les projets sélectionnés sont momentanément indisponibles.",
     "empty": "Aucun projet publié pour l’instant.",
     "loadError": "Impossible de charger les projets pour le moment. Veuillez réessayer sous peu.",
-    "readCaseStudy": "Voir l'étude de cas"
+    "readCaseStudy": "Voir l'étude de cas",
+    "interfaceAi": "Workflow IA",
+    "interfaceDesign": "Système d’interface",
+    "interfacePlatform": "Système produit",
+    "interfaceRequests": "demandes",
+    "interfaceProcessed": "Traitées",
+    "interfaceStates": "états",
+    "interfaceReady": "Prêt à livrer",
+    "interfaceProgress": "progression",
+    "interfaceActive": "Projet actif"
   },
   "caseStudy": {
     "myRole": "MON RÔLE",

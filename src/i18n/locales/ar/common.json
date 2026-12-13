@@ -478,7 +478,16 @@
     "unavailable": "الأعمال المختارة غير متاحة مؤقتًا.",
     "empty": "لا توجد أعمال منشورة بعد.",
     "loadError": "تعذّر تحميل الأعمال الآن. يرجى المحاولة بعد قليل.",
-    "readCaseStudy": "قراءة دراسة الحالة"
+    "readCaseStudy": "قراءة دراسة الحالة",
+    "interfaceAi": "سير عمل بالذكاء الاصطناعي",
+    "interfaceDesign": "نظام الواجهة",
+    "interfacePlatform": "نظام المنتج",
+    "interfaceRequests": "طلبًا",
+    "interfaceProcessed": "تمت المعالجة",
+    "interfaceStates": "حالات",
+    "interfaceReady": "جاهز للإطلاق",
+    "interfaceProgress": "التقدم",
+    "interfaceActive": "مشروع نشط"
   },
   "caseStudy": {
     "myRole": "دوري",

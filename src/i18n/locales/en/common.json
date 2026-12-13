@@ -478,7 +478,16 @@
     "unavailable": "Selected work is temporarily unavailable.",
     "empty": "No published work items yet.",
     "loadError": "Unable to load the work registry right now. Please try again shortly.",
-    "readCaseStudy": "Read case study"
+    "readCaseStudy": "Read case study",
+    "interfaceAi": "AI workflow",
+    "interfaceDesign": "Interface system",
+    "interfacePlatform": "Product system",
+    "interfaceRequests": "requests",
+    "interfaceProcessed": "Processed",
+    "interfaceStates": "states",
+    "interfaceReady": "Ready to ship",
+    "interfaceProgress": "progress",
+    "interfaceActive": "Active project"
   },
   "caseStudy": {
     "myRole": "MY ROLE",

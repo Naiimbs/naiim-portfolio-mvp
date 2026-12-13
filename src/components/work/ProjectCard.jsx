@@ -43,6 +43,7 @@ export default function ProjectCard({ project, variant = 'catalog' }) {
   const libraryImage = heroImage || project.presentation?.heroImage || project.image || project.screenshot || null;
   const libraryLogo = displayLogoMark?.image || displayLogoMark?.src || displayLogoMark?.url || null;
   const route = public_route || `/work/${slug}`;
+  const previewType = getPreviewType({ displayTitle, displayDescription, displayTags, displayRoles });
 
   return (
       <article className={`project-card${variant === 'story' ? ' project-card--story' : ''}`}>
@@ -56,6 +57,7 @@ export default function ProjectCard({ project, variant = 'catalog' }) {
             {displayLogoMark?.letter || displayTitle.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
           </span>
         )}
+        {variant === 'story' && <InterfacePreview type={previewType} t={t} />}
         {displayBadge && <span className="project-badge">{displayBadge}</span>}
       </div>
       <div className="project-body">
@@ -91,5 +93,45 @@ export default function ProjectCard({ project, variant = 'catalog' }) {
         </Link>
       </div>
     </article>
+  );
+}
+
+function getPreviewType({ displayTitle, displayDescription, displayTags, displayRoles }) {
+  const source = [displayTitle, displayDescription, ...(displayTags || []), ...(displayRoles || [])]
+    .join(' ')
+    .toLowerCase();
+  if (/\b(ai|agent|llm|rag|automation|copilot|assistant|intelligen)/.test(source)) return 'ai';
+  if (/\b(system|design|ux|ui|brand|interface|experience|website|web)/.test(source)) return 'design';
+  return 'platform';
+}
+
+function InterfacePreview({ type, t }) {
+  const labels = {
+    ai: t('work.interfaceAi', 'AI workflow'),
+    design: t('work.interfaceDesign', 'Interface system'),
+    platform: t('work.interfacePlatform', 'Product system')
+  };
+  const typeCopy = {
+    ai: { metric: '128', unit: t('work.interfaceRequests', 'requests'), status: t('work.interfaceProcessed', 'Processed') },
+    design: { metric: '04', unit: t('work.interfaceStates', 'states'), status: t('work.interfaceReady', 'Ready to ship') },
+    platform: { metric: '62%', unit: t('work.interfaceProgress', 'progress'), status: t('work.interfaceActive', 'Active project') }
+  }[type];
+
+  return (
+    <div className={`project-interface-preview project-interface-preview--${type}`} aria-hidden="true">
+      <div className="project-interface-preview__topline">
+        <span className="project-interface-preview__signal" />
+        <span>{labels[type]}</span>
+        <span className="project-interface-preview__dots">•••</span>
+      </div>
+      <div className="project-interface-preview__body">
+        <strong>{typeCopy.metric}</strong>
+        <span>{typeCopy.unit}</span>
+      </div>
+      <div className="project-interface-preview__status">
+        <span>{typeCopy.status}</span>
+        <i className="bi bi-arrow-up-right" />
+      </div>
+    </div>
   );
 }
