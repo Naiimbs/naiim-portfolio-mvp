@@ -178,7 +178,9 @@ export default function AdminMarketingLeads() {
                         ))}
                       </div>
                       <div className="small text-muted mt-1">
-                        {(Array.isArray(lead.metadata?.fields?.selected_topic_labels) ? lead.metadata.fields.selected_topic_labels : []).join(
+                        {(Array.isArray(lead.metadata?.fields?.selected_topic_labels) ? lead.metadata.fields.selected_topic_labels : []).join(', ')}
+                      </div>
+                    </td>
                     <td className="text-center">
                       {lead.marketing_consent ? (
                         <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">
