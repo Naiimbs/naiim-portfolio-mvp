@@ -14,41 +14,13 @@
     "title": "Qu’aimeriez-vous apprendre ?",
     "description": "Choisissez un ou plusieurs sujets. Vos réponses aideront à construire les prochaines sessions.",
     "items": [
-      {
-        "id": "vibe-coding",
-        "title": "Vibe Coding & développement d’applications avec l’IA",
-        "description": "Transformer des idées en sites et applications fonctionnels avec l’aide de l’IA."
-      },
-      {
-        "id": "ux-ui",
-        "title": "UX/UI Design & Product Thinking",
-        "description": "Concevoir des expériences numériques, des interfaces et des parcours utiles."
-      },
-      {
-        "id": "ai-video",
-        "title": "Génération vidéo avec l’IA",
-        "description": "Découvrir les outils d’IA pour créer et monter des contenus vidéo."
-      },
-      {
-        "id": "ai-social-content",
-        "title": "Contenu social media avec l’IA",
-        "description": "Passer d’une idée à des publications, visuels et vidéos courtes."
-      },
-      {
-        "id": "claude",
-        "title": "Claude & usages pratiques de l’IA",
-        "description": "Utiliser Claude pour la recherche, l’analyse, la rédaction, la planification et la création."
-      },
-      {
-        "id": "ai-workflows",
-        "title": "Workflows IA & automatisation",
-        "description": "Connecter des outils et automatiser les tâches répétitives."
-      },
-      {
-        "id": "other",
-        "title": "Un autre sujet",
-        "description": "Proposer une compétence ou un sujet à explorer."
-      }
+      {"id": "vibe-coding", "title": "Vibe Coding & développement d’applications avec l’IA", "description": "Transformer des idées en sites et applications fonctionnels avec l’aide de l’IA."},
+      {"id": "ux-ui", "title": "UX/UI Design & Product Thinking", "description": "Concevoir des expériences numériques, des interfaces et des parcours utiles."},
+      {"id": "ai-video", "title": "Génération vidéo avec l’IA", "description": "Découvrir les outils d’IA pour créer et monter des contenus vidéo."},
+      {"id": "ai-social-content", "title": "Contenu social media avec l’IA", "description": "Passer d’une idée à des publications, visuels et vidéos courtes."},
+      {"id": "claude", "title": "Claude & usages pratiques de l’IA", "description": "Utiliser Claude pour la recherche, l’analyse, la rédaction, la planification et la création."},
+      {"id": "ai-workflows", "title": "Workflows IA & automatisation", "description": "Connecter des outils et automatiser les tâches répétitives."},
+      {"id": "other", "title": "Un autre sujet", "description": "Proposer une compétence ou un sujet à explorer."}
     ]
   },
   "form": {
@@ -56,31 +28,13 @@
     "description": "Il s’agit d’une manifestation d’intérêt, pas d’une inscription définitive. Aucun paiement ni engagement à ce stade.",
     "name": "Nom complet",
     "email": "Adresse e-mail",
-    "phone": "Téléphone (facultatif)",
+    "phone": "Téléphone",
     "role": "Quelle est votre situation ?",
-    "roleOptions": [
-      "Étudiant(e)",
-      "Salarié(e)",
-      "Freelance",
-      "Entrepreneur / dirigeant",
-      "Entreprise / organisation",
-      "Autre"
-    ],
+    "roleOptions": ["Étudiant(e)", "Salarié(e)", "Freelance", "Entrepreneur / dirigeant", "Entreprise / organisation", "Autre"],
     "level": "Votre niveau actuel",
-    "levelOptions": [
-      "Débutant",
-      "Quelques notions",
-      "Utilisateur régulier",
-      "Avancé"
-    ],
+    "levelOptions": ["Débutant", "Quelques notions", "Utilisateur régulier", "Avancé"],
     "format": "Format d’apprentissage préféré",
-    "formatOptions": [
-      "En ligne en direct",
-      "En présentiel",
-      "Ateliers pratiques courts",
-      "Enregistré, à votre rythme",
-      "Pas de préférence pour le moment"
-    ],
+    "formatOptions": ["En ligne en direct", "En présentiel", "Ateliers pratiques courts", "Enregistré, à votre rythme", "Pas de préférence pour le moment"],
     "goal": "Qu’aimeriez-vous accomplir ? (facultatif)",
     "other": "Autre sujet (facultatif)",
     "contactConsent": "J’accepte d’être contacté(e) au sujet des formations sélectionnées.",
