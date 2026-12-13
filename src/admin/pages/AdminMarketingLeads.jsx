@@ -40,6 +40,8 @@ export default function AdminMarketingLeads() {
       Name: l.name,
       Role: l.role || '',
       Company: l.company || '',
+      Tags: Array.isArray(l.metadata?.fields?.lead_tags) ? l.metadata.fields.lead_tags.join(' | ') : '',
+      'Training topics': Array.isArray(l.metadata?.fields?.selected_topic_labels) ? l.metadata.fields.selected_topic_labels.join(' | ') : '',
       'Marketing Consent': l.marketing_consent ? 'YES' : 'NO',
       'Consent Date': l.consent_at ? new Date(l.consent_at).toLocaleDateString() : '',
       'Total Downloads': l.downloads_count || 1,
@@ -134,6 +136,7 @@ export default function AdminMarketingLeads() {
               <tr>
                 <th className="py-3 px-3">Lead / Contact</th>
                 <th className="py-3">Role &amp; Company</th>
+                <th className="py-3">Tags / Interests</th>
                 <th className="py-3 text-center">Consent</th>
                 <th className="py-3 text-center">Downloads</th>
                 <th className="py-3">First Seen</th>
@@ -143,14 +146,14 @@ export default function AdminMarketingLeads() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     <div className="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
                     <span className="text-muted">Loading marketing leads...</span>
                   </td>
                 </tr>
               ) : leads.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5 text-muted">
+                  <td colSpan="7" className="text-center py-5 text-muted">
                     <i className="bi bi-inbox fs-3 d-block mb-2"></i>
                     No marketing leads found matching current filter.
                   </td>
@@ -168,6 +171,14 @@ export default function AdminMarketingLeads() {
                       <div className="text-dark">{lead.role || '—'}</div>
                       <div className="text-muted small">{lead.company || '—'}</div>
                     </td>
+                    <td style={{ minWidth: 190 }}>
+                      <div className="d-flex flex-wrap gap-1">
+                        {(Array.isArray(lead.metadata?.fields?.lead_tags) ? lead.metadata.fields.lead_tags : []).map((tag) => (
+                          <span key={tag} className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{tag}</span>
+                        ))}
+                      </div>
+                      <div className="small text-muted mt-1">
+                        {(Array.isArray(lead.metadata?.fields?.selected_topic_labels) ? lead.metadata.fields.selected_topic_labels : []).join(
                     <td className="text-center">
                       {lead.marketing_consent ? (
                         <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">
