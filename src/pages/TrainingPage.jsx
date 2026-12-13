@@ -24,7 +24,7 @@ export default function TrainingPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    if (!values.name.trim() || !values.email.trim() || !values.contact_consent || selectedTopics.length === 0) {
+    if (!values.name.trim() || !values.email.trim() || !values.phone.trim() || !values.contact_consent || selectedTopics.length === 0) {
       setError(t('form.validation'));
       return;
     }
@@ -131,7 +131,7 @@ export default function TrainingPage() {
                 <div className="training-form-grid">
                   <label className="training-control"><span>{t('form.name')} *</span><input autoComplete="name" value={values.name} onChange={(e) => update('name', e.target.value)} required /></label>
                   <label className="training-control"><span>{t('form.email')} *</span><input type="email" autoComplete="email" value={values.email} onChange={(e) => update('email', e.target.value)} required /></label>
-                  <label className="training-control"><span>{t('form.phone')}</span><input type="tel" autoComplete="tel" value={values.phone} onChange={(e) => update('phone', e.target.value)} /></label>
+                  <label className="training-control"><span>{t('form.phone')} *</span><input type="tel" autoComplete="tel" value={values.phone} onChange={(e) => update('phone', e.target.value)} required /></label>
                   <label className="training-control"><span>{t('form.role')}</span><select value={values.role} onChange={(e) => update('role', e.target.value)}><option value="">—</option>{selectOptions('role').map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
                   <label className="training-control"><span>{t('form.level')}</span><select value={values.level} onChange={(e) => update('level', e.target.value)}><option value="">—</option>{selectOptions('level').map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
                   <label className="training-control"><span>{t('form.format')}</span><select value={values.format} onChange={(e) => update('format', e.target.value)}><option value="">—</option>{selectOptions('format').map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
