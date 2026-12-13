@@ -77,6 +77,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
       dir={i18n.language?.slice(0, 2) === 'ar' ? 'rtl' : 'ltr'}
       aria-labelledby="hero-title"
     >
+      <div className="hero-redesign__ambient" data-scroll-parallax-layer="0.28" aria-hidden="true" />
       <div className="hero-redesign__grid" data-scroll-parallax-layer="0.18" aria-hidden="true" />
       <div className="hero-redesign__wrap">
         <div className="hero-redesign__copy">
@@ -119,6 +120,19 @@ export default function HeroSection({ config = {}, homepage = false }) {
               </a>
             )}
           </div>
+
+          {homepage && (
+            <div className="hero-redesign__intent" data-scroll-reveal style={{ '--scroll-reveal-delay': '350ms' }}>
+              <p id="hero-intent-prompt" className="hero-redesign__intent-prompt">
+                {t('hero.intentPrompt', 'What brings you here?')}
+              </p>
+              <div className="hero-redesign__intent-options" role="group" aria-labelledby="hero-intent-prompt">
+                <a href="#work">{t('hero.intentProjects', 'Explore projects')} <span aria-hidden="true">↘</span></a>
+                <a href="#lab">{t('hero.intentAi', 'AI & experiments')} <span aria-hidden="true">↘</span></a>
+                <a href="#contact">{t('hero.intentCollaboration', 'Work together')} <span aria-hidden="true">↘</span></a>
+              </div>
+            </div>
+          )}
 
           {homepage && (
             <ul className="hero-redesign__proof" data-scroll-reveal style={{ '--scroll-reveal-delay': '390ms' }} aria-label={t('hero.proofLabel', 'Experience highlights')}>
