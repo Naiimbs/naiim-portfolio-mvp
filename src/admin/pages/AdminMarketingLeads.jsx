@@ -42,7 +42,8 @@ export default function AdminMarketingLeads() {
       Company: l.company || '',
       Tags: Array.isArray(l.metadata?.fields?.lead_tags) ? l.metadata.fields.lead_tags.join(' | ') : '',
       'Training topics': Array.isArray(l.metadata?.fields?.selected_topic_labels) ? l.metadata.fields.selected_topic_labels.join(' | ') : '',
-      'Marketing Consent': l.marketing_consent ? 'YES' : 'NO',
+      'Training Contact Consent': l.metadata?.form_variant === 'training_interest' ? (l.metadata?.fields?.contact_consent ? 'YES' : 'NO') : '',
+      'Marketing Updates Consent': l.marketing_consent ? 'YES' : 'NO',
       'Consent Date': l.consent_at ? new Date(l.consent_at).toLocaleDateString() : '',
       'Total Downloads': l.downloads_count || 1,
       'First Seen': new Date(l.first_seen_at || l.created_at).toLocaleDateString(),
@@ -115,8 +116,8 @@ export default function AdminMarketingLeads() {
               }}
             >
               <option value="all">All Consent Statuses</option>
-              <option value="granted">Marketing Consent Granted</option>
-              <option value="denied">No Consent (Download Only)</option>
+              <option value="granted">Marketing Updates Allowed</option>
+              <option value="denied">Marketing Updates Not Allowed</option>
             </select>
           </div>
 
@@ -182,14 +183,19 @@ export default function AdminMarketingLeads() {
                       </div>
                     </td>
                     <td className="text-center">
+                      {lead.metadata?.form_variant === 'training_interest' && (
+                        <div className="mb-1">
+                          {lead.metadata?.fields?.contact_consent === true ? (
+                            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">Training follow-up allowed</span>
+                          ) : (
+                            <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">No training follow-up</span>
+                          )}
+                        </div>
+                      )}
                       {lead.marketing_consent ? (
-                        <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">
-                          <i className="bi bi-check2 me-1"></i> Subscribed
-                        </span>
+                        <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">Marketing updates allowed</span>
                       ) : (
-                        <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">
-                          Download Only
-                        </span>
+                        <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">No marketing updates</span>
                       )}
                     </td>
                     <td className="text-center font-monospace fw-bold text-primary">
