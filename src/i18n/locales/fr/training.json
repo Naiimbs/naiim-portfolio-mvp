@@ -1,0 +1,100 @@
+{
+  "seo": {
+    "title": "Formations & ateliers",
+    "description": "Des formations pratiques en UX/UI, développement assisté par l’IA, IA générative et automatisation."
+  },
+  "hero": {
+    "eyebrow": "APPRENDRE · EXPÉRIMENTER · CONSTRUIRE",
+    "title": "Une expérience réelle. Un apprentissage pratique.",
+    "lead": "Après plusieurs années dans le design numérique, l’UX/UI et le développement de produits, avec des expériences professionnelles en Tunisie et en Arabie saoudite, je souhaite partager avec vous ce que j’ai appris et ce que je continue d’explorer.",
+    "body": "Découvrez les thèmes de formation envisagés, indiquez ce que vous souhaitez apprendre et soyez parmi les premiers informés des prochaines sessions et des surprises réservées aux premiers inscrits.",
+    "cta": "Partager vos intérêts"
+  },
+  "topics": {
+    "title": "Qu’aimeriez-vous apprendre ?",
+    "description": "Choisissez un ou plusieurs sujets. Vos réponses aideront à construire les prochaines sessions.",
+    "items": [
+      {
+        "id": "vibe-coding",
+        "title": "Vibe Coding & développement d’applications avec l’IA",
+        "description": "Transformer des idées en sites et applications fonctionnels avec l’aide de l’IA."
+      },
+      {
+        "id": "ux-ui",
+        "title": "UX/UI Design & Product Thinking",
+        "description": "Concevoir des expériences numériques, des interfaces et des parcours utiles."
+      },
+      {
+        "id": "ai-video",
+        "title": "Génération vidéo avec l’IA",
+        "description": "Découvrir les outils d’IA pour créer et monter des contenus vidéo."
+      },
+      {
+        "id": "ai-social-content",
+        "title": "Contenu social media avec l’IA",
+        "description": "Passer d’une idée à des publications, visuels et vidéos courtes."
+      },
+      {
+        "id": "claude",
+        "title": "Claude & usages pratiques de l’IA",
+        "description": "Utiliser Claude pour la recherche, l’analyse, la rédaction, la planification et la création."
+      },
+      {
+        "id": "ai-workflows",
+        "title": "Workflows IA & automatisation",
+        "description": "Connecter des outils et automatiser les tâches répétitives."
+      },
+      {
+        "id": "other",
+        "title": "Un autre sujet",
+        "description": "Proposer une compétence ou un sujet à explorer."
+      }
+    ]
+  },
+  "form": {
+    "title": "Dites-moi ce qui vous intéresse",
+    "description": "Il s’agit d’une manifestation d’intérêt, pas d’une inscription définitive. Aucun paiement ni engagement à ce stade.",
+    "name": "Nom complet",
+    "email": "Adresse e-mail",
+    "phone": "Téléphone (facultatif)",
+    "role": "Quelle est votre situation ?",
+    "roleOptions": [
+      "Étudiant(e)",
+      "Salarié(e)",
+      "Freelance",
+      "Entrepreneur / dirigeant",
+      "Entreprise / organisation",
+      "Autre"
+    ],
+    "level": "Votre niveau actuel",
+    "levelOptions": [
+      "Débutant",
+      "Quelques notions",
+      "Utilisateur régulier",
+      "Avancé"
+    ],
+    "format": "Format d’apprentissage préféré",
+    "formatOptions": [
+      "En ligne en direct",
+      "En présentiel",
+      "Ateliers pratiques courts",
+      "Enregistré, à votre rythme",
+      "Pas de préférence pour le moment"
+    ],
+    "goal": "Qu’aimeriez-vous accomplir ? (facultatif)",
+    "other": "Autre sujet (facultatif)",
+    "contactConsent": "J’accepte d’être contacté(e) au sujet des formations sélectionnées.",
+    "updatesConsent": "Je souhaite également recevoir occasionnellement des actualités sur les prochaines formations (facultatif).",
+    "submit": "Envoyer ma demande",
+    "submitting": "Envoi…",
+    "successTitle": "Merci pour votre intérêt !",
+    "success": "Votre réponse a bien été reçue. Je partagerai les prochaines informations lorsque les sessions se préciseront. Les surprises réservées aux premiers inscrits seront bientôt dévoilées.",
+    "validation": "Veuillez remplir les champs obligatoires et choisir au moins un sujet.",
+    "error": "Votre réponse n’a pas pu être envoyée. Veuillez réessayer.",
+    "privacy": "Vos coordonnées seront utilisées uniquement pour donner suite à votre intérêt pour ces formations. Vous pouvez demander leur mise à jour ou leur suppression à tout moment."
+  },
+  "closing": {
+    "title": "Votre expérience peut commencer ici.",
+    "body": "Dites-moi ce que vous souhaitez apprendre. Vos réponses aideront à concevoir des ateliers pratiques autour de besoins réels."
+  }
+}
