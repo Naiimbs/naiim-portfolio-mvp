@@ -40,7 +40,10 @@ export default function AdminMarketingLeads() {
       Name: l.name,
       Role: l.role || '',
       Company: l.company || '',
-      'Marketing Consent': l.marketing_consent ? 'YES' : 'NO',
+      Tags: Array.isArray(l.metadata?.fields?.lead_tags) ? l.metadata.fields.lead_tags.join(' | ') : '',
+      'Training topics': Array.isArray(l.metadata?.fields?.selected_topic_labels) ? l.metadata.fields.selected_topic_labels.join(' | ') : '',
+      'Training Contact Consent': l.metadata?.form_variant === 'training_interest' ? (l.metadata?.fields?.contact_consent ? 'YES' : 'NO') : '',
+      'Marketing Updates Consent': l.marketing_consent ? 'YES' : 'NO',
       'Consent Date': l.consent_at ? new Date(l.consent_at).toLocaleDateString() : '',
       'Total Downloads': l.downloads_count || 1,
       'First Seen': new Date(l.first_seen_at || l.created_at).toLocaleDateString(),
@@ -113,8 +116,8 @@ export default function AdminMarketingLeads() {
               }}
             >
               <option value="all">All Consent Statuses</option>
-              <option value="granted">Marketing Consent Granted</option>
-              <option value="denied">No Consent (Download Only)</option>
+              <option value="granted">Marketing Updates Allowed</option>
+              <option value="denied">Marketing Updates Not Allowed</option>
             </select>
           </div>
 
@@ -134,6 +137,7 @@ export default function AdminMarketingLeads() {
               <tr>
                 <th className="py-3 px-3">Lead / Contact</th>
                 <th className="py-3">Role &amp; Company</th>
+                <th className="py-3">Tags / Interests</th>
                 <th className="py-3 text-center">Consent</th>
                 <th className="py-3 text-center">Downloads</th>
                 <th className="py-3">First Seen</th>
@@ -143,14 +147,14 @@ export default function AdminMarketingLeads() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5">
+                  <td colSpan="7" className="text-center py-5">
                     <div className="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
                     <span className="text-muted">Loading marketing leads...</span>
                   </td>
                 </tr>
               ) : leads.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-5 text-muted">
+                  <td colSpan="7" className="text-center py-5 text-muted">
                     <i className="bi bi-inbox fs-3 d-block mb-2"></i>
                     No marketing leads found matching current filter.
                   </td>
@@ -168,15 +172,30 @@ export default function AdminMarketingLeads() {
                       <div className="text-dark">{lead.role || '—'}</div>
                       <div className="text-muted small">{lead.company || '—'}</div>
                     </td>
+                    <td style={{ minWidth: 190 }}>
+                      <div className="d-flex flex-wrap gap-1">
+                        {(Array.isArray(lead.metadata?.fields?.lead_tags) ? lead.metadata.fields.lead_tags : []).map((tag) => (
+                          <span key={tag} className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{tag}</span>
+                        ))}
+                      </div>
+                      <div className="small text-muted mt-1">
+                        {(Array.isArray(lead.metadata?.fields?.selected_topic_labels) ? lead.metadata.fields.selected_topic_labels : []).join(', ')}
+                      </div>
+                    </td>
                     <td className="text-center">
+                      {lead.metadata?.form_variant === 'training_interest' && (
+                        <div className="mb-1">
+                          {lead.metadata?.fields?.contact_consent === true ? (
+                            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">Training follow-up allowed</span>
+                          ) : (
+                            <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">No training follow-up</span>
+                          )}
+                        </div>
+                      )}
                       {lead.marketing_consent ? (
-                        <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">
-                          <i className="bi bi-check2 me-1"></i> Subscribed
-                        </span>
+                        <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2">Marketing updates allowed</span>
                       ) : (
-                        <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">
-                          Download Only
-                        </span>
+                        <span className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">No marketing updates</span>
                       )}
                     </td>
                     <td className="text-center font-monospace fw-bold text-primary">

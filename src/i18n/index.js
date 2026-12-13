@@ -4,11 +4,14 @@ import { initReactI18next } from 'react-i18next';
 import enCommon from './locales/en/common.json';
 import arCommon from './locales/ar/common.json';
 import frCommon from './locales/fr/common.json';
+import enTraining from './locales/en/training.json';
+import arTraining from './locales/ar/training.json';
+import frTraining from './locales/fr/training.json';
 
 const resources = {
-  en: { common: enCommon },
-  ar: { common: arCommon },
-  fr: { common: frCommon },
+  en: { common: enCommon, training: enTraining },
+  ar: { common: arCommon, training: arTraining },
+  fr: { common: frCommon, training: frTraining },
 };
 
 const DIRECTIONS = {

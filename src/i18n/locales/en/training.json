@@ -1,0 +1,100 @@
+{
+  "seo": {
+    "title": "Training & Workshops",
+    "description": "Practical training and workshops in UX/UI, AI-assisted development, generative AI, and automation."
+  },
+  "hero": {
+    "eyebrow": "LEARN · EXPERIMENT · BUILD",
+    "title": "Real experience. Practical learning.",
+    "lead": "After years working across digital design, UX/UI, product development, and projects in Tunisia and Saudi Arabia, I want to share what I have learned—and what I am still exploring—with you.",
+    "body": "Explore upcoming practical training topics, tell me what you want to learn, and be among the first to hear about the sessions and a few surprises prepared for early registrants.",
+    "cta": "Share your interests"
+  },
+  "topics": {
+    "title": "What would you like to learn?",
+    "description": "Choose one or more topics. Your answers will help shape the upcoming sessions.",
+    "items": [
+      {
+        "id": "vibe-coding",
+        "title": "Vibe Coding & AI-assisted app development",
+        "description": "Turn ideas into working websites and applications with AI-assisted tools."
+      },
+      {
+        "id": "ux-ui",
+        "title": "UX/UI Design & Product Thinking",
+        "description": "Design useful digital experiences, interfaces, and product flows."
+      },
+      {
+        "id": "ai-video",
+        "title": "AI video generation",
+        "description": "Explore AI tools for creating and editing visual video content."
+      },
+      {
+        "id": "ai-social-content",
+        "title": "AI-powered social media content",
+        "description": "Move from an idea to social posts, visuals, and short-form videos."
+      },
+      {
+        "id": "claude",
+        "title": "Claude & practical AI use",
+        "description": "Use Claude for research, analysis, writing, planning, and building."
+      },
+      {
+        "id": "ai-workflows",
+        "title": "AI Workflows & automation",
+        "description": "Connect tools and automate repetitive tasks to work more efficiently."
+      },
+      {
+        "id": "other",
+        "title": "Another topic",
+        "description": "Suggest a skill or topic you would like to explore."
+      }
+    ]
+  },
+  "form": {
+    "title": "Tell me what interests you",
+    "description": "This is an expression of interest, not a confirmed booking. There is no payment or commitment at this stage.",
+    "name": "Full name",
+    "email": "Email address",
+    "phone": "Phone number (optional)",
+    "role": "Which best describes you?",
+    "roleOptions": [
+      "Student",
+      "Employee",
+      "Freelancer",
+      "Founder / business owner",
+      "Company / organization",
+      "Other"
+    ],
+    "level": "Your current level",
+    "levelOptions": [
+      "Beginner",
+      "Some experience",
+      "Regular user",
+      "Advanced"
+    ],
+    "format": "Preferred learning format",
+    "formatOptions": [
+      "Live online",
+      "In-person",
+      "Practical short workshops",
+      "Recorded, self-paced",
+      "No preference yet"
+    ],
+    "goal": "What would you like to achieve? (optional)",
+    "other": "Other topic (optional)",
+    "contactConsent": "I agree to be contacted about the training topics I selected.",
+    "updatesConsent": "I would also like to receive occasional updates about future training and workshops (optional).",
+    "submit": "Send my interest",
+    "submitting": "Sending…",
+    "successTitle": "Thank you for your interest!",
+    "success": "Your response has been received. I will share updates when the upcoming sessions take shape—and the surprises for early registrants will be revealed soon.",
+    "validation": "Please complete the required fields and select at least one topic.",
+    "error": "We could not submit your response. Please try again.",
+    "privacy": "Your details will only be used to follow up on this training interest. You can request an update or deletion at any time."
+  },
+  "closing": {
+    "title": "Your experience can start here.",
+    "body": "Share what you want to learn. I will use your feedback to shape practical sessions around real needs."
+  }
+}

@@ -20,6 +20,7 @@ const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const ResourceDetailPage = lazy(() => import('./pages/ResourceDetailPage'));
 const CmsDynamicPage = lazy(() => import('./pages/CmsDynamicPage'));
+const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 
 // Lazy: entire Admin CMS (never shipped to public visitors)
 const AdminGuard = lazy(() => import('./admin/components/AdminGuard'));
@@ -126,6 +127,9 @@ export default function App() {
           <Route path="/fr/blog/:slug" element={<LocalizedPublicRoute><BlogPostPage /></LocalizedPublicRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/trainings" element={<TrainingPage />} />
+          <Route path="/ar/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />
+          <Route path="/fr/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/p/:slug" element={<CmsDynamicPage />} />
 
