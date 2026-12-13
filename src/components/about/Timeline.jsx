@@ -14,6 +14,7 @@ export default function Timeline({ customTimeline }) {
   const { t } = useTranslation();
   const defaultSteps = t('about.timeline', { returnObjects: true }) || [];
   const steps = Array.isArray(customTimeline) && customTimeline.length > 0 ? customTimeline : defaultSteps;
+  const currentStepFallback = Array.isArray(defaultSteps) ? defaultSteps[defaultSteps.length - 1] : null;
   const [activeIndex, setActiveIndex] = useState(Math.max(steps.length - 1, 0));
   const selectedIndex = Math.min(activeIndex, Math.max(steps.length - 1, 0));
   const activeStep = steps[selectedIndex];
@@ -48,7 +49,10 @@ export default function Timeline({ customTimeline }) {
 
         {steps.map((item, index) => {
           const isActive = selectedIndex === index;
+          const isCurrentStep = index === steps.length - 1;
           const label = STAGE_LABELS[index] ?? t('about.nowLabel', 'NOW');
+          const compactTitle = item.shortTitle || (isCurrentStep && currentStepFallback?.shortTitle) || item.title;
+          const compactCaption = item.nodeCaption || (isCurrentStep && currentStepFallback?.nodeCaption) || item.small;
           return (
             <button
               className={`journey-node${isActive ? ' is-active' : ''}`}
@@ -63,9 +67,9 @@ export default function Timeline({ customTimeline }) {
                 <span className="journey-node__number">{label}</span>
                 <i className={`bi ${STAGE_ICONS[index] || 'bi-stars'}`} aria-hidden="true" />
               </span>
-              <span className="journey-node__title">{item.title}</span>
+              <span className="journey-node__title">{compactTitle}</span>
               {item.subtitle && <span className="journey-node__subtitle">{item.subtitle}</span>}
-              {item.small && <span className="journey-node__caption">{item.small}</span>}
+              {compactCaption && <span className="journey-node__caption">{compactCaption}</span>}
             </button>
           );
         })}

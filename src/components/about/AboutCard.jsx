@@ -6,6 +6,9 @@ export default function AboutCard({ customCard }) {
   const cardData = customCard || {};
   const defaultSkills = t('about.skills', { returnObjects: true }) || [];
   const skills = Array.isArray(cardData.skills) && cardData.skills.length > 0 ? cardData.skills : defaultSkills;
+  const capabilitiesData = t('about.stages.5.capabilities', { returnObjects: true }) || [];
+  const capabilities = Array.isArray(capabilitiesData) ? capabilitiesData : [];
+  const workCombinesLabel = t('about.workCombinesLabel', 'My work combines');
 
   const cardEyebrow = cardData.cardEyebrow || t('about.cardEyebrow');
   const cardTitleLine1 = cardData.cardTitleLine1 || t('about.cardTitleLine1');
@@ -35,6 +38,17 @@ export default function AboutCard({ customCard }) {
           <span key={index}>{skill}</span>
         ))}
       </div>
+
+      {capabilities.length > 0 && (
+        <div className="about-role-scope">
+          <small className="about-role-scope__label">{workCombinesLabel}</small>
+          <ul className="about-role-scope__list">
+            {capabilities.map((capability, index) => (
+              <li key={`${capability}-${index}`}>{capability}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="about-grid">
         <div>

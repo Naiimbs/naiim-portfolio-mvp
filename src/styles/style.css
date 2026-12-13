@@ -1039,6 +1039,51 @@ html[lang="fr"] .hero h1 {
   gap: 7px;
   margin: 20px 0;
 }
+.about-role-scope {
+  margin: 16px 0 20px;
+  padding: 14px 15px;
+  border: 1px solid #e1eae6;
+  border-radius: 14px;
+  background: #f7faf8;
+}
+.about-role-scope__label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+.about-role-scope__list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-role-scope__list li {
+  position: relative;
+  padding-inline-start: 14px;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.about-role-scope__list li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.48em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  content: "";
+}
+.about-journey-capabilities > .badge {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

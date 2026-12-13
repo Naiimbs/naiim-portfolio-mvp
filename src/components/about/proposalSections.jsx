@@ -146,6 +146,7 @@ export function AboutJourneySection({ config = {} }) {
       number: '05',
       period: t('about.periods.currentFrontier', 'Dec 2026 — Present'),
       title: t('about.stages.5.title', 'Independent Product Engineer & AI Builder'),
+      shortTitle: t('about.timeline.4.shortTitle', 'Independent'),
       tag: t('about.stages.5.tag', 'Self-employed · Tunis, Tunisia · Hybrid'),
       icon: 'bi-stars',
       explanation: t('about.stages.5.exp', 'Working independently with businesses and teams to transform ideas, business challenges, and workflows into practical digital products.'),
@@ -180,11 +181,13 @@ export function AboutJourneySection({ config = {} }) {
                   ? 'btn-dark text-white fw-bold shadow-sm'
                   : 'btn-outline-secondary bg-white text-dark border'
               }`}
+              aria-label={`${stageLabel} ${stg.number}: ${stg.title}`}
+              aria-pressed={activeStage === idx}
               onClick={() => setActiveStage(idx)}
               style={{ fontSize: '0.85rem' }}
             >
               <span className="me-2 text-muted fw-bold">{stg.number}</span>
-              {stg.title}
+              {stg.shortTitle || stg.title}
             </button>
           ))}
         </div>
@@ -211,7 +214,7 @@ export function AboutJourneySection({ config = {} }) {
                 <small className="text-uppercase fw-bold text-muted d-block mb-2" style={{ fontSize: '0.72rem' }}>
                   {t('about.workCombinesLabel', 'My work combines')}
                 </small>
-                <div className="d-flex flex-wrap gap-2">
+                <div className="about-journey-capabilities d-flex flex-wrap gap-2">
                   {stages[activeStage].capabilities.map((capability, index) => (
                     <span key={`${index}-${capability}`} className="badge bg-light text-dark border rounded-pill px-3 py-2 fw-medium">
                       {capability}
