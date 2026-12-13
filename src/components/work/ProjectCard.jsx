@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
  * ProjectCard — Featured project card for catalog presentation.
  * Authoritative source: Content Registry metadata via normalized project object.
  */
-export default function ProjectCard({ project, variant = 'catalog' }) {
+export default function ProjectCard({ project, variant = 'catalog', storyIndex = null, storyTotal = null }) {
   const { t, i18n } = useTranslation();
   if (!project) return null;
 
@@ -58,6 +58,11 @@ export default function ProjectCard({ project, variant = 'catalog' }) {
           </span>
         )}
         {variant === 'story' && <InterfacePreview type={previewType} t={t} />}
+        {variant === 'story' && Number.isInteger(storyIndex) && Number.isInteger(storyTotal) && (
+          <span className="project-story-chapter" aria-hidden="true">
+            {String(storyIndex + 1).padStart(2, '0')} <i /> {String(storyTotal).padStart(2, '0')}
+          </span>
+        )}
         {displayBadge && <span className="project-badge">{displayBadge}</span>}
       </div>
       <div className="project-body">

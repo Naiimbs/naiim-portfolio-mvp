@@ -191,7 +191,12 @@ export default function SelectedWorkSection() {
                       '--story-card-stack-rotate': `${stackDistance * 2.8}deg`,
                     }}
                   >
-                    <ProjectCard project={project} variant="story" />
+                    <ProjectCard
+                      project={project}
+                      variant="story"
+                      storyIndex={index}
+                      storyTotal={featuredEntries.length}
+                    />
                   </div>
                 );
               })}
