@@ -222,7 +222,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
               <small>{role}</small>
             </span>
           </div>
-          <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
+          <button type="button" className="recommendation-open" onClick={() => setActive(item)} tabIndex={isFeature ? 0 : -1} aria-label={`${copy.read}: ${name}`}>
             <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
           </button>
         </div>
