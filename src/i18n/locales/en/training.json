@@ -14,41 +14,13 @@
     "title": "What would you like to learn?",
     "description": "Choose one or more topics. Your answers will help shape the upcoming sessions.",
     "items": [
-      {
-        "id": "vibe-coding",
-        "title": "Vibe Coding & AI-assisted app development",
-        "description": "Turn ideas into working websites and applications with AI-assisted tools."
-      },
-      {
-        "id": "ux-ui",
-        "title": "UX/UI Design & Product Thinking",
-        "description": "Design useful digital experiences, interfaces, and product flows."
-      },
-      {
-        "id": "ai-video",
-        "title": "AI video generation",
-        "description": "Explore AI tools for creating and editing visual video content."
-      },
-      {
-        "id": "ai-social-content",
-        "title": "AI-powered social media content",
-        "description": "Move from an idea to social posts, visuals, and short-form videos."
-      },
-      {
-        "id": "claude",
-        "title": "Claude & practical AI use",
-        "description": "Use Claude for research, analysis, writing, planning, and building."
-      },
-      {
-        "id": "ai-workflows",
-        "title": "AI Workflows & automation",
-        "description": "Connect tools and automate repetitive tasks to work more efficiently."
-      },
-      {
-        "id": "other",
-        "title": "Another topic",
-        "description": "Suggest a skill or topic you would like to explore."
-      }
+      {"id": "vibe-coding", "title": "Vibe Coding & AI-assisted app development", "description": "Turn ideas into working websites and applications with AI-assisted tools."},
+      {"id": "ux-ui", "title": "UX/UI Design & Product Thinking", "description": "Design useful digital experiences, interfaces, and product flows."},
+      {"id": "ai-video", "title": "AI video generation", "description": "Explore AI tools for creating and editing visual video content."},
+      {"id": "ai-social-content", "title": "AI-powered social media content", "description": "Move from an idea to social posts, visuals, and short-form videos."},
+      {"id": "claude", "title": "Claude & practical AI use", "description": "Use Claude for research, analysis, writing, planning, and building."},
+      {"id": "ai-workflows", "title": "AI Workflows & automation", "description": "Connect tools and automate repetitive tasks to work more efficiently."},
+      {"id": "other", "title": "Another topic", "description": "Suggest a skill or topic you would like to explore."}
     ]
   },
   "form": {
@@ -56,31 +28,13 @@
     "description": "This is an expression of interest, not a confirmed booking. There is no payment or commitment at this stage.",
     "name": "Full name",
     "email": "Email address",
-    "phone": "Phone number (optional)",
+    "phone": "Phone number",
     "role": "Which best describes you?",
-    "roleOptions": [
-      "Student",
-      "Employee",
-      "Freelancer",
-      "Founder / business owner",
-      "Company / organization",
-      "Other"
-    ],
+    "roleOptions": ["Student", "Employee", "Freelancer", "Founder / business owner", "Company / organization", "Other"],
     "level": "Your current level",
-    "levelOptions": [
-      "Beginner",
-      "Some experience",
-      "Regular user",
-      "Advanced"
-    ],
+    "levelOptions": ["Beginner", "Some experience", "Regular user", "Advanced"],
     "format": "Preferred learning format",
-    "formatOptions": [
-      "Live online",
-      "In-person",
-      "Practical short workshops",
-      "Recorded, self-paced",
-      "No preference yet"
-    ],
+    "formatOptions": ["Live online", "In-person", "Practical short workshops", "Recorded, self-paced", "No preference yet"],
     "goal": "What would you like to achieve? (optional)",
     "other": "Other topic (optional)",
     "contactConsent": "I agree to be contacted about the training topics I selected.",
