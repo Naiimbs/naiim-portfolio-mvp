@@ -222,7 +222,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
               <small>{role}</small>
             </span>
           </div>
-          <button type="button" className="recommendation-open" onClick={() => setActive(item)} tabIndex={isFeature ? 0 : -1} aria-label={`${copy.read}: ${name}`}>
+          <button type="button" className="recommendation-open" onClick={() => setActive(item)} aria-label={`${copy.read}: ${name}`}>
             <span>{copy.read}</span><i className="bi bi-arrow-up-right" />
           </button>
         </div>
@@ -255,7 +255,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
 
         <div
           ref={carouselRef}
-          className={`recommendations-carousel recommendations-rise-carousel${isDragging ? ' is-dragging' : ''}`}
+          className={`recommendations-carousel${isDragging ? ' is-dragging' : ''}`}
           aria-roledescription="carousel"
           aria-label={copy.title}
           onMouseEnter={() => setIsCarouselPaused(true)}
@@ -270,12 +270,12 @@ export default function HomeRecommendationsSection({ config = {} }) {
             setIsDragging(true);
             setIsCarouselPaused(true);
             event.currentTarget.setPointerCapture?.(event.pointerId);
-            event.currentTarget.style.setProperty('--recommendation-drag-x', '0px');
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
           }}
           onPointerMove={(event) => {
             if (touchStartX.current === null || !carouselRef.current) return;
             const deltaX = event.clientX - touchStartX.current;
-            carouselRef.current.style.setProperty('--recommendation-drag-x', `${deltaX * 0.32}px`);
+            carouselRef.current.style.setProperty('--drag-rotation', `${-deltaX * 0.22}deg`);
           }}
           onPointerUp={(event) => {
             const startX = touchStartX.current;
@@ -288,7 +288,7 @@ export default function HomeRecommendationsSection({ config = {} }) {
             }
             touchStartX.current = null;
             setIsDragging(false);
-            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
             setIsCarouselPaused(false);
             if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
               event.currentTarget.releasePointerCapture(event.pointerId);
@@ -297,24 +297,30 @@ export default function HomeRecommendationsSection({ config = {} }) {
           onPointerCancel={() => {
             touchStartX.current = null;
             setIsDragging(false);
-            if (carouselRef.current) carouselRef.current.style.setProperty('--recommendation-drag-x', '0px');
+            if (carouselRef.current) carouselRef.current.style.setProperty('--drag-rotation', '0deg');
             setIsCarouselPaused(false);
           }}
         >
-          <div className="recommendations-rise-stage" aria-live="polite">
-            {recommendations.length > 1 && (
-              <div className="recommendations-rise-card is-previous" aria-hidden="true">
-                {renderRecommendationCard(recommendations[(safeFeaturedIndex - 1 + recommendations.length) % recommendations.length], (safeFeaturedIndex - 1 + recommendations.length) % recommendations.length)}
-              </div>
-            )}
-            <div className="recommendations-rise-card is-active">
-              {renderRecommendationCard(featuredRecommendation, safeFeaturedIndex, true)}
+          <div
+            className="recommendations-orbit-scene"
+            style={{ '--orbit-rotation': `${-(safeFeaturedIndex * 360 / recommendations.length)}deg` }}
+            aria-live="polite"
+          >
+            <div className="recommendations-orbit" style={{ '--orbit-count': recommendations.length }}>
+              {recommendations.map((item, index) => (
+                <div
+                  className={`recommendation-orbit-item${index === safeFeaturedIndex ? ' is-front' : ''}`}
+                  key={item.id || item.name || index}
+                  style={{
+                    '--card-angle': `${index * 360 / recommendations.length}deg`,
+                    '--card-facing-angle': `${-index * 360 / recommendations.length * 0.45}deg`
+                  }}
+                  aria-hidden={index !== safeFeaturedIndex}
+                >
+                  {renderRecommendationCard(item, index, index === safeFeaturedIndex)}
+                </div>
+              ))}
             </div>
-            {recommendations.length > 1 && (
-              <div className="recommendations-rise-card is-next" aria-hidden="true">
-                {renderRecommendationCard(recommendations[(safeFeaturedIndex + 1) % recommendations.length], (safeFeaturedIndex + 1) % recommendations.length)}
-              </div>
-            )}
           </div>
           {recommendations.length > 1 && (
             <div className="recommendations-carousel-controls">
