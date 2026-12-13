@@ -46,3 +46,55 @@
 .training-success p:last-child { color: var(--bs-secondary-color); line-height: 1.8; }
 html[dir="rtl"] .training-hero h1, html[dir="rtl"] .training-section-heading, html[dir="rtl"] .training-form-intro { text-align: right; }
 @media (max-width: 767.98px) { .training-topic-grid { grid-template-columns: 1fr; } .training-form-layout { grid-template-columns: 1fr; } .training-form-intro { position: static; } .training-form-grid { grid-template-columns: 1fr; gap: 0; } .training-submit { width: 100%; } }
+
+
+/* Training hero portrait */
+.training-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--bs-body-bg) 0%, rgba(var(--bs-body-bg-rgb, 255,255,255), .96) 42%, rgba(var(--bs-body-bg-rgb, 255,255,255), .72) 68%, rgba(var(--bs-body-bg-rgb, 255,255,255), .5) 100%),
+    linear-gradient(135deg, rgba(8,127,102,.12), transparent 62%);
+}
+.training-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(52%, 680px);
+  background-image: url("https://btrrvoalqzapnmvqygnp.supabase.co/storage/v1/object/public/portfolio-media/case-studies/1797184748013_349D8DA1-DB31-41F3-88B7-23FB66FB6C06.png");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 12%, #000 38%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 12%, #000 38%);
+  pointer-events: none;
+}
+.training-hero .training-container {
+  position: relative;
+  z-index: 1;
+}
+.training-hero h1 { max-width: 660px; }
+.training-hero__lead { max-width: 620px; }
+.training-hero__body { max-width: 580px; }
+
+@media (max-width: 767.98px) {
+  .training-hero {
+    padding-bottom: 18rem;
+    background: linear-gradient(180deg, var(--bs-body-bg) 0%, rgba(var(--bs-body-bg-rgb, 255,255,255), .96) 55%, rgba(var(--bs-body-bg-rgb, 255,255,255), .72) 100%);
+  }
+  .training-hero::after {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 18rem;
+    background-position: center bottom;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.45) 18%, #000 48%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.45) 18%, #000 48%);
+  }
+}
