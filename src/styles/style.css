@@ -3314,6 +3314,13 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   font-size: clamp(1rem, 1.35vw, 1.18rem);
   line-height: 1.6;
 }
+.hero-redesign__lead--intent {
+  animation: hero-intent-copy-in 420ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes hero-intent-copy-in {
+  from { opacity: .18; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .hero-redesign__actions {
   display: flex;
   align-items: center;
@@ -5077,7 +5084,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   flex-wrap: wrap;
   gap: .5rem;
 }
-.hero-redesign__intent-options a {
+.hero-redesign__intent-options button {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -5088,30 +5095,79 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   border-radius: 999px;
   background: rgba(255, 255, 255, .82);
   color: var(--hero-ink);
+  font: inherit;
   font-size: .72rem;
   font-weight: 650;
   line-height: 1.3;
-  text-decoration: none;
+  cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
-.hero-redesign__intent-options a:hover {
+.hero-redesign__intent-options button:hover,
+.hero-redesign__intent-options button.is-active {
   transform: translateY(-2px);
   border-color: var(--hero-brand);
   background: #fff;
   color: var(--hero-brand);
 }
-.hero-redesign__intent-options a:focus-visible {
+.hero-redesign__intent-options button.is-active {
+  background: var(--hero-brand-soft);
+  box-shadow: 0 8px 20px rgba(8, 127, 102, .12);
+}
+.hero-redesign__intent-options button:focus-visible,
+.hero-redesign__intent-continue:focus-visible {
   outline: 3px solid var(--hero-brand);
   outline-offset: 3px;
 }
-.hero-redesign__intent-options a span {
+.hero-redesign__intent-options button span {
   flex: 0 0 auto;
   color: var(--hero-brand);
   font-size: 1rem;
 }
+.hero-redesign__intent-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .8rem;
+  color: var(--hero-brand);
+  font-size: .76rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: rgba(8, 127, 102, .28);
+  text-underline-offset: 4px;
+  transition: gap 180ms ease, text-decoration-color 180ms ease;
+}
+.hero-redesign__intent-continue:hover {
+  gap: .7rem;
+  color: var(--hero-brand);
+  text-decoration-color: var(--hero-brand);
+}
 .hero-redesign[dir="rtl"] .hero-redesign__ambient {
   right: auto;
   left: -12%;
+}
+
+/* Phase 2: let the work deck feel like a guided story without hiding content. */
+.homepage-work-section {
+  overflow: clip;
+  background: linear-gradient(180deg, #fbfcfa 0%, #f4f8f5 100%);
+}
+.homepage-work-section .section-heading {
+  position: relative;
+  z-index: 3;
+  max-width: 980px;
+}
+.homepage-work-section .section-heading h2 {
+  max-width: 720px;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.homepage-project-story-card .project-card--story {
+  transition: box-shadow 420ms ease, border-color 420ms ease;
+}
+.homepage-project-story-card.is-active .project-card--story {
+  border-color: rgba(8, 127, 102, .24);
+  box-shadow: 0 28px 72px rgba(20, 48, 53, .16);
 }
 
 .footer {
@@ -5177,7 +5233,7 @@ html[dir="rtl"] .footer::before {
   .hero-redesign__intent {
     margin-top: 1.4rem;
   }
-  .hero-redesign__intent-options a {
+  .hero-redesign__intent-options button {
     flex: 1 1 auto;
     max-width: 100%;
   }
@@ -5199,13 +5255,19 @@ html[dir="rtl"] .footer::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-redesign__ambient,
+  .hero-redesign__lead--intent,
   .footer::before {
     animation: none !important;
   }
-  .hero-redesign__intent-options a {
+  .hero-redesign__intent-options button,
+  .hero-redesign__intent-continue,
+  .homepage-project-story-card,
+  .homepage-project-story-card .project-card--story {
     transition: none;
   }
-  .hero-redesign__intent-options a:hover {
+  .hero-redesign__intent-options button:hover,
+  .hero-redesign__intent-options button.is-active,
+  .hero-redesign__intent-continue:hover {
     transform: none;
   }
 }

@@ -77,7 +77,10 @@
     "noteDesign": "Design",
     "noteTech": "Technology",
     "noteImpact": "Impact",
-    "availability": "Available for freelance projects"
+    "availability": "Available for freelance projects",
+    "intentProjectsLead": "Explore selected products and digital experiences, from first idea to shipped result.",
+    "intentAiLead": "See how I turn AI capabilities into useful workflows, interfaces, and experiments.",
+    "intentCollaborationLead": "Have a product, workflow, or interface in mind? Let’s shape the next useful step together."
   },
   "footer": {
     "rights": "© 2026 Naïm Bsili. All rights reserved."

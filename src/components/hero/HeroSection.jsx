@@ -14,6 +14,7 @@ import { HERO_DEFAULTS } from './heroDefaults';
 export default function HeroSection({ config = {}, homepage = false }) {
   const { t, i18n } = useTranslation();
   const [heroMode, setHeroMode] = useState('portrait');
+  const [activeIntent, setActiveIntent] = useState('projects');
 
   const cfg = { ...HERO_DEFAULTS, ...(config || {}) };
   const eyebrow = config?.eyebrow || t('hero.eyebrow', HERO_DEFAULTS.eyebrow);
@@ -30,6 +31,24 @@ export default function HeroSection({ config = {}, homepage = false }) {
   const lead = legacyLead
     ? localizedLead
     : (hasConfiguredLead ? config.lead : localizedLead);
+  const intentCopy = {
+    projects: {
+      label: t('hero.intentProjects', 'Explore projects'),
+      lead: t('hero.intentProjectsLead', localizedLead),
+      href: '#work'
+    },
+    ai: {
+      label: t('hero.intentAi', 'AI & experiments'),
+      lead: t('hero.intentAiLead', localizedLead),
+      href: '#lab'
+    },
+    collaboration: {
+      label: t('hero.intentCollaboration', 'Work together'),
+      lead: t('hero.intentCollaborationLead', localizedLead),
+      href: '#contact'
+    }
+  };
+  const selectedIntent = intentCopy[activeIntent] || intentCopy.projects;
 
   const primaryCta = {
     ...HERO_DEFAULTS.primaryCta,
@@ -98,7 +117,11 @@ export default function HeroSection({ config = {}, homepage = false }) {
             ))}
           </h1>
 
-          {lead && <p className="hero-redesign__lead" data-scroll-reveal style={{ '--scroll-reveal-delay': '230ms' }}>{lead}</p>}
+          {lead && (
+            <p className="hero-redesign__lead hero-redesign__lead--intent" data-scroll-reveal style={{ '--scroll-reveal-delay': '230ms' }} key={homepage ? activeIntent : 'default'}>
+              {homepage ? selectedIntent.lead : lead}
+            </p>
+          )}
 
           <div className="hero-redesign__actions" data-scroll-reveal style={{ '--scroll-reveal-delay': '310ms' }}>
             {primaryCta.label && (
@@ -127,10 +150,21 @@ export default function HeroSection({ config = {}, homepage = false }) {
                 {t('hero.intentPrompt', 'What brings you here?')}
               </p>
               <div className="hero-redesign__intent-options" role="group" aria-labelledby="hero-intent-prompt">
-                <a href="#work">{t('hero.intentProjects', 'Explore projects')} <span aria-hidden="true">↘</span></a>
-                <a href="#lab">{t('hero.intentAi', 'AI & experiments')} <span aria-hidden="true">↘</span></a>
-                <a href="#contact">{t('hero.intentCollaboration', 'Work together')} <span aria-hidden="true">↘</span></a>
+                {Object.entries(intentCopy).map(([intent, option]) => (
+                  <button
+                    type="button"
+                    key={intent}
+                    className={activeIntent === intent ? 'is-active' : ''}
+                    aria-pressed={activeIntent === intent}
+                    onClick={() => setActiveIntent(intent)}
+                  >
+                    {option.label} <span aria-hidden="true">↘</span>
+                  </button>
+                ))}
               </div>
+              <a className="hero-redesign__intent-continue" href={selectedIntent.href}>
+                {selectedIntent.label} <span aria-hidden="true">↗</span>
+              </a>
             </div>
           )}
 
