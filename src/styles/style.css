@@ -3314,6 +3314,13 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   font-size: clamp(1rem, 1.35vw, 1.18rem);
   line-height: 1.6;
 }
+.hero-redesign__lead--intent {
+  animation: hero-intent-copy-in 420ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes hero-intent-copy-in {
+  from { opacity: .18; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .hero-redesign__actions {
   display: flex;
   align-items: center;
@@ -5077,7 +5084,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   flex-wrap: wrap;
   gap: .5rem;
 }
-.hero-redesign__intent-options a {
+.hero-redesign__intent-options button {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -5088,30 +5095,178 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   border-radius: 999px;
   background: rgba(255, 255, 255, .82);
   color: var(--hero-ink);
+  font: inherit;
   font-size: .72rem;
   font-weight: 650;
   line-height: 1.3;
-  text-decoration: none;
+  cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
-.hero-redesign__intent-options a:hover {
+.hero-redesign__intent-options button:hover,
+.hero-redesign__intent-options button.is-active {
   transform: translateY(-2px);
   border-color: var(--hero-brand);
   background: #fff;
   color: var(--hero-brand);
 }
-.hero-redesign__intent-options a:focus-visible {
+.hero-redesign__intent-options button.is-active {
+  background: var(--hero-brand-soft);
+  box-shadow: 0 8px 20px rgba(8, 127, 102, .12);
+}
+.hero-redesign__intent-options button:focus-visible,
+.hero-redesign__intent-continue:focus-visible {
   outline: 3px solid var(--hero-brand);
   outline-offset: 3px;
 }
-.hero-redesign__intent-options a span {
+.hero-redesign__intent-options button span {
   flex: 0 0 auto;
   color: var(--hero-brand);
   font-size: 1rem;
 }
+.hero-redesign__intent-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .8rem;
+  color: var(--hero-brand);
+  font-size: .76rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: rgba(8, 127, 102, .28);
+  text-underline-offset: 4px;
+  transition: gap 180ms ease, text-decoration-color 180ms ease;
+}
+.hero-redesign__intent-continue:hover {
+  gap: .7rem;
+  color: var(--hero-brand);
+  text-decoration-color: var(--hero-brand);
+}
 .hero-redesign[dir="rtl"] .hero-redesign__ambient {
   right: auto;
   left: -12%;
+}
+
+/* Phase 2: let the work deck feel like a guided story without hiding content. */
+.homepage-work-section {
+  overflow: clip;
+  background: linear-gradient(180deg, #fbfcfa 0%, #f4f8f5 100%);
+}
+.homepage-work-section .section-heading {
+  position: relative;
+  z-index: 3;
+  max-width: 980px;
+}
+.homepage-work-section .section-heading h2 {
+  max-width: 720px;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.homepage-project-story-card .project-card--story {
+  transition: box-shadow 420ms ease, border-color 420ms ease;
+}
+.homepage-project-story-card.is-active .project-card--story {
+  border-color: rgba(8, 127, 102, .24);
+  box-shadow: 0 28px 72px rgba(20, 48, 53, .16);
+}
+.project-interface-preview {
+  position: absolute;
+  z-index: 2;
+  right: clamp(12px, 2.4vw, 28px);
+  bottom: clamp(12px, 2.4vw, 28px);
+  width: min(42%, 230px);
+  min-width: 168px;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, .62);
+  border-radius: 14px;
+  background: rgba(12, 32, 39, .82);
+  box-shadow: 0 18px 42px rgba(7, 30, 29, .2);
+  color: #f2fbf7;
+  backdrop-filter: blur(14px);
+  transform: translateY(9px);
+  opacity: .86;
+  transition: transform 520ms cubic-bezier(.22,1,.36,1), opacity 420ms ease, box-shadow 420ms ease;
+}
+.project-interface-preview::before {
+  content: '';
+  position: absolute;
+  inset: auto -20% -65% 28%;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(36, 214, 157, .18);
+  filter: blur(12px);
+}
+.homepage-project-story-card.is-active .project-interface-preview {
+  transform: translateY(0);
+  opacity: 1;
+  box-shadow: 0 22px 54px rgba(7, 30, 29, .3);
+}
+.project-interface-preview__topline,
+.project-interface-preview__status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(242, 251, 247, .72);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.project-interface-preview__signal {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39d69c;
+  box-shadow: 0 0 0 4px rgba(57, 214, 156, .14);
+}
+.project-interface-preview__dots { margin-inline-start: auto; letter-spacing: .12em; }
+.project-interface-preview__body {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 20px 0 15px;
+}
+.project-interface-preview__body strong {
+  color: #fff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  letter-spacing: -.08em;
+  line-height: 1;
+}
+.project-interface-preview__body span { color: rgba(242, 251, 247, .62); font-size: .65rem; }
+.project-interface-preview__status {
+  justify-content: space-between;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  color: rgba(242, 251, 247, .86);
+  text-transform: none;
+}
+.project-interface-preview__status i { color: #83e9bd; font-size: .8rem; }
+.project-interface-preview--design { background: rgba(32, 38, 53, .82); }
+.project-interface-preview--design .project-interface-preview__signal { background: #d4f24f; box-shadow: 0 0 0 4px rgba(212, 242, 79, .13); }
+.project-interface-preview--platform { background: rgba(13, 53, 51, .84); }
+
+@media (max-width: 767.98px) {
+  .project-interface-preview {
+    right: 12px;
+    bottom: 12px;
+    width: 47%;
+    min-width: 150px;
+    padding: 10px;
+  }
+  .project-interface-preview__body { margin-block: 14px 11px; }
+  .project-interface-preview__body strong { font-size: 1.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-interface-preview,
+  .homepage-project-story-card.is-active .project-interface-preview {
+    transform: none;
+    transition: none;
+  }
 }
 
 .footer {
@@ -5177,7 +5332,7 @@ html[dir="rtl"] .footer::before {
   .hero-redesign__intent {
     margin-top: 1.4rem;
   }
-  .hero-redesign__intent-options a {
+  .hero-redesign__intent-options button {
     flex: 1 1 auto;
     max-width: 100%;
   }
@@ -5199,13 +5354,19 @@ html[dir="rtl"] .footer::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-redesign__ambient,
+  .hero-redesign__lead--intent,
   .footer::before {
     animation: none !important;
   }
-  .hero-redesign__intent-options a {
+  .hero-redesign__intent-options button,
+  .hero-redesign__intent-continue,
+  .homepage-project-story-card,
+  .homepage-project-story-card .project-card--story {
     transition: none;
   }
-  .hero-redesign__intent-options a:hover {
+  .hero-redesign__intent-options button:hover,
+  .hero-redesign__intent-options button.is-active,
+  .hero-redesign__intent-continue:hover {
     transform: none;
   }
 }

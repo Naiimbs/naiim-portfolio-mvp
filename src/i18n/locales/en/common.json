@@ -77,7 +77,10 @@
     "noteDesign": "Design",
     "noteTech": "Technology",
     "noteImpact": "Impact",
-    "availability": "Available for freelance projects"
+    "availability": "Available for freelance projects",
+    "intentProjectsLead": "Explore selected products and digital experiences, from first idea to shipped result.",
+    "intentAiLead": "See how I turn AI capabilities into useful workflows, interfaces, and experiments.",
+    "intentCollaborationLead": "Have a product, workflow, or interface in mind? Let’s shape the next useful step together."
   },
   "footer": {
     "rights": "© 2026 Naïm Bsili. All rights reserved."
@@ -475,7 +478,16 @@
     "unavailable": "Selected work is temporarily unavailable.",
     "empty": "No published work items yet.",
     "loadError": "Unable to load the work registry right now. Please try again shortly.",
-    "readCaseStudy": "Read case study"
+    "readCaseStudy": "Read case study",
+    "interfaceAi": "AI workflow",
+    "interfaceDesign": "Interface system",
+    "interfacePlatform": "Product system",
+    "interfaceRequests": "requests",
+    "interfaceProcessed": "Processed",
+    "interfaceStates": "states",
+    "interfaceReady": "Ready to ship",
+    "interfaceProgress": "progress",
+    "interfaceActive": "Active project"
   },
   "caseStudy": {
     "myRole": "MY ROLE",

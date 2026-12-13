@@ -77,7 +77,10 @@
     "noteDesign": "تصميم",
     "noteTech": "تكنولوجيا",
     "noteImpact": "أثر",
-    "availability": "متاح لمشاريع مستقلة"
+    "availability": "متاح لمشاريع مستقلة",
+    "intentProjectsLead": "استكشف منتجات وتجارب رقمية اخترتها، من الفكرة الأولى إلى النتيجة الجاهزة للاستخدام.",
+    "intentAiLead": "اكتشف كيف أحوّل إمكانات الذكاء الاصطناعي إلى سير عمل وواجهات وتجارب مفيدة.",
+    "intentCollaborationLead": "لديك منتج أو سير عمل أو واجهة في ذهنك؟ لنصغِ معًا الخطوة المفيدة التالية."
   },
   "footer": {
     "rights": "© 2026 نعيم بسيلي. جميع الحقوق محفوظة."
@@ -475,7 +478,16 @@
     "unavailable": "الأعمال المختارة غير متاحة مؤقتًا.",
     "empty": "لا توجد أعمال منشورة بعد.",
     "loadError": "تعذّر تحميل الأعمال الآن. يرجى المحاولة بعد قليل.",
-    "readCaseStudy": "قراءة دراسة الحالة"
+    "readCaseStudy": "قراءة دراسة الحالة",
+    "interfaceAi": "سير عمل بالذكاء الاصطناعي",
+    "interfaceDesign": "نظام الواجهة",
+    "interfacePlatform": "نظام المنتج",
+    "interfaceRequests": "طلبًا",
+    "interfaceProcessed": "تمت المعالجة",
+    "interfaceStates": "حالات",
+    "interfaceReady": "جاهز للإطلاق",
+    "interfaceProgress": "التقدم",
+    "interfaceActive": "مشروع نشط"
   },
   "caseStudy": {
     "myRole": "دوري",

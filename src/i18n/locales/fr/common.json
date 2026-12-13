@@ -77,7 +77,10 @@
     "noteDesign": "Design",
     "noteTech": "Technologie",
     "noteImpact": "Impact",
-    "availability": "Disponible pour des missions freelance"
+    "availability": "Disponible pour des missions freelance",
+    "intentProjectsLead": "Découvrez des produits et expériences numériques conçus de la première idée jusqu’à la mise en ligne.",
+    "intentAiLead": "Découvrez comment je transforme les capacités de l’IA en workflows, interfaces et expérimentations utiles.",
+    "intentCollaborationLead": "Un produit, un workflow ou une interface en tête ? Construisons ensemble la prochaine étape utile."
   },
   "footer": {
     "rights": "© 2026 Naïm Bsili. Tous droits réservés."
@@ -475,7 +478,16 @@
     "unavailable": "Les projets sélectionnés sont momentanément indisponibles.",
     "empty": "Aucun projet publié pour l’instant.",
     "loadError": "Impossible de charger les projets pour le moment. Veuillez réessayer sous peu.",
-    "readCaseStudy": "Voir l'étude de cas"
+    "readCaseStudy": "Voir l'étude de cas",
+    "interfaceAi": "Workflow IA",
+    "interfaceDesign": "Système d’interface",
+    "interfacePlatform": "Système produit",
+    "interfaceRequests": "demandes",
+    "interfaceProcessed": "Traitées",
+    "interfaceStates": "états",
+    "interfaceReady": "Prêt à livrer",
+    "interfaceProgress": "progression",
+    "interfaceActive": "Projet actif"
   },
   "caseStudy": {
     "myRole": "MON RÔLE",
