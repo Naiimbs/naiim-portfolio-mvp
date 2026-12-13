@@ -24,8 +24,8 @@ export default function ContactPage() {
     marketingConsent: false,
     showVariantBadge: false,
     fields: [
-      { id: 'name', label: t('contact.formName', 'Your name'), type: 'text', placeholder: 'e.g. Jane Doe', required: true },
-      { id: 'email', label: t('contact.formEmail', 'Work email'), type: 'email', placeholder: 'you@company.com', required: true },
+      { id: 'name', label: t('contact.formName', 'Your name'), type: 'text', placeholder: t('contact.formNamePlaceholder', 'e.g. Jane Doe'), required: true },
+      { id: 'email', label: t('contact.formEmail', 'Work email'), type: 'email', placeholder: t('contact.formEmailPlaceholder', 'you@company.com'), required: true },
       {
         id: 'project_type',
         label: t('contact.formProjectType', 'What can I help with?'),
@@ -39,8 +39,8 @@ export default function ContactPage() {
           { value: 'other', label: t('contact.formOptionOther', 'Something else') },
         ],
       },
-      { id: 'company', label: t('contact.formCompany', 'Company or team'), type: 'text', placeholder: 'Optional', required: false },
-      { id: 'message', label: t('contact.formMessage', 'Tell me a little about it'), type: 'textarea', placeholder: 'What are you trying to build, improve, or explore?', rows: 6, required: true },
+      { id: 'company', label: t('contact.formCompany', 'Company or team'), type: 'text', placeholder: t('contact.formCompanyPlaceholder', 'Optional'), required: false },
+      { id: 'message', label: t('contact.formMessage', 'Tell me a little about it'), type: 'textarea', placeholder: t('contact.formMessagePlaceholder', 'What are you trying to build, improve, or explore?'), rows: 6, required: true },
       {
         id: 'marketing_consent',
         label: t('contact.formConsent', 'I am happy to receive occasional updates about new work and resources.'),
