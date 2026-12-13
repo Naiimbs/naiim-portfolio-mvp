@@ -45,7 +45,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
     collaboration: {
       label: t('hero.intentCollaboration', 'Work together'),
       lead: t('hero.intentCollaborationLead', localizedLead),
-      href: '#contact'
+      href: '/contact'
     }
   };
   const selectedIntent = intentCopy[activeIntent] || intentCopy.projects;
@@ -130,16 +130,16 @@ export default function HeroSection({ config = {}, homepage = false }) {
                 href={primaryCta.href || '#work'}
               >
                 {primaryCta.label}
-                <span aria-hidden="true">{homepage ? '↓' : '→'}</span>
+                <i className={`bi ${homepage ? 'bi-arrow-down' : 'bi-arrow-right'}`} aria-hidden="true" />
               </a>
             )}
             {secondaryCta.label && (
               <a
                 className="hero-redesign__secondary"
-                href={secondaryCta.href || (homepage ? '/about#contact' : '#copilot')}
+                href={secondaryCta.href || (homepage ? '/contact' : '#copilot')}
               >
                 {secondaryCta.label}
-                <span aria-hidden="true">↗</span>
+                <i className="bi bi-arrow-up-right" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -158,12 +158,12 @@ export default function HeroSection({ config = {}, homepage = false }) {
                     aria-pressed={activeIntent === intent}
                     onClick={() => setActiveIntent(intent)}
                   >
-                    {option.label} <span aria-hidden="true">↘</span>
+                    {option.label} <i className="bi bi-arrow-down-right" aria-hidden="true" />
                   </button>
                 ))}
               </div>
               <a className="hero-redesign__intent-continue" href={selectedIntent.href}>
-                {selectedIntent.label} <span aria-hidden="true">↗</span>
+                {selectedIntent.label} <i className="bi bi-arrow-up-right" aria-hidden="true" />
               </a>
             </div>
           )}

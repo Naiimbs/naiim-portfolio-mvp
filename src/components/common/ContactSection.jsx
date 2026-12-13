@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function ContactSection() {
@@ -18,9 +19,9 @@ export default function ContactSection() {
             </h2>
             <p>{t('contact.subtitle')}</p>
           </div>
-          <a className="btn btn-warning rounded-pill px-4 homepage-contact-cta" href="mailto:hi@naiimbsili.com">
-            {t('contact.cta')} <i className="bi bi-arrow-up-right"></i>
-          </a>
+          <Link className="btn btn-warning rounded-pill px-4 homepage-contact-cta" to="/contact">
+            {t('contact.cta')} <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </Link>
         </div>
       </div>
     </section>

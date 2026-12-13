@@ -17,7 +17,7 @@ export const HERO_DEFAULTS = {
   lead: 'Product design, AI workflows, and digital experiences for ambitious teams and founders.',
   leadStrong: '',
   primaryCta: { label: 'Explore projects', href: '#work' },
-  secondaryCta: { label: "Let’s talk", href: '/about#contact' },
+  secondaryCta: { label: "Let’s talk", href: '/contact' },
   availabilityLabel: 'Available for freelance projects',
   proofItems: [
     { title: 'KSA enterprise & government', description: 'Delivered on-site and remotely' },
