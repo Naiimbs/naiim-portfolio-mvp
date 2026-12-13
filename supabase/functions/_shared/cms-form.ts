@@ -61,6 +61,22 @@ export function normalizeCmsFormPayload(payload: CmsFormPayload): CmsFormResult 
 
   const role = text(values.role || values.job_title, 255) || null;
   const company = text(values.company, 255) || null;
+  const variant = text(payload.variant, 80) || "custom";
+  if (variant === "training_interest") {
+    const selectedTopics = Array.isArray(values.selected_topics)
+      ? values.selected_topics.filter((item): item is string => typeof item === "string")
+      : [];
+    const allowedTopics = new Set(["vibe-coding", "ux-ui", "ai-video", "ai-social-content", "claude", "ai-workflows", "other"]);
+    if (values.contact_consent !== true || selectedTopics.length === 0 ||
+        selectedTopics.some((topic) => !allowedTopics.has(topic))) {
+      return { ok: false, error: "invalid_payload" };
+    }
+    values.lead_tags = [
+      "leads-training",
+      "leads-formation",
+      ...[...new Set(selectedTopics)].map((topic) => `interest-${topic}`),
+    ];
+  }
   const submittedAt = new Date().toISOString();
   return {
     ok: true,
@@ -73,7 +89,7 @@ export function normalizeCmsFormPayload(payload: CmsFormPayload): CmsFormResult 
       metadata: {
         form_id: text(payload.formId, 120) || "cms-form",
         form_title: text(payload.formTitle, 200) || "CMS Form",
-        form_variant: text(payload.variant, 80) || "custom",
+        form_variant: variant,
         fields: values,
         submitted_at: submittedAt,
       },
