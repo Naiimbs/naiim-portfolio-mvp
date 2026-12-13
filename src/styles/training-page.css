@@ -159,3 +159,14 @@ html[dir="rtl"] .training-hero h1, html[dir="rtl"] .training-section-heading, ht
     height: 186px;
   }
 }
+
+
+/* Tighten the transition from the hero CTA to the topics section */
+@media (max-width: 767.98px) {
+  .training-hero {
+    padding-bottom: 1.5rem !important;
+  }
+  .training-topics {
+    padding-top: 1.75rem !important;
+  }
+}
