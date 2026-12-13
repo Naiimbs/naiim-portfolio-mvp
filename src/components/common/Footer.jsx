@@ -38,7 +38,9 @@ export default function Footer() {
     };
   }, []);
 
-  const brandName = siteSettings?.site_name || 'NAÏM BSILI';
+  const brandName = i18n.language?.startsWith('ar')
+    ? t('about.displayName', 'نعيم بصيلي')
+    : (siteSettings?.site_name || t('about.displayName', 'NAÏM BSILI'));
   const copyrightText = siteSettings?.copyright_text || t('footer.rights');
   const emailAddr = siteSettings?.contact_email ? `mailto:${siteSettings.contact_email}` : 'mailto:hi@naiimbsili.com';
   const linkedinUrl = siteSettings?.linkedin || 'https://tn.linkedin.com/in/bsili-naiim';

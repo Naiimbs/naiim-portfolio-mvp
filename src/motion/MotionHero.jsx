@@ -13,7 +13,9 @@ export default function MotionHero({
   defaultScene = 'all',
   showControls = true,
 }) {
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isPlaying, setIsPlaying] = useState(() => (
+    autoPlay && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ));
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const initialScene = searchParams?.get('scene') || defaultScene;
   const [selectedScene, setSelectedScene] = useState(initialScene);
@@ -26,6 +28,16 @@ export default function MotionHero({
   });
   const animationRef = useRef(null);
   const lastTimestampRef = useRef(null);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!reduceMotion) return undefined;
+    const handlePreferenceChange = (event) => {
+      if (event.matches) setIsPlaying(false);
+    };
+    reduceMotion.addEventListener?.('change', handlePreferenceChange);
+    return () => reduceMotion.removeEventListener?.('change', handlePreferenceChange);
+  }, []);
 
   // V2 Scene timing configuration (Total: 24 seconds)
   const SCENE_CONFIG = [

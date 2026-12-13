@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getHeaderNavigation, getPublicSiteSettings, DEFAULT_HEADER_NAV } from '../../services/siteCms';
@@ -13,6 +13,9 @@ export default function Navbar() {
   const [navReady, setNavReady] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState('');
+  const navRootRef = useRef(null);
+  const navToggleRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -60,10 +63,27 @@ export default function Navbar() {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isNavOpen) {
         setIsNavOpen(false);
+        navToggleRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isNavOpen]);
+
+  useEffect(() => {
+    if (!isNavOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (!navRootRef.current?.contains(event.target)) setIsNavOpen(false);
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 992) setIsNavOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [isNavOpen]);
 
   // Handle smooth scroll to hash when navigating between pages
@@ -100,13 +120,12 @@ export default function Navbar() {
   const checkIsActive = (href) => {
     if (!href || typeof href !== 'string') return false;
     const currentPath = location.pathname;
-    const currentHash = location.hash;
 
     // Anchor links
     if (href.startsWith('#') || href.startsWith('/#')) {
       const anchor = href.startsWith('/#') ? href.substring(1) : href;
       const cleanAnchor = anchor.startsWith('#') ? anchor : `#${anchor}`;
-      return isHome && currentHash === cleanAnchor;
+      return isHome && activeSectionId === cleanAnchor.slice(1);
     }
 
     // Work section (including case studies)
@@ -136,7 +155,7 @@ export default function Navbar() {
 
     // Home
     if (href === '/') {
-      return currentPath === '/' && !currentHash;
+      return currentPath === '/' && !activeSectionId;
     }
 
     // Generic exact match
@@ -204,7 +223,7 @@ export default function Navbar() {
             className={linkClass}
             href={cleanHash}
             onClick={closeNav}
-            aria-current={isActive ? 'page' : undefined}
+            aria-current={isActive ? 'location' : undefined}
           >
             {label}
           </a>
@@ -215,7 +234,7 @@ export default function Navbar() {
           className={linkClass}
           to={{ pathname: '/', hash: cleanHash }}
           onClick={closeNav}
-          aria-current={isActive ? 'page' : undefined}
+          aria-current={isActive ? 'location' : undefined}
         >
           {label}
         </Link>
@@ -237,6 +256,53 @@ export default function Navbar() {
   const displayItems = (navItems && Array.isArray(navItems) && navItems.length > 0 ? navItems : DEFAULT_HEADER_NAV)
     .filter(Boolean)
     .filter((item) => !isHiddenPublicRoute(item.href));
+
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSectionId('');
+      return undefined;
+    }
+
+    const targetIds = Array.from(new Set(displayItems.map((item) => {
+      const href = typeof item?.href === 'string' ? item.href.trim() : '';
+      const hashAt = href.indexOf('#');
+      if (hashAt < 0 || (hashAt > 0 && href.slice(0, hashAt) !== '/')) return '';
+      return href.slice(hashAt + 1).split('?')[0];
+    }).filter(Boolean)));
+    let frameId = 0;
+
+    const updateActiveSection = () => {
+      if (frameId) return;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0;
+        const readingLine = window.innerHeight * 0.36;
+        const candidates = targetIds.map((id) => {
+          const element = document.getElementById(id);
+          if (!element || !element.getClientRects().length || element.closest('[aria-hidden="true"]')) return null;
+          const rect = element.getBoundingClientRect();
+          if (rect.bottom <= readingLine || rect.top >= window.innerHeight) return null;
+          return { id, top: rect.top };
+        }).filter(Boolean);
+        const crossed = candidates.filter((candidate) => candidate.top <= readingLine)
+          .sort((a, b) => b.top - a.top)[0];
+        const nextId = crossed?.id || candidates.sort((a, b) => a.top - b.top)[0]?.id || '';
+        setActiveSectionId((current) => current === nextId ? current : nextId);
+      });
+    };
+
+    const mutationObserver = new MutationObserver(updateActiveSection);
+    mutationObserver.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection, { passive: true });
+    updateActiveSection();
+
+    return () => {
+      mutationObserver.disconnect();
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, [isHome, location.pathname, navItems]);
 
   const renderCtaButton = () => {
     const isCtaAnchor = ctaHref.startsWith('#') || ctaHref.startsWith('/#');
@@ -273,7 +339,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`navbar navbar-expand-lg fixed-top site-nav ${isScrolled ? 'scrolled' : ''}`} id="siteNav">
+    <nav ref={navRootRef} className={`navbar navbar-expand-lg fixed-top site-nav ${isScrolled ? 'scrolled' : ''}`} id="siteNav">
       <div className="container">
         <Link className="navbar-brand brand" to="/" onClick={closeNav}>
           <BrandMark className="brand-mark--nav" />
@@ -282,6 +348,7 @@ export default function Navbar() {
         </Link>
 
         <button
+          ref={navToggleRef}
           className="navbar-toggler border-0 shadow-none"
           type="button"
           onClick={() => setIsNavOpen(!isNavOpen)}
