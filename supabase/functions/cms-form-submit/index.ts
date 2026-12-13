@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
-import { normalizeCmsFormPayload } from "../_shared/cms-form.ts";
+import { mergeCmsFormLeadFields, normalizeCmsFormPayload } from "../_shared/cms-form.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -91,13 +91,15 @@ Deno.serve(async (req: Request) => {
     const now = new Date().toISOString();
     const { data: existing, error: lookupError } = await admin
       .from("marketing_leads")
-      .select("name, role, company, marketing_consent, consent_at")
+      .select("name, role, company, marketing_consent, consent_at, lead_status, priority, notes, next_action_at, last_contacted_at, source, form_id, project_type, message, metadata")
       .eq("email", normalized.value.email)
       .maybeSingle();
     if (lookupError) return respond({ error: "submission_unavailable" }, 503, headers);
+    if (!normalized.value.name && !existing?.name) return respond({ error: "missing_name" }, 422, headers);
 
     const consent = normalized.value.marketingConsent || Boolean(existing?.marketing_consent);
     const consentAt = normalized.value.marketingConsent ? now : (existing?.consent_at || null);
+    const crmFields = mergeCmsFormLeadFields(existing, normalized.value);
     const { error: writeError } = await admin.from("marketing_leads").upsert({
       email: normalized.value.email,
       name: normalized.value.name || existing?.name,
@@ -106,8 +108,12 @@ Deno.serve(async (req: Request) => {
       marketing_consent: consent,
       consent_at: consentAt,
       last_seen_at: now,
-      source: "cms_form",
-      metadata: normalized.value.metadata,
+      ...crmFields,
+      lead_status: existing?.lead_status || "new",
+      priority: existing?.priority || "medium",
+      notes: existing?.notes ?? null,
+      next_action_at: existing?.next_action_at ?? null,
+      last_contacted_at: existing?.last_contacted_at ?? null,
     }, { onConflict: "email" });
     if (writeError) return respond({ error: "submission_unavailable" }, 503, headers);
     return respond({ success: true }, 200, headers);

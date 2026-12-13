@@ -420,7 +420,7 @@ export async function captureCvDownload({ email, marketingConsent = false } = {}
 /**
  * Fetch Marketing Leads (Admin)
  */
-export async function getMarketingLeads({ search = '', consent = 'all', page = 1, pageSize = 20 } = {}) {
+export async function getMarketingLeads({ search = '', consent = 'all', status = 'all', priority = 'all', source = 'all', page = 1, pageSize = 20 } = {}) {
   let leads = getLocalLeads();
   let totalCount = leads.length;
 
@@ -436,9 +436,14 @@ export async function getMarketingLeads({ search = '', consent = 'all', page = 1
         query = query.eq('marketing_consent', false);
       }
 
+      if (status !== 'all') query = query.eq('lead_status', status);
+      if (priority !== 'all') query = query.eq('priority', priority);
+      if (source !== 'all') query = query.eq('source', source);
+
       if (search && search.trim()) {
-        const q = search.trim();
-        query = query.or(`email.ilike.%${q}%,name.ilike.%${q}%,company.ilike.%${q}%,role.ilike.%${q}%`);
+        const q = search.trim().replace(/[\\%_,()]/g, '\\$&');
+        const pattern = `%${q}%`;
+        query = query.or(`email.ilike.${pattern},name.ilike.${pattern},company.ilike.${pattern},role.ilike.${pattern},message.ilike.${pattern},project_type.ilike.${pattern}`);
       }
 
       query = query.order('created_at', { ascending: false });
@@ -452,7 +457,7 @@ export async function getMarketingLeads({ search = '', consent = 'all', page = 1
         return {
           data: data.map((item) => ({
             ...item,
-            downloads_count: item.resource_downloads?.[0]?.count ?? 1,
+            downloads_count: item.resource_downloads?.[0]?.count ?? 0,
           })),
           total: count ?? data.length,
           page,
@@ -471,6 +476,10 @@ export async function getMarketingLeads({ search = '', consent = 'all', page = 1
     leads = leads.filter((l) => !l.marketing_consent);
   }
 
+  if (status !== 'all') leads = leads.filter((lead) => (lead.lead_status || 'new') === status);
+  if (priority !== 'all') leads = leads.filter((lead) => (lead.priority || 'medium') === priority);
+  if (source !== 'all') leads = leads.filter((lead) => lead.source === source);
+
   if (search && search.trim()) {
     const q = search.trim().toLowerCase();
     leads = leads.filter(
@@ -478,7 +487,9 @@ export async function getMarketingLeads({ search = '', consent = 'all', page = 1
         l.email?.toLowerCase().includes(q) ||
         l.name?.toLowerCase().includes(q) ||
         l.company?.toLowerCase().includes(q) ||
-        l.role?.toLowerCase().includes(q)
+        l.role?.toLowerCase().includes(q) ||
+        l.message?.toLowerCase().includes(q) ||
+        l.project_type?.toLowerCase().includes(q)
     );
   }
 
@@ -492,6 +503,35 @@ export async function getMarketingLeads({ search = '', consent = 'all', page = 1
     page,
     pageSize,
   };
+}
+
+/** Update only lead-management fields from the authenticated admin workspace. */
+export async function updateMarketingLead(id, updates = {}) {
+  const allowedFields = new Set(['lead_status', 'priority', 'notes', 'next_action_at']);
+  const safeUpdates = Object.fromEntries(
+    Object.entries(updates).filter(([key]) => allowedFields.has(key)),
+  );
+  if (!id || Object.keys(safeUpdates).length === 0) {
+    throw new Error('Choose a lead and at least one valid management field.');
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('marketing_leads')
+      .update(safeUpdates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw new Error(error.message || 'Unable to update this lead.');
+    return data;
+  }
+
+  const leads = getLocalLeads();
+  const index = leads.findIndex((lead) => lead.id === id);
+  if (index < 0) throw new Error('Lead not found.');
+  leads[index] = { ...leads[index], ...safeUpdates, updated_at: new Date().toISOString() };
+  saveLocalLeads(leads);
+  return leads[index];
 }
 
 /**

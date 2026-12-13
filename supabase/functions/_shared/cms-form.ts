@@ -7,8 +7,93 @@ export type CmsFormPayload = {
 };
 
 export type CmsFormResult =
-  | { ok: true; value: { email: string; name: string; role: string | null; company: string | null; marketingConsent: boolean; metadata: Record<string, unknown> } }
-  | { ok: false; error: "invalid_payload" | "invalid_email" | "missing_name" };
+  | {
+      ok: true;
+      value: {
+        email: string;
+        name: string | null;
+        role: string | null;
+        company: string | null;
+        marketingConsent: boolean;
+        formId: string;
+        projectType: string | null;
+        message: string | null;
+        source: "contact_form" | "resource_download" | "cms_form";
+        metadata: Record<string, unknown>;
+      };
+    }
+  | { ok: false; error: "invalid_payload" | "invalid_email" };
+
+export type ExistingCmsLeadFields = {
+  source?: unknown;
+  form_id?: unknown;
+  project_type?: unknown;
+  message?: unknown;
+  metadata?: unknown;
+};
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
+
+function nonEmptyString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+/** Merge CRM/source fields without erasing a captured Contact enquiry on later form submissions. */
+export function mergeCmsFormLeadFields(
+  existing: ExistingCmsLeadFields | null | undefined,
+  submission: Extract<CmsFormResult, { ok: true }>['value'],
+) {
+  const existingMetadata = record(existing?.metadata);
+  const existingFields = record(existingMetadata.fields);
+  const incomingFields = record(submission.metadata.fields);
+  const existingSource = nonEmptyString(existing?.source);
+  const existingFormId = nonEmptyString(existing?.form_id) || nonEmptyString(existingMetadata.form_id);
+  const existingMessage = nonEmptyString(existing?.message) || nonEmptyString(existingFields.message);
+  const existingProjectType = nonEmptyString(existing?.project_type) ||
+    nonEmptyString(existingFields.project_type) || nonEmptyString(existingFields.projectType);
+
+  // Generic CMS forms should not downgrade a more specific acquisition source/form ID.
+  const preserveAttribution = submission.source === "cms_form" &&
+    Boolean(existingSource && existingSource !== "cms_form");
+  const source = preserveAttribution ? existingSource! : submission.source;
+  const formId = preserveAttribution ? (existingFormId || submission.formId) : submission.formId;
+
+  // A later non-Contact form must not replace the lead's previously captured Contact details.
+  const preserveContactDetails = existingSource === "contact_form" && submission.source !== "contact_form";
+  const projectType = preserveContactDetails
+    ? (existingProjectType || submission.projectType)
+    : (submission.projectType || existingProjectType);
+  const message = preserveContactDetails
+    ? (existingMessage || submission.message)
+    : (submission.message || existingMessage);
+
+  const fields = { ...existingFields, ...incomingFields };
+  if (preserveContactDetails) {
+    if (existingMessage) fields.message = existingMessage;
+    if (existingProjectType) {
+      fields.project_type = existingProjectType;
+      delete fields.projectType;
+    }
+  }
+
+  return {
+    source,
+    form_id: formId,
+    project_type: projectType || null,
+    message: message || null,
+    metadata: {
+      ...existingMetadata,
+      ...submission.metadata,
+      source,
+      form_id: formId,
+      fields,
+    },
+  };
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DISPOSABLE_DOMAINS = new Set([
@@ -56,12 +141,20 @@ export function normalizeCmsFormPayload(payload: CmsFormPayload): CmsFormResult 
   }
 
   const name = text(values.name || values.full_name || values.f_name || values.fName, 255) ||
-    [text(values.firstName, 120), text(values.lastName, 120)].filter(Boolean).join(" ");
-  if (!name) return { ok: false, error: "missing_name" };
+    [text(values.firstName, 120), text(values.lastName, 120)].filter(Boolean).join(" ") || null;
 
   const role = text(values.role || values.job_title, 255) || null;
   const company = text(values.company, 255) || null;
   const variant = text(payload.variant, 80) || "custom";
+  const formId = text(payload.formId, 120) || "cms-form";
+  const projectType = text(values.project_type, 120) || text(values.projectType, 120) || null;
+  const message = text(values.message, 4000) || null;
+  const source = variant === "contact"
+    ? "contact_form"
+    : variant === "resource_download"
+      ? "resource_download"
+      : "cms_form";
+
   if (variant === "training_interest") {
     const selectedTopics = Array.isArray(values.selected_topics)
       ? values.selected_topics.filter((item): item is string => typeof item === "string")
@@ -86,12 +179,17 @@ export function normalizeCmsFormPayload(payload: CmsFormPayload): CmsFormResult 
       role,
       company,
       marketingConsent: payload.marketingConsent === true,
+      formId,
+      projectType,
+      message,
+      source,
       metadata: {
-        form_id: text(payload.formId, 120) || "cms-form",
+        form_id: formId,
         form_title: text(payload.formTitle, 200) || "CMS Form",
         form_variant: variant,
         fields: values,
         submitted_at: submittedAt,
+        source,
       },
     },
   };
