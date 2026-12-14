@@ -1,24 +1,37 @@
-# Naïm Bsili — Portfolio & Case Studies
-> Senior UX/UI Designer & AI Product Builder
+# Naïm Bsili — Product Engineer & AI Builder
+> Independent product engineer based in Tunisia, working with teams in Tunisia and Europe (remote or on site). From business need to working product: product thinking, UX/UI, AI-assisted development and low-code delivery.
 
 ## Overview
-Naïm Bsili is a Product Engineer & AI Builder specializing in turning ambiguous problems into usable, production-ready digital products across product design, AI systems, low-code platforms, and workflow automation.
+Naïm Bsili (also written Naiim Bsili) turns unclear requirements and operational friction into working digital products. He frames the problem with business teams, designs the experience, and builds it himself, in React + Supabase, with AI-assisted development, or in the client's low-code stack (Mendix, OutSystems, UnifyApps).
 
-## Flagship Products & Case Studies
-- WINNI (/work/winni): Physical + digital identity system connecting physical objects with digital recovery through QR/NFC without requiring finder account creation.
-- Assestini (/work/assestini): AI-powered operational intelligence platform connecting estimation, delivery, margin tracking, and financial workflows for experts and agencies.
-- Cha9a9a (/work/cha9a9a): Frontend engineering and responsive UI integration from Figma for a community platform.
-- Enterprise Digital Services (/work/saudi-government, /work/saudi-banking, /work/saudi-regulatory, /work/dga): UX/UI design systems, Mendix, and OutSystems interface implementations for banking, regulatory, and digital government platforms.
+Background: about 10 years across graphic, web, UX/UI and front-end work; four years (Nov 2022 to Dec 2026) on Saudi banking and government programmes through Wevioo / ENVNT; founder of a three-person digital agency (2018–2021); 1,200+ hours of training delivered to 300+ learners.
 
-## Core Sections & Links
+## Ways to work together
+- Embedded product engineer or team lead (FDE approach), typically 3–6 months
+- End-to-end product and AI development: from discovery to a working, testable product
+- Product discovery and digital transformation framing
+- AI team enablement: practical training from AI user to AI builder
+Details: https://naiimbsili.com/p/services
+
+## Case studies
+- Saudi Banking (/work/saudi-banking): UX/UI and Mendix interface work in a regulated financial-services environment.
+- Saudi Government (/work/saudi-government), Regulatory / Healthcare (/work/saudi-regulatory), DGA (/work/dga): UX/UI, design systems and OutSystems interfaces for digital government services.
+- MHAF Accessibility (/work/mhaf-accessibility): independent accessibility-support widget product (in development; does not by itself make a site compliant).
+- WINNI (/work/winni): QR/NFC lost-item recovery experience without requiring the finder to create an account.
+- Assestini (/work/assestini): operational intelligence concept connecting estimation, delivery, margins and AI-assisted decisions.
+- Cha9a9a (/work/cha9a9a): Figma-to-code responsive front-end for a community platform.
+Client names are intentionally omitted for confidentiality.
+
+## Core links
 - Home: https://naiimbsili.com/
-- Selected Work: https://naiimbsili.com/work
-- About & Career: https://naiimbsili.com/about
+- Services: https://naiimbsili.com/p/services
+- Selected work: https://naiimbsili.com/work
+- About: https://naiimbsili.com/about
+- Blog: https://naiimbsili.com/blog
+- Resources: https://naiimbsili.com/resources
 - CV: https://naiimbsili.com/downloads/Naiim_Bsili_CV_v2.3.1.pdf
-- Figma Plugins: https://naiimbsili.com/plugins
-- Blog & Articles: https://naiimbsili.com/blog
 
 ## Contact
 - Email: hi@naiimbsili.com
 - LinkedIn: https://tn.linkedin.com/in/bsili-naiim
-- GitHub: https://github.com/naiimbsili
+- GitHub: https://github.com/Naiimbs

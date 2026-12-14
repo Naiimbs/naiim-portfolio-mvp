@@ -6,23 +6,63 @@
     <meta name="theme-color" content="#087f66" />
     <meta data-rh="true"
       name="description"
-      content="Naïm Bsili — Product Designer & AI Builder. UX/UI, Product Design, AI, Low-Code and Product Operations."
+      content="Naïm Bsili — Product Engineer & AI Builder. From business need to working product: product thinking, UX/UI, AI-assisted development and low-code delivery."
     />
-    <title>Naïm Bsili — Product Designer & AI Builder</title>
+    <title>Naïm Bsili — Product Engineer & AI Builder</title>
 
     <!-- Default Open Graph / Twitter card (per-article tags are injected at
          runtime for users; this static default is what social crawlers that
          don't run JS fall back to). -->
     <meta data-rh="true" property="og:type" content="website" />
     <meta data-rh="true" property="og:site_name" content="Naïm Bsili" />
-    <meta data-rh="true" property="og:title" content="Naïm Bsili — Product Designer & AI Builder" />
-    <meta data-rh="true" property="og:description" content="Senior UX/UI Designer & AI Product Builder. Turning ambiguous problems into usable digital products across product design, AI, low-code and automation." />
+    <meta data-rh="true" property="og:title" content="Naïm Bsili — Product Engineer & AI Builder" />
+    <meta data-rh="true" property="og:description" content="Product Engineer & AI Builder. From business need to working product: product thinking, UX/UI, AI-assisted development and low-code delivery." />
     <meta data-rh="true" property="og:image" content="https://naiimbsili.com/naim-portrait.jpg" />
     <meta data-rh="true" property="og:url" content="https://naiimbsili.com/" />
     <meta data-rh="true" name="twitter:card" content="summary_large_image" />
-    <meta data-rh="true" name="twitter:title" content="Naïm Bsili — Product Designer & AI Builder" />
-    <meta data-rh="true" name="twitter:description" content="Senior UX/UI Designer & AI Product Builder." />
+    <meta data-rh="true" name="twitter:title" content="Naïm Bsili — Product Engineer & AI Builder" />
+    <meta data-rh="true" name="twitter:description" content="Product Engineer & AI Builder. From business need to working product." />
     <meta data-rh="true" name="twitter:image" content="https://naiimbsili.com/naim-portrait.jpg" />
+
+    <!-- Structured data: who the site is about and what is offered. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://naiimbsili.com/#person",
+            "name": "Naïm Bsili",
+            "alternateName": ["Naiim Bsili", "نعيم بصيلي"],
+            "jobTitle": "Product Engineer & AI Builder",
+            "url": "https://naiimbsili.com/",
+            "image": "https://naiimbsili.com/naim-portrait.jpg",
+            "email": "mailto:hi@naiimbsili.com",
+            "address": { "@type": "PostalAddress", "addressCountry": "TN" },
+            "knowsLanguage": ["ar", "fr", "en"],
+            "knowsAbout": ["Product engineering", "UX/UI design", "AI-assisted development", "Digital transformation", "Mendix", "OutSystems", "React", "Supabase"],
+            "sameAs": ["https://tn.linkedin.com/in/bsili-naiim", "https://github.com/Naiimbs"]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://naiimbsili.com/#service",
+            "name": "Naïm Bsili — Product Engineering & AI",
+            "url": "https://naiimbsili.com/p/services",
+            "provider": { "@id": "https://naiimbsili.com/#person" },
+            "areaServed": ["Tunisia", "Europe"],
+            "serviceType": ["Product discovery", "Embedded product engineering (FDE)", "AI-assisted product development", "Low-code delivery", "AI team enablement"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://naiimbsili.com/#website",
+            "url": "https://naiimbsili.com/",
+            "name": "Naïm Bsili",
+            "inLanguage": ["en", "fr", "ar"],
+            "publisher": { "@id": "https://naiimbsili.com/#person" }
+          }
+        ]
+      }
+    </script>
 
     <link rel="icon" type="image/png" sizes="72x72" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
