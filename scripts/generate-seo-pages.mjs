@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
+import { escapeHtml, pageSnapshotToHtml, registryEntryToHtml } from './seo/cms-text.mjs';
 
 const DIST_DIR = join(process.cwd(), 'dist');
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://naiimbsili.com').replace(/\/$/, '');
@@ -7,12 +8,13 @@ const DEFAULT_IMAGE = `${SITE_URL}/naim-portrait.jpg`;
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY;
 const STATIC_ROUTES = [
-  { route: '/', title: 'Naïm Bsili — Product Engineer & AI Builder', description: 'Portfolio of Naïm Bsili covering product engineering, UX/UI, AI workflows and digital products.' },
-  { route: '/about/', title: 'About Naïm Bsili — Product Engineer & AI Builder', description: 'Discover Naïm Bsili’s journey, approach and hands-on work across product engineering, UX/UI and AI workflows.' },
-  { route: '/work', title: 'Selected Work — Naïm Bsili', description: 'Case studies and digital products designed and built by Naïm Bsili.' },
+  { route: '/', page: 'home', title: 'Naïm Bsili — Product Engineer & AI Builder', description: 'Portfolio of Naïm Bsili covering product engineering, UX/UI, AI workflows and digital products.' },
+  { route: '/about/', page: 'about', title: 'About Naïm Bsili — Product Engineer & AI Builder', description: 'Discover Naïm Bsili’s journey, approach and hands-on work across product engineering, UX/UI and AI workflows.' },
+  { route: '/work', page: 'work', title: 'Selected Work — Naïm Bsili', description: 'Case studies and digital products designed and built by Naïm Bsili.' },
   { route: '/resources', title: 'Resources, Skills & Systems — Naïm Bsili', description: 'Reusable resources, skills, templates and systems for designing and building better products.' },
   { route: '/blog', title: 'Blog — Design, AI & Digital Craft — Naïm Bsili', description: 'Articles and analyses about product design, AI, workflows and digital craft.' },
-  { route: '/p/my-journey', title: 'My Journey — Naïm Bsili', description: 'Naïm Bsili’s journey from mechanical engineering to digital product design and AI.' },
+  { route: '/p/services', page: 'services', title: 'Services — Naïm Bsili, Product Engineer & AI Builder', description: 'Product discovery, embedded product engineering (FDE), AI-assisted development, low-code delivery and team enablement, shaped around your business context.' },
+  { route: '/p/my-journey', page: 'my-journey', title: 'My Journey — Naïm Bsili', description: 'Naïm Bsili’s journey from mechanical engineering to digital product design and AI.' },
   { route: '/work/winni', title: 'WINNI — Product Case Study — Naïm Bsili', description: 'A product case study about WINNI, a QR and NFC recovery experience for lost items.' },
   { route: '/work/assestini', title: 'Assestini — Operational Intelligence Case Study', description: 'An operational intelligence platform case study focused on connected workflows and actionable data.' },
   { route: '/work/cha9a9a', title: 'Cha9a9a — Front-End Integration Case Study', description: 'A case study about translating a Figma direction into a responsive community platform interface.' },
@@ -22,15 +24,6 @@ const STATIC_ROUTES = [
   { route: '/work/dga', title: 'Digital Government Authority — Case Study', description: 'A digital government case study about designing clearer, more reliable public-service experiences.' },
   { route: '/work/mhaf-accessibility/', title: 'MHAF Accessibility — Case Study — Naïm Bsili', description: 'A case study about MHAF Accessibility, an independent product connecting proprietary configuration with a visitor tool.' },
 ];
-
-function escapeHtml(value = '') {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 function absoluteUrl(value) {
   if (!value) return DEFAULT_IMAGE;
@@ -99,16 +92,33 @@ async function fetchPublicEntries() {
     return [];
   }
   const query = new URL('/rest/v1/content_registry', `${SUPABASE_URL.replace(/\/$/, '')}/`);
-  query.searchParams.set('select', 'title,slug,content_type,public_route,metadata');
+  query.searchParams.set('select', 'title,slug,content_type,public_route,metadata,updated_at');
   query.searchParams.set('status', 'eq.published');
   query.searchParams.set('visibility', 'eq.public');
-  query.searchParams.set('content_type', 'in.(resource,blog)');
+  query.searchParams.set('content_type', 'in.(resource,blog,case-study)');
   query.searchParams.set('limit', '500');
   const response = await fetch(query, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
   });
   if (!response.ok) throw new Error(`Supabase returned HTTP ${response.status}`);
   return response.json();
+}
+
+async function fetchPublishedPages() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return [];
+  const query = new URL('/rest/v1/pages', `${SUPABASE_URL.replace(/\/$/, '')}/`);
+  query.searchParams.set('select', 'slug,updated_at,published_at,published_snapshot');
+  query.searchParams.set('status', 'eq.published');
+  const response = await fetch(query, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+  });
+  if (!response.ok) throw new Error(`Supabase pages returned HTTP ${response.status}`);
+  return response.json();
+}
+
+function prerenderBody(title, description, contentHtml = '') {
+  // Readable fallback for crawlers and no-JS clients; React replaces it on mount.
+  return `<div id="root"><main class="seo-prerender" style="max-width:860px;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;line-height:1.6"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>${contentHtml ? `\n${contentHtml}` : ''}</main></div>`;
 }
 
 function buildRouteHtml(template, entry, locale = 'en') {
@@ -130,13 +140,11 @@ function buildRouteHtml(template, entry, locale = 'en') {
   );
   const image = resolveImage(meta);
   const type = entry.content_type === 'blog' ? 'article' : 'website';
-  const bodyTitle = escapeHtml(localized.title || entry.title || title);
-  const bodyDescription = escapeHtml(description);
   const alternateLocales = ['en', 'fr', 'ar'];
   let html = template
     .replace(/<html lang="[^"]*" dir="[^"]*">/, `<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)} · Naïm Bsili</title>`)
-    .replace('<div id="root"></div>', `<div id="root"><main><h1>${bodyTitle}</h1><p>${bodyDescription}</p></main></div>`);
+    .replace('<div id="root"></div>', prerenderBody(localized.title || entry.title || title, description, registryEntryToHtml(entry, locale)));
 
   html = upsertMeta(html, 'name="description"', `<meta data-rh="true" name="description" content="${escapeHtml(description)}" />`);
   html = upsertMeta(html, 'property="og:type"', `<meta data-rh="true" property="og:type" content="${type}" />`);
@@ -161,12 +169,12 @@ function buildRouteHtml(template, entry, locale = 'en') {
   return html;
 }
 
-function buildStaticRouteHtml(template, routeEntry) {
+function buildStaticRouteHtml(template, routeEntry, contentHtml = '') {
   const canonical = `${SITE_URL}${routeEntry.route === '/' ? '/' : routeEntry.route}`;
   let html = template
     .replace(/<html lang="[^"]*" dir="[^"]*">/, '<html lang="en" dir="ltr">')
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(routeEntry.title)}</title>`)
-    .replace('<div id="root"></div>', `<div id="root"><main><h1>${escapeHtml(routeEntry.title)}</h1><p>${escapeHtml(routeEntry.description)}</p></main></div>`);
+    .replace('<div id="root"></div>', prerenderBody(routeEntry.title, routeEntry.description, contentHtml));
   html = upsertMeta(html, 'name="description"', `<meta data-rh="true" name="description" content="${escapeHtml(routeEntry.description)}" />`);
   html = upsertMeta(html, 'property="og:title"', `<meta data-rh="true" property="og:title" content="${escapeHtml(routeEntry.title)}" />`);
   html = upsertMeta(html, 'property="og:description"', `<meta data-rh="true" property="og:description" content="${escapeHtml(routeEntry.description)}" />`);
@@ -175,16 +183,77 @@ function buildStaticRouteHtml(template, routeEntry) {
   return html.replace('</head>', `    <link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />\n  </head>`);
 }
 
+function normalizeRoute(route = '/') {
+  const clean = String(route).replace(/\/+$/, '');
+  return clean || '/';
+}
+
+function xmlEscape(value = '') {
+  return escapeHtml(value).replaceAll('&#39;', '&apos;');
+}
+
+function isoDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+}
+
+function buildSitemap(urls) {
+  const seen = new Set();
+  const rows = [];
+  for (const { route, lastmod, priority } of urls) {
+    const loc = `${SITE_URL}${route}`;
+    if (seen.has(loc)) continue;
+    seen.add(loc);
+    rows.push([
+      '  <url>',
+      `    <loc>${xmlEscape(loc)}</loc>`,
+      lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
+      priority ? `    <priority>${priority}</priority>` : null,
+      '  </url>',
+    ].filter(Boolean).join('\n'));
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
+}
+
+async function loadCms() {
+  // SEO_CMS_FIXTURE lets the generator run offline against a JSON export ({ registry, pages }).
+  if (process.env.SEO_CMS_FIXTURE) {
+    const fixture = JSON.parse(await readFile(process.env.SEO_CMS_FIXTURE, 'utf8'));
+    return { entries: fixture.registry || [], pages: fixture.pages || [] };
+  }
+  const [entries, pages] = await Promise.all([
+    fetchPublicEntries().catch((error) => { console.warn(`[seo] Registry fetch failed: ${error.message}`); return []; }),
+    fetchPublishedPages().catch((error) => { console.warn(`[seo] Pages fetch failed: ${error.message}`); return []; }),
+  ]);
+  return { entries, pages };
+}
+
 try {
   const template = await readFile(join(DIST_DIR, 'index.html'), 'utf8');
+  const { entries, pages } = await loadCms();
+  const pagesBySlug = new Map(pages.map((page) => [page.slug, page]));
+  const entriesByRoute = new Map(entries.filter((entry) => entry?.public_route).map((entry) => [normalizeRoute(entry.public_route), entry]));
+  const sitemapUrls = [];
+
   for (const routeEntry of STATIC_ROUTES) {
     const outputPath = routeEntry.route === '/'
       ? join(DIST_DIR, 'index.html')
       : join(DIST_DIR, routeEntry.route, 'index.html');
     if (routeEntry.route !== '/') await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry));
+    const page = routeEntry.page ? pagesBySlug.get(routeEntry.page) : null;
+    const registryEntry = entriesByRoute.get(normalizeRoute(routeEntry.route));
+    const contentHtml = page
+      ? pageSnapshotToHtml(page.published_snapshot)
+      : registryEntry ? registryEntryToHtml(registryEntry) : '';
+    await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, contentHtml));
+    sitemapUrls.push({
+      route: routeEntry.route,
+      lastmod: isoDate(page?.published_at || page?.updated_at || registryEntry?.updated_at),
+      priority: routeEntry.route === '/' ? '1.0' : routeEntry.route === '/p/services' ? '0.9' : '0.7',
+    });
   }
-  const entries = await fetchPublicEntries();
+
+  let cmsRoutes = 0;
   for (const entry of entries) {
     if (!entry?.slug || !entry?.content_type) continue;
     const route = entry.public_route || `/${entry.content_type === 'blog' ? 'blog' : 'resources'}/${entry.slug}`;
@@ -195,9 +264,18 @@ try {
       const outputPath = join(DIST_DIR, localizedRoute, 'index.html');
       await mkdir(dirname(outputPath), { recursive: true });
       await writeFile(outputPath, buildRouteHtml(template, entry, locale));
+      sitemapUrls.push({ route: localizedRoute, lastmod: isoDate(entry.updated_at), priority: '0.6' });
+      cmsRoutes += 1;
     }
   }
-  console.log(`[seo] Generated ${STATIC_ROUTES.length} static page(s) and ${entries.length} CMS route page(s).`);
+
+  if (entries.length || pages.length) {
+    await writeFile(join(DIST_DIR, 'sitemap.xml'), buildSitemap(sitemapUrls));
+    console.log(`[seo] Sitemap written with ${sitemapUrls.length} URL(s).`);
+  } else {
+    console.warn('[seo] No CMS data; keeping the static public/sitemap.xml.');
+  }
+  console.log(`[seo] Generated ${STATIC_ROUTES.length} static page(s) and ${cmsRoutes} CMS route page(s).`);
 } catch (error) {
   console.warn(`[seo] Route page generation skipped: ${error.message}`);
 }
