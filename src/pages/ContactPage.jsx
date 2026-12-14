@@ -17,7 +17,7 @@ export default function ContactPage() {
     submitLabel: t('contact.formSubmit', 'Start a conversation'),
     submittingLabel: t('contact.formSubmitting', 'Sending…'),
     successTitle: t('contact.formSuccessTitle', 'Message received.'),
-    successMessage: t('contact.formSuccessMessage', 'Thanks. Your message is now in the Marketing Leads workspace.'),
+    successMessage: t('contact.formSuccessMessage', 'Thanks. I will read your brief and get back to you with a useful next step.'),
     validationMessage: t('contact.formValidation', 'Please complete your name, email, and message.'),
     emailValidationMessage: t('contact.formEmailValidation', 'Please enter a valid email address.'),
     submissionMode: 'lead',
@@ -33,10 +33,37 @@ export default function ContactPage() {
         placeholder: t('contact.formProjectTypePlaceholder', 'Choose a direction'),
         required: false,
         options: [
-          { value: 'digital_product', label: t('contact.formOptionProduct', 'Digital product') },
-          { value: 'ai_workflow', label: t('contact.formOptionAi', 'AI workflow') },
-          { value: 'ux_ui', label: t('contact.formOptionDesign', 'UX/UI design') },
+          { value: 'product_sprint', label: t('contact.formOptionSprint', 'Product discovery sprint') },
+          { value: 'product_build', label: t('contact.formOptionBuild', 'Build a product, MVP or AI workflow') },
+          { value: 'embedded_lead', label: t('contact.formOptionEmbedded', 'Embedded product engineer or team lead (FDE)') },
+          { value: 'digital_transformation', label: t('contact.formOptionTransformation', 'Digital transformation of a process') },
+          { value: 'ai_training', label: t('contact.formOptionTraining', 'AI training for my team') },
           { value: 'other', label: t('contact.formOptionOther', 'Something else') },
+        ],
+      },
+      {
+        id: 'timeline',
+        label: t('contact.formTimeline', 'When would you like to start?'),
+        type: 'select',
+        placeholder: t('contact.formTimelinePlaceholder', 'Choose a timeline'),
+        required: false,
+        options: [
+          { value: 'asap', label: t('contact.formTimelineNow', 'As soon as possible') },
+          { value: '1_3_months', label: t('contact.formTimelineQuarter', 'Within 1–3 months') },
+          { value: 'later', label: t('contact.formTimelineLater', 'Later this year') },
+          { value: 'exploring', label: t('contact.formTimelineExploring', 'Just exploring') },
+        ],
+      },
+      {
+        id: 'budget_status',
+        label: t('contact.formBudget', 'Is a budget already defined?'),
+        type: 'select',
+        placeholder: t('contact.formBudgetPlaceholder', 'Choose an answer'),
+        required: false,
+        options: [
+          { value: 'approved', label: t('contact.formBudgetYes', 'Yes, budget approved') },
+          { value: 'in_progress', label: t('contact.formBudgetInProgress', 'Being defined') },
+          { value: 'not_yet', label: t('contact.formBudgetNo', 'Not yet') },
         ],
       },
       { id: 'company', label: t('contact.formCompany', 'Company or team'), type: 'text', placeholder: t('contact.formCompanyPlaceholder', 'Optional'), required: false },
@@ -55,7 +82,7 @@ export default function ContactPage() {
       <SEO
         title={t('contact.formTitle', 'Contact — Naïm Bsili | Product Designer & AI Builder')}
         description={t('contact.formDescription', 'Start a conversation about a digital product, AI workflow, or UX/UI challenge.')}
-        canonical="/contact/"
+        canonical="/contact"
       />
       <main className="contact-page">
         <section className="contact-page__intro section-pad pb-0">

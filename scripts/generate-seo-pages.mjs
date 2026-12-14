@@ -9,11 +9,12 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY;
 const STATIC_ROUTES = [
   { route: '/', page: 'home', title: 'Naïm Bsili — Product Engineer & AI Builder', description: 'Portfolio of Naïm Bsili covering product engineering, UX/UI, AI workflows and digital products.' },
-  { route: '/about/', page: 'about', title: 'About Naïm Bsili — Product Engineer & AI Builder', description: 'Discover Naïm Bsili’s journey, approach and hands-on work across product engineering, UX/UI and AI workflows.' },
+  { route: '/about', page: 'about', title: 'About Naïm Bsili — Product Engineer & AI Builder', description: 'Discover Naïm Bsili’s journey, approach and hands-on work across product engineering, UX/UI and AI workflows.' },
   { route: '/work', page: 'work', title: 'Selected Work — Naïm Bsili', description: 'Case studies and digital products designed and built by Naïm Bsili.' },
   { route: '/resources', title: 'Resources, Skills & Systems — Naïm Bsili', description: 'Reusable resources, skills, templates and systems for designing and building better products.' },
   { route: '/blog', title: 'Blog — Design, AI & Digital Craft — Naïm Bsili', description: 'Articles and analyses about product design, AI, workflows and digital craft.' },
   { route: '/p/services', page: 'services', title: 'Services — Naïm Bsili, Product Engineer & AI Builder', description: 'Product discovery, embedded product engineering (FDE), AI-assisted development, low-code delivery and team enablement, shaped around your business context.' },
+  { route: '/contact', title: 'Contact — Naïm Bsili, Product Engineer & AI Builder', description: 'Tell me about your product, process or team. Share a short brief and I will reply with a useful next step.' },
   { route: '/p/my-journey', page: 'my-journey', title: 'My Journey — Naïm Bsili', description: 'Naïm Bsili’s journey from mechanical engineering to digital product design and AI.' },
   { route: '/work/winni', title: 'WINNI — Product Case Study — Naïm Bsili', description: 'A product case study about WINNI, a QR and NFC recovery experience for lost items.' },
   { route: '/work/assestini', title: 'Assestini — Operational Intelligence Case Study', description: 'An operational intelligence platform case study focused on connected workflows and actionable data.' },
@@ -24,6 +25,45 @@ const STATIC_ROUTES = [
   { route: '/work/dga', title: 'Digital Government Authority — Case Study', description: 'A digital government case study about designing clearer, more reliable public-service experiences.' },
   { route: '/work/mhaf-accessibility/', title: 'MHAF Accessibility — Case Study — Naïm Bsili', description: 'A case study about MHAF Accessibility, an independent product connecting proprietary configuration with a visitor tool.' },
 ];
+
+// Localized head copy for routes that have their own /fr and /ar URLs.
+const STATIC_I18N = {
+  '/': {
+    fr: { title: 'Naïm Bsili — Ingénieur produit & Builder IA', description: 'Du besoin métier au produit qui fonctionne : réflexion produit, UX/UI, développement assisté par l’IA et low-code. Tunisie et Europe.' },
+    ar: { title: 'Naïm Bsili — مهندس منتجات وبنّاء حلول بالذكاء الاصطناعي', description: 'من حاجة العمل إلى منتج يعمل: التفكير في المنتج، تصميم UX/UI، التطوير بمساعدة الذكاء الاصطناعي ومنصات low-code.' },
+  },
+  '/about': {
+    fr: { title: 'À propos de Naïm Bsili — Ingénieur produit & Builder IA', description: 'Parcours, approche et réalisations de Naïm Bsili en ingénierie produit, UX/UI et workflows IA.' },
+    ar: { title: 'عن Naïm Bsili — مهندس منتجات وبنّاء حلول بالذكاء الاصطناعي', description: 'المسار المهني وطريقة العمل والإنجازات في هندسة المنتجات وتصميم UX/UI ومسارات العمل بالذكاء الاصطناعي.' },
+  },
+  '/work': {
+    fr: { title: 'Réalisations — Naïm Bsili', description: 'Études de cas et produits numériques conçus et réalisés par Naïm Bsili.' },
+    ar: { title: 'أعمال مختارة — Naïm Bsili', description: 'دراسات حالة ومنتجات رقمية صمّمها ونفّذها Naïm Bsili.' },
+  },
+  '/p/services': {
+    fr: { title: 'Services — Naïm Bsili, Ingénieur produit & Builder IA', description: 'Cadrage produit, ingénieur produit embarqué (FDE), développement assisté par l’IA, low-code et montée en compétences des équipes.' },
+    ar: { title: 'الخدمات — Naïm Bsili، مهندس منتجات وبنّاء حلول بالذكاء الاصطناعي', description: 'استكشاف المنتج، مهندس منتجات مندمج مع الفريق (FDE)، تطوير بمساعدة الذكاء الاصطناعي، low-code وتمكين الفرق.' },
+  },
+  '/contact': {
+    fr: { title: 'Contact — Naïm Bsili', description: 'Parlez-moi de votre produit, de votre processus ou de votre équipe. Envoyez un court brief et je reviens vers vous avec une prochaine étape utile.' },
+    ar: { title: 'تواصل — Naïm Bsili', description: 'حدّثني عن منتجك أو مسار عملك أو فريقك. أرسل ملخصاً قصيراً وسأعود إليك بخطوة تالية مفيدة.' },
+  },
+  '/resources': {
+    fr: { title: 'Ressources, skills et systèmes — Naïm Bsili', description: 'Ressources, skills, modèles et systèmes réutilisables pour concevoir et construire de meilleurs produits.' },
+    ar: { title: 'موارد ومهارات وأنظمة — Naïm Bsili', description: 'موارد ومهارات وقوالب وأنظمة قابلة لإعادة الاستخدام لتصميم منتجات أفضل وبنائها.' },
+  },
+  '/blog': {
+    fr: { title: 'Blog — Design, IA et produit — Naïm Bsili', description: 'Articles sur le design produit, l’IA, les workflows et la fabrication numérique.' },
+    ar: { title: 'المدونة — التصميم والذكاء الاصطناعي والمنتجات — Naïm Bsili', description: 'مقالات حول تصميم المنتجات والذكاء الاصطناعي ومسارات العمل والصناعة الرقمية.' },
+  },
+};
+
+const LOCALIZABLE_ROUTE = /^\/(?:$|blog|resources|about|work|contact|p\/services)(?:\/|$)/;
+
+function localizeRoute(route, locale) {
+  if (locale === 'en') return route;
+  return route === '/' ? `/${locale}/` : `/${locale}${route}`;
+}
 
 function absoluteUrl(value) {
   if (!value) return DEFAULT_IMAGE;
@@ -169,18 +209,29 @@ function buildRouteHtml(template, entry, locale = 'en') {
   return html;
 }
 
-function buildStaticRouteHtml(template, routeEntry, contentHtml = '') {
-  const canonical = `${SITE_URL}${routeEntry.route === '/' ? '/' : routeEntry.route}`;
+function buildStaticRouteHtml(template, routeEntry, contentHtml = '', locale = 'en', copy = routeEntry) {
+  const localizedRoute = localizeRoute(routeEntry.route, locale);
+  const canonical = `${SITE_URL}${localizedRoute}`;
   let html = template
-    .replace(/<html lang="[^"]*" dir="[^"]*">/, '<html lang="en" dir="ltr">')
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(routeEntry.title)}</title>`)
-    .replace('<div id="root"></div>', prerenderBody(routeEntry.title, routeEntry.description, contentHtml));
-  html = upsertMeta(html, 'name="description"', `<meta data-rh="true" name="description" content="${escapeHtml(routeEntry.description)}" />`);
-  html = upsertMeta(html, 'property="og:title"', `<meta data-rh="true" property="og:title" content="${escapeHtml(routeEntry.title)}" />`);
-  html = upsertMeta(html, 'property="og:description"', `<meta data-rh="true" property="og:description" content="${escapeHtml(routeEntry.description)}" />`);
+    .replace(/<html lang="[^"]*" dir="[^"]*">/, `<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(copy.title)}</title>`)
+    .replace('<div id="root"></div>', prerenderBody(copy.title, copy.description, contentHtml));
+  html = upsertMeta(html, 'name="description"', `<meta data-rh="true" name="description" content="${escapeHtml(copy.description)}" />`);
+  html = upsertMeta(html, 'property="og:title"', `<meta data-rh="true" property="og:title" content="${escapeHtml(copy.title)}" />`);
+  html = upsertMeta(html, 'property="og:description"', `<meta data-rh="true" property="og:description" content="${escapeHtml(copy.description)}" />`);
   html = upsertMeta(html, 'property="og:url"', `<meta data-rh="true" property="og:url" content="${escapeHtml(canonical)}" />`);
+  html = upsertMeta(html, 'property="og:locale"', `<meta data-rh="true" property="og:locale" content="${localeCode(locale)}" />`);
+  html = upsertMeta(html, 'name="twitter:title"', `<meta data-rh="true" name="twitter:title" content="${escapeHtml(copy.title)}" />`);
+  html = upsertMeta(html, 'name="twitter:description"', `<meta data-rh="true" name="twitter:description" content="${escapeHtml(copy.description)}" />`);
   html = removeLinks(html, (tag) => /rel=["']canonical["']/i.test(tag) || /rel=["']alternate["']/i.test(tag));
-  return html.replace('</head>', `    <link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />\n  </head>`);
+  const links = [`    <link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />`];
+  if (routeEntry.locales?.length > 1) {
+    for (const alternateLocale of routeEntry.locales) {
+      links.push(`    <link data-rh="true" rel="alternate" hreflang="${alternateLocale}" href="${escapeHtml(`${SITE_URL}${localizeRoute(routeEntry.route, alternateLocale)}`)}" />`);
+    }
+    links.push(`    <link data-rh="true" rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_URL}${routeEntry.route}`)}" />`);
+  }
+  return html.replace('</head>', `${links.join('\n')}\n  </head>`);
 }
 
 function normalizeRoute(route = '/') {
@@ -235,22 +286,34 @@ try {
   const entriesByRoute = new Map(entries.filter((entry) => entry?.public_route).map((entry) => [normalizeRoute(entry.public_route), entry]));
   const sitemapUrls = [];
 
-  for (const routeEntry of STATIC_ROUTES) {
-    const outputPath = routeEntry.route === '/'
-      ? join(DIST_DIR, 'index.html')
-      : join(DIST_DIR, routeEntry.route, 'index.html');
-    if (routeEntry.route !== '/') await mkdir(dirname(outputPath), { recursive: true });
-    const page = routeEntry.page ? pagesBySlug.get(routeEntry.page) : null;
-    const registryEntry = entriesByRoute.get(normalizeRoute(routeEntry.route));
-    const contentHtml = page
-      ? pageSnapshotToHtml(page.published_snapshot)
-      : registryEntry ? registryEntryToHtml(registryEntry) : '';
-    await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, contentHtml));
-    sitemapUrls.push({
-      route: routeEntry.route,
-      lastmod: isoDate(page?.published_at || page?.updated_at || registryEntry?.updated_at),
-      priority: routeEntry.route === '/' ? '1.0' : routeEntry.route === '/p/services' ? '0.9' : '0.7',
-    });
+  for (const baseEntry of STATIC_ROUTES) {
+    const page = baseEntry.page ? pagesBySlug.get(baseEntry.page) : null;
+    const registryEntry = entriesByRoute.get(normalizeRoute(baseEntry.route));
+    const registryI18n = registryEntry?.metadata?.i18n && typeof registryEntry.metadata.i18n === 'object' ? registryEntry.metadata.i18n : {};
+    // A route gets /fr and /ar copies when it is localizable and has translated copy or content.
+    const locales = ['en', ...['fr', 'ar'].filter((locale) => LOCALIZABLE_ROUTE.test(baseEntry.route)
+      && (STATIC_I18N[baseEntry.route]?.[locale] || registryI18n[locale]))];
+    const routeEntry = { ...baseEntry, locales };
+    for (const locale of locales) {
+      const localizedRoute = localizeRoute(routeEntry.route, locale);
+      const outputPath = localizedRoute === '/' ? join(DIST_DIR, 'index.html') : join(DIST_DIR, localizedRoute, 'index.html');
+      if (localizedRoute !== '/') await mkdir(dirname(outputPath), { recursive: true });
+      const contentHtml = page
+        ? pageSnapshotToHtml(page.published_snapshot, locale)
+        : registryEntry ? registryEntryToHtml(registryEntry, locale) : '';
+      const translated = STATIC_I18N[routeEntry.route]?.[locale];
+      const registryCopy = registryI18n[locale] || {};
+      const copy = locale === 'en' ? routeEntry : {
+        title: translated?.title || registryCopy.title || routeEntry.title,
+        description: translated?.description || registryCopy.description || routeEntry.description,
+      };
+      await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, contentHtml, locale, copy));
+      sitemapUrls.push({
+        route: localizedRoute,
+        lastmod: isoDate(page?.published_at || page?.updated_at || registryEntry?.updated_at),
+        priority: routeEntry.route === '/' ? '1.0' : routeEntry.route === '/p/services' ? '0.9' : '0.7',
+      });
+    }
   }
 
   let cmsRoutes = 0;

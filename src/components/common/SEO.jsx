@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
+import { getLocaleFromPathname, getLocalizedPublicPath, isLocalizablePath, stripLocaleFromPathname } from '../../i18n';
 import { siteConfig } from '../../config/site';
 import { getPublicSiteSettings } from '../../services/siteCms';
 
@@ -32,9 +34,19 @@ export default function SEO({
 
   const metaDescription = description || cmsSettings?.default_seo_description || siteConfig.description;
 
-  const canonicalUrl = canonical
-    ? `${siteConfig.url}${canonical.startsWith('/') ? canonical : `/${canonical}`}`
-    : siteConfig.url;
+  const location = useLocation();
+  const pathLocale = getLocaleFromPathname(location.pathname);
+  // Without an explicit canonical, use the current URL (without its locale prefix), not the home page.
+  const basePath = canonical ? (canonical.startsWith('/') ? canonical : `/${canonical}`) : stripLocaleFromPathname(location.pathname);
+  const localizable = isLocalizablePath(basePath);
+  // On /fr and /ar URLs the canonical points at the same-language URL, not the English one.
+  const canonicalPath = pathLocale && localizable && !getLocaleFromPathname(basePath)
+    ? getLocalizedPublicPath(basePath, pathLocale)
+    : basePath;
+  const canonicalUrl = `${siteConfig.url}${canonicalPath}`;
+  const alternates = localizable
+    ? ['en', 'fr', 'ar'].map((lang) => ({ lang, href: `${siteConfig.url}${getLocalizedPublicPath(basePath, lang)}` }))
+    : [];
 
   const rawImage = image || cmsSettings?.default_og_image;
   const ogImage = rawImage
@@ -49,6 +61,10 @@ export default function SEO({
       <meta name="description" content={metaDescription} />
       <meta name="robots" content={robots} />
       <link rel="canonical" href={canonicalUrl} />
+      {alternates.map(({ lang, href }) => (
+        <link key={lang} rel="alternate" hrefLang={lang} href={href} />
+      ))}
+      {alternates.length > 0 && <link rel="alternate" hrefLang="x-default" href={alternates[0].href} />}
 
       {/* Open Graph */}
       <meta property="og:site_name" content={siteName} />

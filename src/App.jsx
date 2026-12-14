@@ -91,7 +91,7 @@ function RouteFallback() {
 
 function LocalizedPublicRoute({ children }) {
   const location = useLocation();
-  const lang = location.pathname.startsWith('/fr/') ? 'fr' : 'ar';
+  const lang = /^\/fr(?:\/|$)/.test(location.pathname) ? 'fr' : 'ar';
   useEffect(() => {
     setAppLanguage(lang === 'fr' ? 'fr' : 'ar');
   }, [lang]);
@@ -106,6 +106,14 @@ export default function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
+          {['fr', 'ar'].map((lang) => [
+            <Route key={`${lang}-home`} path={`/${lang}`} element={<LocalizedPublicRoute><HomePage /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-about`} path={`/${lang}/about`} element={<LocalizedPublicRoute><AboutPage /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-work`} path={`/${lang}/work`} element={<LocalizedPublicRoute><WorkPage /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-work-slug`} path={`/${lang}/work/:slug`} element={<LocalizedPublicRoute><CaseStudyRenderer /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-contact`} path={`/${lang}/contact`} element={<LocalizedPublicRoute><ContactPage /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-services`} path={`/${lang}/p/:slug`} element={<LocalizedPublicRoute><CmsDynamicPage /></LocalizedPublicRoute>} />,
+          ])}
           <Route path="/work" element={<WorkPage />} />
           <Route path="/work/:slug" element={<CaseStudyRenderer />} />
           {/* Public AI-agent pages are intentionally hidden; admin management remains below. */}

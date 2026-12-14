@@ -37,9 +37,10 @@ export default function LanguageSwitcher({ className = '' }) {
     setAppLanguage(savedLanguage);
     if (!pathLocale) {
       const localizedPath = getLocalizedPublicPath(location.pathname, savedLanguage);
-      if (localizedPath !== location.pathname) navigate(localizedPath, { replace: true });
+      // Keep query and hash (e.g. /about#contact) when moving to the localized URL.
+      if (localizedPath !== location.pathname) navigate(`${localizedPath}${location.search}${location.hash}`, { replace: true });
     }
-  }, [location.pathname, navigate, isServicesPage]);
+  }, [location.pathname, location.search, location.hash, navigate, isServicesPage]);
 
   // Reflect external language changes (e.g. from elsewhere in the app).
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function LanguageSwitcher({ className = '' }) {
     setCurrent(code);
     setOpen(false);
     const nextPath = getLocalizedPublicPath(location.pathname, code);
-    if (nextPath !== location.pathname) navigate(nextPath, { replace: true });
+    if (nextPath !== location.pathname) navigate(`${nextPath}${location.search}${location.hash}`, { replace: true });
   };
 
   const active = SUPPORTED_LANGUAGES.find((l) => l.code === current) || SUPPORTED_LANGUAGES[0];
