@@ -34,13 +34,18 @@ export const getLocaleFromPathname = (pathname = '') => {
   return match ? match[1] : null;
 };
 
-/** Keep shareable blog/resource URLs explicit about their content language. */
+/** Public routes that have their own /fr and /ar URLs (shareable and indexable per language). */
+const LOCALIZED_PATH_PATTERN = /^\/(?:$|blog|resources|trainings|about|work|contact|p\/services)(?:\/|$)/;
+
+export const stripLocaleFromPathname = (pathname = '/') => String(pathname || '/').replace(/^\/(ar|fr)(?=\/|$)/, '') || '/';
+
+export const isLocalizablePath = (pathname = '/') => LOCALIZED_PATH_PATTERN.test(stripLocaleFromPathname(pathname));
+
+/** Keep shareable public URLs explicit about their content language. */
 export const getLocalizedPublicPath = (pathname = '/', lang = 'en') => {
-  const rawPath = String(pathname || '/');
-  const basePath = rawPath.replace(/^\/(ar|fr)(?=\/|$)/, '') || '/';
-  const isLocalizedContent = /^\/(blog|resources)(?:\/|$)/.test(basePath);
-  if (!isLocalizedContent || !URL_LANGUAGES.includes(lang)) return basePath;
-  return `/${lang}${basePath}`;
+  const basePath = stripLocaleFromPathname(pathname);
+  if (!isLocalizablePath(basePath) || !URL_LANGUAGES.includes(lang)) return basePath;
+  return basePath === '/' ? `/${lang}/` : `/${lang}${basePath}`;
 };
 
 /** Read the visitor's saved language preference (falls back to 'en'). */
