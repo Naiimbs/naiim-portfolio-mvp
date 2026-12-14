@@ -1,5 +1,8 @@
 import React, { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
+import { siteConfig } from '../../config/site';
+import { getLocaleFromPathname, getLocalizedPublicPath, isLocalizablePath } from '../../i18n';
 import { useTranslation } from 'react-i18next';
 import { getSectionComponent } from './sectionRegistry';
 import { PAGE_SECTION_TYPES } from './sectionSchemas';
@@ -55,6 +58,7 @@ export default function PageRenderer({
   const storyRootRef = useRef(null);
   useScrollStoryStages(storyRootRef, Boolean(!isEditorMode && page?.slug === 'services' && !loading && !error));
   const { i18n } = useTranslation();
+  const location = useLocation();
   const lang = String(activeLang || i18n?.language || 'en').split('-')[0];
 
   if (loading) {
@@ -89,13 +93,26 @@ export default function PageRenderer({
   const localizedSeoTitle = pageTranslation.seo_title || pageTranslation.title || page.seo_title || localizedPageTitle;
   const localizedSeoDescription = pageTranslation.seo_description || pageTranslation.description || page.seo_description || page.description;
 
+  // Canonical + hreflang: absolute, and pointing at the same-language URL on /fr and /ar pages.
+  const pathLocale = getLocaleFromPathname(location.pathname);
+  const rawCanonical = page.canonical_url || (page.slug === 'services' ? '/p/services' : '');
+  const canonicalBase = rawCanonical && rawCanonical.startsWith('/') ? rawCanonical : '';
+  const canonicalHref = canonicalBase
+    ? `${siteConfig.url}${pathLocale && isLocalizablePath(canonicalBase) ? getLocalizedPublicPath(canonicalBase, pathLocale) : canonicalBase}`
+    : rawCanonical;
+  const alternates = canonicalBase && isLocalizablePath(canonicalBase)
+    ? ['en', 'fr', 'ar'].map((code) => ({ code, href: `${siteConfig.url}${getLocalizedPublicPath(canonicalBase, code)}` }))
+    : [];
+
   return (
     <div ref={storyRootRef} className={`cms-page-wrapper page-template-${page.template || 'default'} ${page.slug === 'services' ? 'services-page-content' : ''}`}>
       <Helmet>
         <title>{localizedSeoTitle}</title>
         {localizedSeoDescription && <meta name="description" content={localizedSeoDescription} />}
         {robots && <meta name="robots" content={robots} />}
-        {page.canonical_url && <link rel="canonical" href={page.canonical_url} />}
+        {canonicalHref && <link rel="canonical" href={canonicalHref} />}
+        {alternates.map(({ code, href }) => <link key={code} rel="alternate" hrefLang={code} href={href} />)}
+        {alternates.length > 0 && <link rel="alternate" hrefLang="x-default" href={alternates[0].href} />}
       </Helmet>
 
       <div className="cms-page-content">
