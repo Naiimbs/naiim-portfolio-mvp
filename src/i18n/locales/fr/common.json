@@ -129,7 +129,9 @@
     "formBudgetPlaceholder": "Choisir une réponse",
     "formBudgetYes": "Oui, budget validé",
     "formBudgetInProgress": "En cours de définition",
-    "formBudgetNo": "Pas encore"
+    "formBudgetNo": "Pas encore",
+    "bookCallPrompt": "Vous préférez en parler de vive voix ?",
+    "bookCallButton": "Réserver un appel vidéo"
   },
   "share": {
     "on": "Partager sur {{network}}",
