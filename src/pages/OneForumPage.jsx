@@ -9,6 +9,22 @@ import { getLocaleFromPathname } from '../i18n';
 // Printed QR codes point here: /fr/one-forum (French side) and /ar/one-forum (Arabic side).
 export const ONE_FORUM_FORM_ID = 'one-forum-2027-diagnostic';
 
+
+// Every country, named in the page language; the forum's three focus countries first.
+const COUNTRY_CODES = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR IO VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+const PRIORITY_COUNTRIES = ['TN', 'LY', 'DZ'];
+
+export function buildCountryOptions(locale) {
+  let names = null;
+  try { names = new Intl.DisplayNames([locale], { type: 'region' }); } catch { names = null; }
+  const label = (code) => (names && names.of(code)) || code;
+  const rest = COUNTRY_CODES
+    .filter((code) => !PRIORITY_COUNTRIES.includes(code))
+    .map((code) => ({ value: code, label: label(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  return [...PRIORITY_COUNTRIES.map((code) => ({ value: code, label: label(code) })), ...rest];
+}
+
 const COPY = {
   fr: {
     seoTitle: 'Diagnostic digital & IA — ONE Business Forum',
@@ -47,7 +63,6 @@ const COPY = {
       companyPlaceholder: 'Nom de l’entreprise',
       country: 'Pays',
       countryPlaceholder: 'Choisir',
-      countries: { TN: 'Tunisie', LY: 'Libye', DZ: 'Algérie', other: 'Autre' },
       message: 'Qu’est-ce qui vous fait perdre le plus de temps aujourd’hui ?',
       messagePlaceholder: 'Ex. : devis faits à la main, messages WhatsApp sans réponse…',
       privacy: 'Vos coordonnées servent uniquement à vous recontacter pour ce diagnostic.',
@@ -91,7 +106,6 @@ const COPY = {
       companyPlaceholder: 'اسم الشركة',
       country: 'البلد',
       countryPlaceholder: 'اختر',
-      countries: { TN: 'تونس', LY: 'ليبيا', DZ: 'الجزائر', other: 'آخر' },
       message: 'ما أكثر شيء يأخذ وقتك في العمل اليوم؟',
       messagePlaceholder: 'مثال: عروض أسعار يدوية، رسائل واتساب بلا رد…',
       privacy: 'تُستعمل معطياتك فقط للتواصل معك بخصوص هذا التشخيص.',
@@ -131,7 +145,7 @@ export function buildOneForumFormConfig(locale) {
         type: 'select',
         placeholder: c.countryPlaceholder,
         required: false,
-        options: Object.entries(c.countries).map(([value, label]) => ({ value, label })),
+        options: buildCountryOptions(locale),
       },
       { id: 'message', label: c.message, type: 'textarea', placeholder: c.messagePlaceholder, rows: 3, required: false },
     ],

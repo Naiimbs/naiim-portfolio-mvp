@@ -20,3 +20,17 @@ assert.ok(page.includes("robots=\"noindex, follow\""), 'Event page must stay out
 assert.ok(page.includes("=== 'ar' ? 'ar' : 'fr'"), 'Page must default to French and support Arabic');
 assert.equal(/prix|price|\bDT\b|TND/i.test(page), false, 'No public prices on the page');
 console.log('one-forum page checks passed');
+
+// Country list: every country, focus countries first, named in the page language.
+const { buildCountryOptions } = await import('../src/pages/OneForumPage.jsx').catch(() => ({}));
+if (buildCountryOptions) {
+  for (const locale of ['fr', 'ar']) {
+    const options = buildCountryOptions(locale);
+    assert.ok(options.length > 240, `${locale}: full country list expected`);
+    assert.deepEqual(options.slice(0, 3).map((o) => o.value), ['TN', 'LY', 'DZ'], `${locale}: focus countries first`);
+    assert.equal(new Set(options.map((o) => o.value)).size, options.length, `${locale}: no duplicate countries`);
+  }
+} else {
+  assert.ok(page.includes('options: buildCountryOptions(locale)'), 'Country select must use the full list');
+}
+console.log('one-forum country list checks passed');
