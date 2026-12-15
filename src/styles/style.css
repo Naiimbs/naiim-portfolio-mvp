@@ -5473,3 +5473,25 @@ html[dir="rtl"] .footer::before {
     padding-block-end: .85rem;
   }
 }
+
+/* ONE Business Forum landing page (/fr/one-forum, /ar/one-forum) */
+.one-forum-page__offers { padding-top: 32px; }
+.one-forum-page__offers .container { max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.one-forum-page__offer { background: var(--white); border: 1.5px solid var(--ink); border-radius: 16px; padding: 22px; }
+.one-forum-page__offer h2 { font-size: 1.35rem; margin: 6px 0 8px; color: var(--ink); }
+.one-forum-page__offer p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; }
+.one-forum-page__offer--primary { background: var(--green); border-color: var(--green); }
+.one-forum-page__offer--primary h2, .one-forum-page__offer--primary p, .one-forum-page__offer--primary .one-forum-page__kicker { color: #fff; }
+.one-forum-page__kicker { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.one-forum-page__badge { display: inline-block; margin-top: 14px; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: .8rem; padding: 4px 12px; border-radius: 999px; }
+.one-forum-page__privacy { max-width: 760px; margin: 0 auto; padding: 0 15px; text-align: center; color: var(--muted); font-size: .85rem; }
+.one-forum-page__privacy a { color: var(--green); }
+.one-forum-page__proofs .container { max-width: 760px; }
+.one-forum-page__proofs h2 { font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.one-forum-page__proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.one-forum-page__proof { display: block; border-top: 3px solid var(--green); padding: 12px 2px 4px; color: var(--ink-soft); text-decoration: none; font-size: .92rem; line-height: 1.5; }
+.one-forum-page__proof strong { display: block; color: var(--ink); margin-bottom: 4px; }
+.one-forum-page__proof:hover strong { color: var(--green); }
+@media (max-width: 575px) {
+  .one-forum-page__offers .container, .one-forum-page__proof-grid { grid-template-columns: 1fr; }
+}

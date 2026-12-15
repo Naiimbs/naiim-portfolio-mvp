@@ -13,6 +13,7 @@ import { setAppLanguage } from './i18n';
 const WorkPage = lazy(() => import('./pages/WorkPage'));
 const CaseStudyRenderer = lazy(() => import('./components/case-study/CaseStudyRenderer'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const OneForumPage = lazy(() => import('./pages/OneForumPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
@@ -112,6 +113,7 @@ export default function App() {
             <Route key={`${lang}-work`} path={`/${lang}/work`} element={<LocalizedPublicRoute><WorkPage /></LocalizedPublicRoute>} />,
             <Route key={`${lang}-work-slug`} path={`/${lang}/work/:slug`} element={<LocalizedPublicRoute><CaseStudyRenderer /></LocalizedPublicRoute>} />,
             <Route key={`${lang}-contact`} path={`/${lang}/contact`} element={<LocalizedPublicRoute><ContactPage /></LocalizedPublicRoute>} />,
+            <Route key={`${lang}-one-forum`} path={`/${lang}/one-forum`} element={<LocalizedPublicRoute><OneForumPage /></LocalizedPublicRoute>} />,
             <Route key={`${lang}-services`} path={`/${lang}/p/:slug`} element={<LocalizedPublicRoute><CmsDynamicPage /></LocalizedPublicRoute>} />,
           ])}
           <Route path="/work" element={<WorkPage />} />
@@ -135,6 +137,7 @@ export default function App() {
           <Route path="/fr/blog/:slug" element={<LocalizedPublicRoute><BlogPostPage /></LocalizedPublicRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/one-forum" element={<Navigate to="/fr/one-forum" replace />} />
           <Route path="/trainings" element={<TrainingPage />} />
           <Route path="/ar/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />
           <Route path="/fr/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />
