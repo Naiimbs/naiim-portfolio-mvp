@@ -138,6 +138,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/one-forum" element={<Navigate to="/fr/one-forum" replace />} />
+          <Route path="/webinaire" element={<Navigate to="/fr/p/webinaire-ia" replace />} />
           <Route path="/trainings" element={<TrainingPage />} />
           <Route path="/ar/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />
           <Route path="/fr/trainings" element={<LocalizedPublicRoute><TrainingPage /></LocalizedPublicRoute>} />

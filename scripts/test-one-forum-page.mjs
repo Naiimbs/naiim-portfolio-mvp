@@ -50,7 +50,7 @@ console.log('one-forum searchable country checks passed');
 
 // Venue Wi-Fi: the forum form gets its own, higher per-IP rate limit; other forms keep 5 per 10 min.
 const fn = await readFile(new URL('../supabase/functions/cms-form-submit/index.ts', import.meta.url), 'utf8');
-assert.ok(fn.includes('const EVENT_FORM_IDS = new Set(["one-forum-2027-diagnostic"]);'), 'Forum form must be an event form');
+assert.ok(/const EVENT_FORM_IDS = new Set\(\[[^\]]*"one-forum-2027-diagnostic"/.test(fn), 'Forum form must be an event form');
 assert.ok(fn.includes('return EVENT_FORM_IDS.has(formId) ? 40 : 5;'), 'Event forms: 40 per IP per 10 min; others stay at 5');
 assert.ok(fn.includes('"rl_cms_event_form_ip_" : "rl_cms_form_ip_"'), 'Event forms must use a separate rate-limit counter');
 assert.ok(fn.includes('p_limit: rateLimitFor(normalized.value.formId)') && fn.includes('p_window_minutes: 10'), 'Rate limit must still be enforced');
