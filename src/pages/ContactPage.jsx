@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
 import SEO from '../components/common/SEO';
 import CmsFormSection from '../components/cms/CmsFormSection';
+import { siteConfig } from '../config/site';
+import { isMeetBookingConfigured } from '../lib/meetBooking';
 
 export default function ContactPage() {
   const { t } = useTranslation();
@@ -90,6 +92,14 @@ export default function ContactPage() {
             <div className="contact-page__eyebrow eyebrow"><span></span>{t('contact.eyebrow', 'LET’S CONNECT')}</div>
             <h1>{t('contact.formTitle', 'Tell me what you are building.')}</h1>
             <p>{t('contact.formDescription', 'Share a little context and I will get back to you with a useful next step.')}</p>
+            {isMeetBookingConfigured(siteConfig.meetBooking) && (
+              <p className="contact-page__book">
+                {t('contact.bookCallPrompt', 'Prefer to talk directly?')}{' '}
+                <button type="button" className="btn btn-outline-dark btn-sm" data-mhaf-booking-open>
+                  {t('contact.bookCallButton', 'Book a video call')}
+                </button>
+              </p>
+            )}
           </div>
         </section>
         <CmsFormSection config={formConfig} />
