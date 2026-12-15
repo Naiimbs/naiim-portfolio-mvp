@@ -18,6 +18,14 @@ export const siteConfig = {
     tiktok: 'https://www.tiktok.com/@bsilinaiim',
     github: 'https://github.com/naiimbsili',
   },
+  // MHAF Meet booking widget (https://meet.naiimbsili.com/embed/booking.js).
+  // hostId and eventSlug come from the public booking link in the Meet dashboard:
+  // https://meet.naiimbsili.com/book/<hostId>/<eventSlug>. Empty = widget hidden.
+  meetBooking: {
+    scriptUrl: import.meta.env.VITE_MEET_BOOKING_SCRIPT_URL || 'https://meet.naiimbsili.com/embed/booking.js',
+    hostId: import.meta.env.VITE_MEET_BOOKING_HOST_ID || '',
+    eventSlug: import.meta.env.VITE_MEET_BOOKING_EVENT_SLUG || '',
+  },
   supportedLanguages: [
     { code: 'en', name: 'English', dir: 'ltr', isDefault: true },
     { code: 'ar', name: 'العربية', dir: 'rtl', isDefault: false },

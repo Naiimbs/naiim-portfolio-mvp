@@ -129,7 +129,9 @@
     "formBudgetPlaceholder": "Choose an answer",
     "formBudgetYes": "Yes, budget approved",
     "formBudgetInProgress": "Being defined",
-    "formBudgetNo": "Not yet"
+    "formBudgetNo": "Not yet",
+    "bookCallPrompt": "Prefer to talk directly?",
+    "bookCallButton": "Book a video call"
   },
   "share": {
     "on": "Share on {{network}}",

@@ -129,7 +129,9 @@
     "formBudgetPlaceholder": "اختر إجابة",
     "formBudgetYes": "نعم، الميزانية معتمدة",
     "formBudgetInProgress": "قيد التحديد",
-    "formBudgetNo": "ليس بعد"
+    "formBudgetNo": "ليس بعد",
+    "bookCallPrompt": "تفضّل الحديث مباشرة؟",
+    "bookCallButton": "احجز مكالمة فيديو"
   },
   "share": {
     "on": "المشاركة على {{network}}",
