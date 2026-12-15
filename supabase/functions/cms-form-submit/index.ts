@@ -50,6 +50,17 @@ function respond(body: Record<string, unknown>, status: number, headers: Record<
   });
 }
 
+// Event forms are filled by many people behind the same venue Wi-Fi or mobile
+// carrier IP, and by the host on their behalf, so they get a higher per-IP cap.
+const EVENT_FORM_IDS = new Set(["one-forum-2027-diagnostic"]);
+export function rateLimitFor(formId: string): number {
+  return EVENT_FORM_IDS.has(formId) ? 40 : 5;
+}
+// Separate counter so event traffic never uses up the regular contact form's budget.
+export function rateLimitKeyPrefix(formId: string): string {
+  return EVENT_FORM_IDS.has(formId) ? "rl_cms_event_form_ip_" : "rl_cms_form_ip_";
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const headers = cors(origin);
@@ -81,8 +92,8 @@ Deno.serve(async (req: Request) => {
     const ipHash = await hashRateLimitIdentifier(hmacSecret, rawIp);
     const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: allowed, error: limitError } = await admin.rpc("check_rate_limit", {
-      p_key: `rl_cms_form_ip_${ipHash}`,
-      p_limit: 5,
+      p_key: `${rateLimitKeyPrefix(normalized.value.formId)}${ipHash}`,
+      p_limit: rateLimitFor(normalized.value.formId),
       p_window_minutes: 10,
     });
     if (limitError || typeof allowed !== "boolean") return respond({ error: "rate_limit_unavailable" }, 503, headers);

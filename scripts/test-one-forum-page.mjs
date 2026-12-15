@@ -34,3 +34,24 @@ if (buildCountryOptions) {
   assert.ok(page.includes('options: buildCountryOptions(locale)'), 'Country select must use the full list');
 }
 console.log('one-forum country list checks passed');
+
+// Searchable country field: typing a label stores its code; free text is kept as typed.
+const form = await readFile(new URL('../src/components/cms/CmsFormSection.jsx', import.meta.url), 'utf8');
+assert.ok(/searchable: true/.test(page), 'Country field must be searchable');
+assert.ok(form.includes('<datalist id={listId}>'), 'Searchable select must use a native datalist');
+const resolverSource = form.match(/export function resolveSearchableValue[\s\S]*?\n}\n/)[0].replace('export ', '');
+const resolveSearchableValue = new Function(`${resolverSource}return resolveSearchableValue;`)();
+const sample = [{ value: 'TN', label: 'Tunisie' }, { value: 'LY', label: 'Libye' }];
+assert.equal(resolveSearchableValue(sample, ' tunisie '), 'TN');
+assert.equal(resolveSearchableValue(sample, 'Libye'), 'LY');
+assert.equal(resolveSearchableValue(sample, 'Atlantide'), 'Atlantide');
+assert.equal(resolveSearchableValue(sample, ''), '');
+console.log('one-forum searchable country checks passed');
+
+// Venue Wi-Fi: the forum form gets its own, higher per-IP rate limit; other forms keep 5 per 10 min.
+const fn = await readFile(new URL('../supabase/functions/cms-form-submit/index.ts', import.meta.url), 'utf8');
+assert.ok(fn.includes('const EVENT_FORM_IDS = new Set(["one-forum-2027-diagnostic"]);'), 'Forum form must be an event form');
+assert.ok(fn.includes('return EVENT_FORM_IDS.has(formId) ? 40 : 5;'), 'Event forms: 40 per IP per 10 min; others stay at 5');
+assert.ok(fn.includes('"rl_cms_event_form_ip_" : "rl_cms_form_ip_"'), 'Event forms must use a separate rate-limit counter');
+assert.ok(fn.includes('p_limit: rateLimitFor(normalized.value.formId)') && fn.includes('p_window_minutes: 10'), 'Rate limit must still be enforced');
+console.log('one-forum rate-limit checks passed');

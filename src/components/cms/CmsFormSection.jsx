@@ -7,6 +7,49 @@ function fieldId(field, index) {
   return field.id || `cms-form-field-${index}`;
 }
 
+/**
+ * Type-to-filter select for long option lists (e.g. countries).
+ * Uses a native <datalist>, so it works with phone keyboards and screen readers.
+ * Stores the option value when the typed text matches an option label.
+ */
+export function resolveSearchableValue(options = [], text = '') {
+  const typed = String(text).trim().toLocaleLowerCase();
+  if (!typed) return '';
+  const match = options.find((option) => String(option.label || option).trim().toLocaleLowerCase() === typed);
+  return match ? (match.value || match) : String(text).trim();
+}
+
+function SearchableSelect({ field, id, value, onChange }) {
+  const options = field.options || [];
+  const selected = options.find((option) => (option.value || option) === value);
+  const [text, setText] = useState(selected ? (selected.label || selected) : value);
+  const listId = `${id}-options`;
+  return (
+    <>
+      <input
+        id={id}
+        name={id}
+        type="text"
+        list={listId}
+        autoComplete="off"
+        required={Boolean(field.required)}
+        className="form-control rounded-3"
+        placeholder={field.searchPlaceholder || field.placeholder || ''}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          onChange(resolveSearchableValue(options, event.target.value));
+        }}
+      />
+      <datalist id={listId}>
+        {options.map((option) => (
+          <option key={option.value || option} value={option.label || option} />
+        ))}
+      </datalist>
+    </>
+  );
+}
+
 export default function CmsFormSection({ config = {} }) {
   const fields = Array.isArray(config.fields) ? config.fields : [];
   const [values, setValues] = useState({});
@@ -131,6 +174,8 @@ export default function CmsFormSection({ config = {} }) {
                   </label>
                   {field.type === 'textarea' ? (
                     <textarea {...commonProps} rows={field.rows || 4} />
+                  ) : field.type === 'select' && field.searchable ? (
+                    <SearchableSelect field={field} id={id} value={values[id] || ''} onChange={(next) => updateValue(id, next)} />
                   ) : field.type === 'select' ? (
                     <select {...commonProps}>
                       <option value="">{field.placeholder || 'Choose an option'}</option>

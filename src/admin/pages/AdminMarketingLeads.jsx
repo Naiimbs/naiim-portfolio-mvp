@@ -156,6 +156,7 @@ export default function AdminMarketingLeads() {
       Tags: metadataList(lead, 'lead_tags'),
       'Training topics': metadataList(lead, 'selected_topic_labels'),
       Phone: lead.metadata?.fields?.phone || '',
+      Country: lead.metadata?.fields?.country || '',
       Level: lead.metadata?.fields?.level || '',
       'Training format': lead.metadata?.fields?.format || '',
       Goal: lead.metadata?.fields?.goal || '',
