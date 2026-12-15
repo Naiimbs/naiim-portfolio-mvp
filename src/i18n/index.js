@@ -35,7 +35,7 @@ export const getLocaleFromPathname = (pathname = '') => {
 };
 
 /** Public routes that have their own /fr and /ar URLs (shareable and indexable per language). */
-const LOCALIZED_PATH_PATTERN = /^\/(?:$|blog|resources|trainings|about|work|contact|p\/services)(?:\/|$)/;
+const LOCALIZED_PATH_PATTERN = /^\/(?:$|blog|resources|trainings|about|work|contact|one-forum|p\/services)(?:\/|$)/;
 
 export const stripLocaleFromPathname = (pathname = '/') => String(pathname || '/').replace(/^\/(ar|fr)(?=\/|$)/, '') || '/';
 
