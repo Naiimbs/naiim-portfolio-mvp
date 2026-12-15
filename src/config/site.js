@@ -20,11 +20,12 @@ export const siteConfig = {
   },
   // MHAF Meet booking widget (https://meet.naiimbsili.com/embed/booking.js).
   // hostId and eventSlug come from the public booking link in the Meet dashboard:
-  // https://meet.naiimbsili.com/book/<hostId>/<eventSlug>. Empty = widget hidden.
+  // https://meet.naiimbsili.com/book/<hostId>/<eventSlug> (event: Réservez votre diagnostic).
+  // Empty = widget hidden.
   meetBooking: {
     scriptUrl: import.meta.env.VITE_MEET_BOOKING_SCRIPT_URL || 'https://meet.naiimbsili.com/embed/booking.js',
-    hostId: import.meta.env.VITE_MEET_BOOKING_HOST_ID || '',
-    eventSlug: import.meta.env.VITE_MEET_BOOKING_EVENT_SLUG || '',
+    hostId: import.meta.env.VITE_MEET_BOOKING_HOST_ID || 'usr_1793098874504_y1m7p',
+    eventSlug: import.meta.env.VITE_MEET_BOOKING_EVENT_SLUG || 'r-servez-votre-diagnostic',
   },
   supportedLanguages: [
     { code: 'en', name: 'English', dir: 'ltr', isDefault: true },
