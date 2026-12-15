@@ -52,7 +52,7 @@ function respond(body: Record<string, unknown>, status: number, headers: Record<
 
 // Event forms are filled by many people behind the same venue Wi-Fi or mobile
 // carrier IP, and by the host on their behalf, so they get a higher per-IP cap.
-const EVENT_FORM_IDS = new Set(["one-forum-2027-diagnostic"]);
+const EVENT_FORM_IDS = new Set(["one-forum-2027-diagnostic", "webinaire-ia-2027"]);
 export function rateLimitFor(formId: string): number {
   return EVENT_FORM_IDS.has(formId) ? 40 : 5;
 }

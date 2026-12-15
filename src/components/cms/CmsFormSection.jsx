@@ -1,10 +1,31 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { submitCmsForm } from '../../services/marketing';
+import { buildCountryOptions } from '../../utils/countries';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function fieldId(field, index) {
   return field.id || `cms-form-field-${index}`;
+}
+
+/** A required field is missing when empty, or when it is a checkbox left unticked. */
+export function isMissingRequired(field, value) {
+  if (!field.required) return false;
+  if (field.type === 'checkbox') return value !== true;
+  return !String(value ?? '').trim();
+}
+
+/** Options for a select: `optionsPreset: 'countries'` builds every country in the page language. */
+export function resolveFieldOptions(field, lang) {
+  if (field.optionsPreset === 'countries') return buildCountryOptions(lang || 'en');
+  return Array.isArray(field.options) ? field.options : [];
+}
+
+/** Only http(s), mailto and same-site links may be used for the success button. */
+export function safeSuccessHref(href) {
+  const value = String(href || '').trim();
+  return /^(https?:\/\/|mailto:|\/|#)/i.test(value) ? value : '';
 }
 
 /**
@@ -51,7 +72,11 @@ function SearchableSelect({ field, id, value, onChange }) {
 }
 
 export default function CmsFormSection({ config = {} }) {
-  const fields = Array.isArray(config.fields) ? config.fields : [];
+  const { i18n } = useTranslation();
+  const lang = String(i18n?.resolvedLanguage || i18n?.language || 'en').split('-')[0];
+  const fields = (Array.isArray(config.fields) ? config.fields : []).map((field) => (
+    field.type === 'select' ? { ...field, options: resolveFieldOptions(field, lang) } : field
+  ));
   const [values, setValues] = useState({});
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
@@ -79,7 +104,7 @@ export default function CmsFormSection({ config = {} }) {
     event.preventDefault();
     setError('');
 
-    const missing = fields.find((field, index) => field.required && !String(values[fieldId(field, index)] || '').trim());
+    const missing = fields.find((field, index) => isMissingRequired(field, values[fieldId(field, index)]));
     if (missing) {
       setError(config.validationMessage || 'Please complete the required fields.');
       return;
@@ -131,6 +156,16 @@ export default function CmsFormSection({ config = {} }) {
             </div>
             <h3 className="fw-bold font-heading mb-2">{config.successTitle || 'Thank you.'}</h3>
             <p className="text-muted small mb-0">{config.successMessage || 'Your submission has been received.'}</p>
+            {config.successLinkLabel && safeSuccessHref(config.successLinkUrl) && (
+              <a
+                href={safeSuccessHref(config.successLinkUrl)}
+                className="btn btn-primary rounded-pill px-4 mt-3 fw-semibold"
+                target={/^https?:/i.test(config.successLinkUrl) ? '_blank' : undefined}
+                rel="noopener noreferrer"
+              >
+                {config.successLinkLabel}
+              </a>
+            )}
           </div>
         </div>
       </section>

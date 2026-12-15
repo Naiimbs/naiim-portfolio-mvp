@@ -19,6 +19,7 @@
     "test:unified-case-study": "node scripts/test-unified-case-study-foundation.mjs",
     "test:privacy-consent": "node scripts/test-privacy-consent.mjs",
     "test:one-forum": "node scripts/test-one-forum-page.mjs",
+    "test:webinar": "node scripts/test-webinar-page.mjs",
     "test:regressions": "node scripts/test-4i-workflow.mjs && node scripts/test-project-card-fallbacks.mjs && node scripts/test-scroll-accessibility.mjs"
   },
   "dependencies": {
