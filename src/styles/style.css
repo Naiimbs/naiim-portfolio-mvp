@@ -5495,3 +5495,10 @@ html[dir="rtl"] .footer::before {
 @media (max-width: 575px) {
   .one-forum-page__offers .container, .one-forum-page__proof-grid { grid-template-columns: 1fr; }
 }
+
+/* Touch target: the menu button must be at least 24 × 24 px (WCAG 2.2 target-size);
+   44 × 44 px everywhere it is shown. No display rule here, so Bootstrap still hides it on desktop. */
+.site-nav .navbar-toggler {
+  min-width: 44px;
+  min-height: 44px;
+}
