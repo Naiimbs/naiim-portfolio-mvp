@@ -341,7 +341,7 @@ export default function Navbar() {
   return (
     <nav ref={navRootRef} className={`navbar navbar-expand-lg fixed-top site-nav ${isScrolled ? 'scrolled' : ''}`} id="siteNav">
       <div className="container">
-        <Link className="navbar-brand brand" to="/" onClick={closeNav}>
+        <Link className="navbar-brand brand" to="/" onClick={closeNav} aria-label={`${brandName} – ${t('nav.home', 'Home')}`}>
           <BrandMark className="brand-mark--nav" />
           <span className="brand-wordmark" style={{ visibility: navReady ? 'visible' : 'hidden' }}>{brandName}</span>
           <span className="beta-badge" style={{ visibility: navReady ? 'visible' : 'hidden' }}>{t('nav.beta', 'Beta')}</span>
@@ -356,7 +356,7 @@ export default function Navbar() {
           aria-expanded={isNavOpen}
           aria-label={t('nav.toggleNavigation', 'Toggle navigation')}
         >
-          <i className="bi bi-list fs-2"></i>
+          <i className="bi bi-list fs-2" aria-hidden="true"></i>
         </button>
 
         <div className={`collapse navbar-collapse ${isNavOpen ? 'show' : ''}`} id="mainNav">
