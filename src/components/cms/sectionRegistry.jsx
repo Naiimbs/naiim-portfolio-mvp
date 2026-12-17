@@ -541,10 +541,10 @@ function WorkflowSection({ config = {}, section = {}, activeLang = 'en' }) {
             </div>
             <div className="workflow-story-presentation">
               <div className="workflow-story-shell">
-                <nav className="workflow-story-progress" role="tablist" aria-label={title || '4I Method'}>
-                <ol>
+                <nav className="workflow-story-progress" aria-label={title || '4I Method'}>
+                <ol role="tablist" aria-label={title || '4I Method'}>
                   {workflowSteps.map((step, idx) => (
-                    <li key={idx}>
+                    <li key={idx} role="presentation">
                       <button
                         type="button"
                         id={`${workflowId}-tab-${idx + 1}`}

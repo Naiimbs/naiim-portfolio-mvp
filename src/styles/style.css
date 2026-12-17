@@ -962,7 +962,8 @@ html[lang="fr"] .hero h1 {
   border-radius: 11px;
   margin-bottom: 20px;
 }
-.lab-card h4 {
+.lab-card h4,
+.lab-card .lab-card-title {
   font-size: 0.95rem;
   margin-bottom: 3px;
 }
@@ -5502,3 +5503,10 @@ html[dir="rtl"] .footer::before {
   min-width: 44px;
   min-height: 44px;
 }
+
+/* Accessibility: colour contrast at least 4.5:1 (MHAF scan 2026-12-17). */
+.site-nav .btn-outline-secondary { --bs-btn-color: #5c636a; }
+.workflow-story-tab[aria-selected="true"] .workflow-story-progress-number { color: #fff; }
+.recommendations-count,
+.recommendations-count span,
+.home-recommendations .recommendations-footnote { color: #5b6a63; }
