@@ -4092,7 +4092,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   border: 1px solid rgba(8,127,102,0.15);
   border-radius: 50%;
   background: #e9f3ee;
-  color: #087f66;
+  color: #05584a; /* keeps AA contrast even on faded orbit cards */
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -5163,6 +5163,8 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 }
 .hero-redesign__intent-options button.is-active {
   background: var(--hero-brand-soft);
+  /* darker green: 7.1:1 on the soft background (MHAF scan, color-contrast) */
+  color: #05584a;
   box-shadow: 0 8px 20px rgba(8, 127, 102, .12);
 }
 .hero-redesign__intent-options button:focus-visible,
