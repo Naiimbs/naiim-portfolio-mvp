@@ -47,6 +47,25 @@ jobs:
             "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
           set -uo pipefail
           DOCKER=(docker); docker ps >/dev/null 2>&1 || DOCKER=(sudo -n docker)
+          SUDO=(); [ "$(id -u)" -eq 0 ] || SUDO=(sudo -n)
+          echo "== Who listens on host ports 80/443"
+          "${SUDO[@]}" ss -ltnp 2>/dev/null | grep -E ':(80|443)\s' || echo "(ss gave nothing)"
+          echo "== Host services"
+          for u in caddy nginx apache2 haproxy traefik; do echo "$u: $(systemctl is-active $u 2>/dev/null || true)"; done
+          echo "== Containers publishing 80/443"
+          "${DOCKER[@]}" ps --format '{{.Names}} | {{.Ports}} | {{.Status}}' | grep -E ':(80|443)->' || echo "(none)"
+          echo "== caddy container state"
+          "${DOCKER[@]}" inspect caddy --format 'Status={{.State.Status}} Started={{.State.StartedAt}} Restarts={{.RestartCount}} Pid={{.State.Pid}} NetworkMode={{.HostConfig.NetworkMode}}'
+          "${DOCKER[@]}" inspect caddy --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} ip={{$v.IPAddress}} gw={{$v.Gateway}}{{"\n"}}{{end}}'
+          "${DOCKER[@]}" inspect caddy --format 'Ports={{json .HostConfig.PortBindings}}'
+          echo "== interfaces and routes inside caddy"
+          "${DOCKER[@]}" exec caddy ip addr 2>&1 | grep -E "^[0-9]+:|inet " || true
+          "${DOCKER[@]}" exec caddy ip route 2>&1 || true
+          echo "== Docker networks"
+          "${DOCKER[@]}" network ls --format '{{.Name}} {{.Driver}} internal={{.Internal}}'
+          echo "== Docker daemon started at: $(systemctl show docker --property=ActiveEnterTimestamp 2>/dev/null)"
+          echo "== HTTPS from the VPS itself"
+          for h in naiimbsili.com ivioo.naiimbsili.com; do echo "$h: $(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 --resolve "$h:443:127.0.0.1" "https://$h/" 2>&1)"; done
           echo "== Caddy container mounts"
           "${DOCKER[@]}" inspect caddy --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
           echo "== Host Caddyfile: subdomain blocks"
