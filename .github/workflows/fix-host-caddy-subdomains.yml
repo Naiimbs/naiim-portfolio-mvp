@@ -1,0 +1,119 @@
+name: Fix HTTPS for ivioo + ssa (host Caddy)
+
+# Ports 80/443 on the VPS are served by the Caddy installed on the host (systemd),
+# not by the caddy Docker container. This adds the ivioo and ssa sites to the
+# HOST Caddy config (backup, validate, reload, restore on failure).
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "I confirm the change on the VPS"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  fix:
+    if: ${{ inputs.confirm }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Prepare SSH credentials
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/askpass" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$VPS_SSH_PASSPHRASE"
+          ASKPASS
+          chmod 700 "$HOME/.ssh/askpass"
+          eval "$(ssh-agent -s)" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          export SSH_ASKPASS="$HOME/.ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
+          ssh-add -t 15m "$HOME/.ssh/deploy_key" </dev/null
+          rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/askpass"
+
+      - name: Add ivioo + ssa to host Caddy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
+          set -uo pipefail
+          SUDO=(); [ "$(id -u)" -eq 0 ] || SUDO=(sudo -n)
+          echo "== host caddy service"
+          EXEC="$(systemctl show caddy --property=ExecStart --value 2>/dev/null)"
+          echo "$EXEC" | grep -oE 'path=[^ ;]+|argv\[\]=[^;]+' | head -3
+          CONF="$(echo "$EXEC" | grep -oE -- '--config [^ ;]+' | head -1 | awk '{print $2}')"
+          CONF="${CONF:-/etc/caddy/Caddyfile}"
+          echo "host Caddy config: $CONF"
+          CADDY_BIN="$(command -v caddy || echo /usr/bin/caddy)"
+          "${SUDO[@]}" test -f "$CONF" || { echo "Config $CONF not found" >&2; exit 1; }
+          echo "== site addresses in host config"
+          "${SUDO[@]}" grep -nE '^[^#[:space:]].*\{\s*$' "$CONF" | head -40
+          echo "== local upstreams"
+          for p in 18190 18191; do echo "127.0.0.1:$p -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:$p/)"; done
+
+          STAMP="$(date +%Y%m%d%H%M%S)"
+          NEED=no
+          "${SUDO[@]}" grep -qE '^ivioo\.naiimbsili\.com' "$CONF" || NEED=yes
+          "${SUDO[@]}" grep -qE '^ssa\.naiimbsili\.com' "$CONF" || NEED=yes
+          if [ "$NEED" = yes ]; then
+            echo "-> backup ${CONF}.bak-${STAMP} and append missing blocks"
+            "${SUDO[@]}" cp -p "$CONF" "${CONF}.bak-${STAMP}"
+            if ! "${SUDO[@]}" grep -qE '^ivioo\.naiimbsili\.com' "$CONF"; then
+              printf '\n# i-vioo site (static container ivioo-site)\nivioo.naiimbsili.com {\n    encode gzip zstd\n    reverse_proxy 127.0.0.1:18190\n}\n' | "${SUDO[@]}" tee -a "$CONF" >/dev/null
+            fi
+            if ! "${SUDO[@]}" grep -qE '^ssa\.naiimbsili\.com' "$CONF"; then
+              printf '\n# S.S.A client preview (noindex)\nssa.naiimbsili.com {\n    encode gzip zstd\n    header X-Robots-Tag "noindex, nofollow"\n    reverse_proxy 127.0.0.1:18191\n}\n' | "${SUDO[@]}" tee -a "$CONF" >/dev/null
+            fi
+            if ! "${SUDO[@]}" "$CADDY_BIN" validate --config "$CONF" --adapter caddyfile >/tmp/caddy-validate.log 2>&1; then
+              tail -5 /tmp/caddy-validate.log
+              echo "Validation failed: restoring the backup." >&2
+              "${SUDO[@]}" cp -p "${CONF}.bak-${STAMP}" "$CONF"; exit 1
+            fi
+            echo "validate: OK"
+            if ! "${SUDO[@]}" systemctl reload caddy; then
+              echo "Reload failed: restoring the backup and reloading." >&2
+              "${SUDO[@]}" cp -p "${CONF}.bak-${STAMP}" "$CONF"; "${SUDO[@]}" systemctl reload caddy || true; exit 1
+            fi
+            echo "host Caddy reloaded"
+          else
+            echo "Blocks already present in $CONF; reloading only."
+            "${SUDO[@]}" systemctl reload caddy || true
+          fi
+
+          echo "== waiting for certificates"
+          FAIL=0
+          for host in ivioo.naiimbsili.com ssa.naiimbsili.com; do
+            ok=no
+            for i in $(seq 1 18); do
+              if curl -fsS -o /dev/null --max-time 8 --resolve "$host:443:127.0.0.1" "https://$host/"; then ok=yes; break; fi
+              sleep 10
+            done
+            echo "$host HTTPS: $ok"; [ "$ok" = yes ] || FAIL=1
+          done
+          echo "ssa header: $(curl -sSI --max-time 8 --resolve ssa.naiimbsili.com:443:127.0.0.1 https://ssa.naiimbsili.com/ 2>/dev/null | grep -i x-robots-tag || echo none)"
+          echo "main site still OK: $(curl -s -o /dev/null -w '%{http_code}' --max-time 8 --resolve naiimbsili.com:443:127.0.0.1 https://naiimbsili.com/)"
+          if [ "$FAIL" -ne 0 ]; then
+            echo "== host caddy journal (last 20 lines about these hosts)"
+            "${SUDO[@]}" journalctl -u caddy --since "-10 min" --no-pager 2>/dev/null | grep -iE "ivioo|ssa\.naiimbsili|error" | tail -20 || true
+            exit 1
+          fi
+          echo "== cleanup: remove the empty caddy-egress Docker network from an earlier attempt"
+          DOCKER=(docker); docker ps >/dev/null 2>&1 || DOCKER=(sudo -n docker)
+          "${DOCKER[@]}" network rm caddy-egress 2>/dev/null && echo removed || echo "(not removed)"
+          REMOTE
