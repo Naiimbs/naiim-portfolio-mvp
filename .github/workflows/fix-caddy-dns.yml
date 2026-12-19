@@ -94,18 +94,38 @@ jobs:
             if ! lookup_ok; then
               MODE="$("${DOCKER[@]}" inspect caddy --format '{{.HostConfig.NetworkMode}}')"
               RESOLV="$("${DOCKER[@]}" inspect caddy --format '{{.ResolvConfPath}}')"
-              if [ "$MODE" = "host" ]; then
-                echo "caddy uses the host network: the host resolver itself is broken. Not changing anything else." >&2
+              if [ "$MODE" = "host" ] || [ -z "$RESOLV" ]; then
+                echo "caddy uses the host network or has no ResolvConfPath; not changing anything." >&2
                 exit 1
               fi
-              if [ -z "$RESOLV" ]; then
-                echo "No ResolvConfPath for caddy; cannot apply the fix." >&2
+              echo "== nslookup available in caddy? $("${DOCKER[@]}" exec caddy sh -c 'command -v nslookup || echo NO')"
+              echo "== host upstream DNS servers (systemd-resolved)"
+              UPSTREAMS="$(awk '/^nameserver/{print $2}' /run/systemd/resolve/resolv.conf 2>/dev/null | grep -v ':' | head -3 | tr '\n' ' ')"
+              echo "${UPSTREAMS:-none}"
+              echo "== host lookup: $(getent hosts "$ACME" | head -1 || echo FAIL)"
+              WORKING=()
+              for ns in 127.0.0.11 $UPSTREAMS 1.1.1.1 8.8.8.8 9.9.9.9; do
+                echo "-- test DNS server $ns from inside caddy"
+                if "${DOCKER[@]}" exec caddy timeout 6 nslookup "$ACME" "$ns" 2>&1 | tail -4; then
+                  if "${DOCKER[@]}" exec caddy timeout 6 nslookup "$ACME" "$ns" >/dev/null 2>&1; then WORKING+=("$ns"); fi
+                fi
+              done
+              echo "== working DNS servers from caddy: ${WORKING[*]:-NONE}"
+              if [ "${#WORKING[@]}" -eq 0 ]; then
+                echo "== Outbound test from caddy to Let's Encrypt by IP (TCP 443)"
+                "${DOCKER[@]}" exec caddy timeout 8 wget -q -O /dev/null --no-check-certificate https://172.65.32.248/directory 2>&1 | tail -2 && echo "TCP 443 OUT: ok" || echo "TCP 443 OUT: failed"
+                echo "== Firewall (read-only)"
+                "${SUDO[@]}" ufw status verbose 2>/dev/null | head -20 || true
+                "${SUDO[@]}" iptables -S DOCKER-USER 2>/dev/null | head -20 || true
+                "${SUDO[@]}" iptables -S OUTPUT 2>/dev/null | head -10 || true
+                echo "No DNS server answers from inside caddy: likely a firewall rule blocks DNS from containers. Nothing changed." >&2
                 exit 1
               fi
               STAMP="$(date +%Y%m%d%H%M%S)"
-              echo "-> Writing Docker DNS + public resolvers into caddy's resolv.conf (backup: ${RESOLV}.bak-${STAMP})"
+              echo "-> Writing working DNS servers into caddy's resolv.conf (backup: ${RESOLV}.bak-${STAMP})"
               "${SUDO[@]}" cp -p "$RESOLV" "${RESOLV}.bak-${STAMP}"
-              printf 'nameserver 127.0.0.11\nnameserver 1.1.1.1\nnameserver 8.8.8.8\noptions ndots:0\n' | "${SUDO[@]}" tee "$RESOLV" >/dev/null
+              { for ns in "${WORKING[@]}"; do echo "nameserver $ns"; done; echo "options ndots:0"; } | "${SUDO[@]}" tee "$RESOLV" >/dev/null
+              "${DOCKER[@]}" exec caddy cat /etc/resolv.conf
               sleep 2
               if ! lookup_ok; then
                 echo "Lookup still fails: restoring the previous resolv.conf." >&2
