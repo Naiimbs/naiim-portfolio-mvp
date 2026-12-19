@@ -46,7 +46,7 @@ const DEFAULT_RECOMMENDATIONS = [
     date: 'December 15, 2026',
     initials: 'NH',
     linkedinUrl: '',
-    quote: "I had a pleasure working with Naiim, on of his strength points is working as both UI/UX engineer I recommend him"
+    quote: "I had the pleasure of working with Naiim. One of his strengths is working as both a UI and UX engineer. I recommend him."
   },
   {
     id: 'tamer-ahmed',
