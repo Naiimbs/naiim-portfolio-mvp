@@ -98,12 +98,25 @@ jobs:
                 echo "caddy uses the host network or has no ResolvConfPath; not changing anything." >&2
                 exit 1
               fi
+              echo "== network proxy internal? $("${DOCKER[@]}" network inspect proxy --format '{{.Internal}}' 2>&1)"
+              echo "== routes inside caddy"
+              "${DOCKER[@]}" exec caddy ip route 2>&1 || true
+              if ! "${DOCKER[@]}" exec caddy ip route 2>/dev/null | grep -q '^default'; then
+                echo "-> caddy has NO route to the internet. Connecting it to a separate egress network 'caddy-egress' (live, no restart; undo: docker network disconnect caddy-egress caddy)."
+                "${DOCKER[@]}" network inspect caddy-egress >/dev/null 2>&1 || "${DOCKER[@]}" network create --driver bridge caddy-egress
+                "${DOCKER[@]}" network connect caddy-egress caddy 2>&1 || true
+                sleep 2
+                "${DOCKER[@]}" exec caddy ip route 2>&1 || true
+                if lookup_ok; then echo "DNS works now through the egress network."; fi
+              fi
               echo "== nslookup available in caddy? $("${DOCKER[@]}" exec caddy sh -c 'command -v nslookup || echo NO')"
               echo "== host upstream DNS servers (systemd-resolved)"
               UPSTREAMS="$(awk '/^nameserver/{print $2}' /run/systemd/resolve/resolv.conf 2>/dev/null | grep -v ':' | head -3 | tr '\n' ' ')"
               echo "${UPSTREAMS:-none}"
               echo "== host lookup: $(getent hosts "$ACME" | head -1 || echo FAIL)"
               WORKING=()
+              if lookup_ok; then WORKING=(SKIP); fi
+              if [ "${WORKING[*]:-}" != "SKIP" ]; then
               for ns in 127.0.0.11 $UPSTREAMS 1.1.1.1 8.8.8.8 9.9.9.9; do
                 echo "-- test DNS server $ns from inside caddy"
                 if "${DOCKER[@]}" exec caddy timeout 6 nslookup "$ACME" "$ns" 2>&1 | tail -4; then
@@ -132,6 +145,7 @@ jobs:
                 "${SUDO[@]}" cp -p "${RESOLV}.bak-${STAMP}" "$RESOLV"
                 exit 1
               fi
+              fi
             fi
             echo "DNS now works inside caddy."
           fi
@@ -151,5 +165,5 @@ jobs:
           "${DOCKER[@]}" logs caddy --since 5m 2>&1 | grep -iE "obtain|certificate|acme" | tail -10 || true
           echo
           echo "NOTE: this resolv.conf change is lost if the caddy container is recreated."
-          echo "Permanent fix: add  dns: [1.1.1.1, 8.8.8.8]  to the caddy service in its compose file (shown above)."
+          echo "Permanent fix: in the compose file shown above, give the caddy service a second, non-internal network (caddy-egress, external: true) so a recreate keeps internet access."
           REMOTE
