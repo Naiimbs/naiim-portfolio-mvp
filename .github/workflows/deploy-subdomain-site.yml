@@ -13,12 +13,10 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: Which site to publish
+        description: "Which site to publish: ivioo or ssa"
         required: true
-        type: choice
-        options:
-          - ivioo
-          - ssa
+        default: ivioo
+        type: string
       confirm_deployment:
         description: Confirm that you want to publish or replace this site.
         required: true
@@ -56,6 +54,8 @@ jobs:
           SITE: ${{ inputs.site }}
         run: |
           set -euo pipefail
+          SITE="$(printf '%s' "$SITE" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          echo "site=$SITE" >> "$GITHUB_OUTPUT"
           case "$SITE" in
             ivioo)
               echo "repo=Naiimbs/i-vioo-website" >> "$GITHUB_OUTPUT"
@@ -136,7 +136,7 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          SITE: ${{ inputs.site }}
+          SITE: ${{ steps.cfg.outputs.site }}
         run: |
           set -euo pipefail
           : "${VPS_HOST:?Add the production environment secret VPS_HOST.}"
@@ -149,7 +149,7 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          SITE: ${{ inputs.site }}
+          SITE: ${{ steps.cfg.outputs.site }}
           HOST_NAME: ${{ steps.cfg.outputs.host }}
           CONTAINER: ${{ steps.cfg.outputs.container }}
           HOST_PORT: ${{ steps.cfg.outputs.port }}
