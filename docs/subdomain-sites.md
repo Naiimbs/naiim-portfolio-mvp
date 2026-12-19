@@ -9,7 +9,7 @@ Workflow: **Actions → Deploy subdomain static site → Run workflow** (pick `i
 
 One-time setup:
 1. DNS: A records `ivioo` and `ssa` → VPS IP (done 19/12/2026).
-2. Secret `SITES_READ_TOKEN` in the `production` environment: fine-grained GitHub token, repositories i-vioo-website + ssamedicale-site, permission Contents: Read-only.
+2. Secret `SITES_READ_NEW_TOKEN` (older name `SITES_READ_TOKEN` also accepted) in the `production` environment: fine-grained GitHub token, repositories i-vioo-website + ssamedicale-site, permission Contents: Read-only.
 
 What the workflow does: checks out the site repo, builds an `nginx:alpine` image on the VPS (`deploy/static-site/`), replaces only that site's container (rollback on failed health check), and on the first run appends one block to `/srv/proxy/caddy/Caddyfile` (backup, `caddy validate`, reload; restored if validation fails). Other services and their images are never touched.
 
