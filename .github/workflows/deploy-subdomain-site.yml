@@ -6,14 +6,16 @@ run-name: Deploy ${{ inputs.site }} static site
 # subdomain, on the same VPS and Caddy proxy as the main website.
 #   ivioo -> Naiimbs/i-vioo-website (folder site/)    -> https://ivioo.naiimbsili.com
 #   ssa   -> Naiimbs/ssamedicale-site (folder site/)  -> https://ssa.naiimbsili.com (preview, noindex)
+#   team  -> Naiimbs/my-team-hq (npm build, dist/)    -> https://team.naiimbsili.com (private app, noindex)
 # Needs one extra secret in the production environment: SITES_READ_NEW_TOKEN (or SITES_READ_TOKEN), a fine-grained
-# GitHub token with read-only "Contents" access to those two repositories.
+# GitHub token with read-only "Contents" access to those repositories (add my-team-hq to it for "team").
+# Ports 80/443 are served by the Caddy installed on the HOST (systemd); the route step edits that config.
 
 on:
   workflow_dispatch:
     inputs:
       site:
-        description: "Which site to publish: ivioo or ssa"
+        description: "Which site to publish: ivioo, ssa or team"
         required: true
         default: ivioo
         type: string
@@ -26,7 +28,7 @@ on:
   workflow_call:
     inputs:
       site:
-        description: "ivioo or ssa"
+        description: "ivioo, ssa or team"
         required: true
         type: string
       confirm_deployment:
@@ -80,6 +82,14 @@ jobs:
               echo "port=18191" >> "$GITHUB_OUTPUT"
               echo "noindex=true" >> "$GITHUB_OUTPUT"
               ;;
+            team)
+              echo "repo=Naiimbs/my-team-hq" >> "$GITHUB_OUTPUT"
+              echo "host=team.naiimbsili.com" >> "$GITHUB_OUTPUT"
+              echo "container=team-hq" >> "$GITHUB_OUTPUT"
+              echo "port=18192" >> "$GITHUB_OUTPUT"
+              echo "noindex=true" >> "$GITHUB_OUTPUT"
+              echo "build=true" >> "$GITHUB_OUTPUT"
+              ;;
             *) echo "::error::Unknown site $SITE"; exit 1 ;;
           esac
 
@@ -96,6 +106,22 @@ jobs:
           token: ${{ secrets.SITES_READ_NEW_TOKEN || secrets.SITES_READ_TOKEN }}
           path: source
           persist-credentials: false
+
+      - name: Set up Node (apps that need a build)
+        if: steps.cfg.outputs.build == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the app (npm ci, tests, vite build) into site/
+        if: steps.cfg.outputs.build == 'true'
+        working-directory: source
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          rm -rf site && cp -R dist site
 
       - name: Package the site
         id: pkg
@@ -175,7 +201,6 @@ jobs:
           ARCHIVE="/tmp/static-site-${SITE}.tar.gz"
           BUILD_DIR="$(mktemp -d /tmp/static-site-build.XXXXXX)"
           IMAGE="static-${SITE}:${SITE_SHA}"
-          CADDYFILE="/srv/proxy/caddy/Caddyfile"
           trap 'rm -rf "$BUILD_DIR"; rm -f "$ARCHIVE"' EXIT
 
           DOCKER=(docker)
@@ -221,30 +246,32 @@ jobs:
           fi
           echo "Container ${CONTAINER} healthy (site commit ${SITE_SHA})."
 
-          # Route the subdomain in Caddy once; later runs only replace the container.
-          if grep -qE "^${HOST_NAME//./\\.} \{" "$CADDYFILE"; then
-            echo "Caddy already routes ${HOST_NAME}; no Caddy change."
+          # Route the subdomain in the HOST Caddy (systemd, ports 80/443) once; later runs only replace the container.
+          SUDO=(); [ "$(id -u)" -eq 0 ] || SUDO=(sudo -n)
+          EXEC="$(systemctl show caddy --property=ExecStart --value 2>/dev/null || true)"
+          CONF="$(echo "$EXEC" | grep -oE -- '--config [^ ;]+' | head -1 | awk '{print $2}' || true)"
+          CONF="${CONF:-/etc/caddy/Caddyfile}"
+          CADDY_BIN="$(command -v caddy || echo /usr/bin/caddy)"
+          "${SUDO[@]}" test -f "$CONF" || { echo "Host Caddy config $CONF not found." >&2; exit 1; }
+          if "${SUDO[@]}" grep -qE "^${HOST_NAME//./\\.}([ ,]|\{|$)" "$CONF"; then
+            echo "Host Caddy already routes ${HOST_NAME}; no Caddy change."
           else
-            BLOCK="\n${HOST_NAME} {\n    encode gzip zstd\n"
+            BLOCK="\n# ${SITE} (static container ${CONTAINER})\n${HOST_NAME} {\n    encode gzip zstd\n"
             if [[ "$NOINDEX" == "true" ]]; then
               BLOCK+="    header X-Robots-Tag \"noindex, nofollow\"\n"
             fi
-            BLOCK+="    reverse_proxy ${CONTAINER}:80\n}\n"
-            SUDO=()
-            if [[ ! -w "$CADDYFILE" ]]; then
-              sudo -n true 2>/dev/null || { echo "Cannot write ${CADDYFILE} (no write access, no passwordless sudo)." >&2; exit 1; }
-              SUDO=(sudo -n)
-            fi
-            BACKUP="${CADDYFILE}.bak-$(date +%Y%m%d%H%M%S)"
-            "${SUDO[@]}" cp -p "$CADDYFILE" "$BACKUP"
-            printf "%b" "$BLOCK" | "${SUDO[@]}" tee -a "$CADDYFILE" >/dev/null
-            if "${DOCKER[@]}" exec -w /etc/caddy caddy caddy validate --config /etc/caddy/Caddyfile \
-               && "${DOCKER[@]}" exec -w /etc/caddy caddy caddy reload --config /etc/caddy/Caddyfile; then
-              echo "Caddy now routes ${HOST_NAME} -> ${CONTAINER}:80 (backup: ${BACKUP})."
+            BLOCK+="    reverse_proxy 127.0.0.1:${HOST_PORT}\n}\n"
+            BACKUP="${CONF}.bak-$(date +%Y%m%d%H%M%S)"
+            "${SUDO[@]}" cp -p "$CONF" "$BACKUP"
+            printf "%b" "$BLOCK" | "${SUDO[@]}" tee -a "$CONF" >/dev/null
+            if "${SUDO[@]}" "$CADDY_BIN" validate --config "$CONF" --adapter caddyfile >/tmp/caddy-validate.log 2>&1 \
+               && "${SUDO[@]}" systemctl reload caddy; then
+              echo "Host Caddy now routes ${HOST_NAME} -> 127.0.0.1:${HOST_PORT} (backup: ${BACKUP})."
             else
-              echo "Caddy validation or reload failed; restoring the previous Caddyfile." >&2
-              "${SUDO[@]}" cp -p "$BACKUP" "$CADDYFILE"
-              "${DOCKER[@]}" exec -w /etc/caddy caddy caddy reload --config /etc/caddy/Caddyfile || true
+              tail -5 /tmp/caddy-validate.log || true
+              echo "Caddy validation or reload failed; restoring the previous config." >&2
+              "${SUDO[@]}" cp -p "$BACKUP" "$CONF"
+              "${SUDO[@]}" systemctl reload caddy || true
               exit 1
             fi
           fi
