@@ -1,0 +1,62 @@
+name: Subdomain HTTPS diagnostics
+
+# Read-only: shows why Caddy serves no certificate for ivioo/ssa subdomains.
+# Prints only lines about those hosts and ACME (this repository is public).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Prepare SSH credentials
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/askpass" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$VPS_SSH_PASSPHRASE"
+          ASKPASS
+          chmod 700 "$HOME/.ssh/askpass"
+          eval "$(ssh-agent -s)" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          export SSH_ASKPASS="$HOME/.ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
+          ssh-add -t 15m "$HOME/.ssh/deploy_key" </dev/null
+          rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/askpass"
+
+      - name: Inspect Caddy (read-only)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
+          set -uo pipefail
+          DOCKER=(docker); docker ps >/dev/null 2>&1 || DOCKER=(sudo -n docker)
+          echo "== Caddy container mounts"
+          "${DOCKER[@]}" inspect caddy --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
+          echo "== Host Caddyfile: subdomain blocks"
+          grep -n -A4 -E "^(ivioo|ssa)\.naiimbsili\.com" /srv/proxy/caddy/Caddyfile || echo "(none in /srv/proxy/caddy/Caddyfile)"
+          echo "== Caddyfile seen INSIDE the container"
+          "${DOCKER[@]}" exec caddy sh -c 'grep -n -A4 -E "^(ivioo|ssa)\.naiimbsili\.com" /etc/caddy/Caddyfile' || echo "(not in the container's /etc/caddy/Caddyfile)"
+          echo "== Containers on network proxy"
+          "${DOCKER[@]}" ps --filter name=ivioo-site --filter name=ssa-preview --format '{{.Names}} {{.Status}}'
+          echo "== Caddy log lines about these hosts (last 2 h)"
+          "${DOCKER[@]}" logs caddy --since 2h 2>&1 | grep -iE "ivioo\.naiimbsili|ssa\.naiimbsili" | tail -40 || true
+          echo "== Recent ACME / TLS errors (last 2 h)"
+          "${DOCKER[@]}" logs caddy --since 2h 2>&1 | grep -iE '"level":"error"' | grep -iE "acme|tls|certificate|obtain" | tail -15 || true
+          REMOTE
