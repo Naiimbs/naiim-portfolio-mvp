@@ -1,0 +1,135 @@
+name: Fix Caddy DNS (HTTPS certificates)
+
+# Caddy cannot reach Let's Encrypt because its DNS lookups go to 127.0.0.53
+# and are refused. This workflow:
+#   1. prints the DNS setup of the caddy container (read-only),
+#   2. stops there if DNS already works,
+#   3. otherwise restarts systemd-resolved on the host if it is down,
+#   4. if lookups still fail, points the caddy container's resolv.conf at
+#      Docker's DNS (127.0.0.11) + 1.1.1.1 + 8.8.8.8 (backup kept),
+#   5. reloads Caddy so it retries the certificates.
+# It never recreates or restarts a container and touches no other service.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "I confirm the DNS fix on the VPS"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caddy-dns-fix
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    if: ${{ inputs.confirm }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Prepare SSH credentials
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/askpass" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$VPS_SSH_PASSPHRASE"
+          ASKPASS
+          chmod 700 "$HOME/.ssh/askpass"
+          eval "$(ssh-agent -s)" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          export SSH_ASKPASS="$HOME/.ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
+          ssh-add -t 15m "$HOME/.ssh/deploy_key" </dev/null
+          rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/askpass"
+
+      - name: Diagnose and fix Caddy DNS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
+          set -uo pipefail
+          SUDO=(); [ "$(id -u)" -eq 0 ] || SUDO=(sudo -n)
+          DOCKER=(docker); docker ps >/dev/null 2>&1 || DOCKER=(sudo -n docker)
+          ACME=acme-v02.api.letsencrypt.org
+
+          lookup_ok() {
+            "${DOCKER[@]}" exec caddy nslookup "$ACME" >/dev/null 2>&1
+          }
+
+          echo "== caddy network mode / DNS settings"
+          "${DOCKER[@]}" inspect caddy --format 'NetworkMode={{.HostConfig.NetworkMode}} Dns={{.HostConfig.Dns}} ResolvConfPath={{.ResolvConfPath}}'
+          "${DOCKER[@]}" inspect caddy --format '{{range $k, $v := .NetworkSettings.Networks}}network={{$k}} {{end}}'
+          "${DOCKER[@]}" inspect caddy --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}' | grep -i resolv || echo "(resolv.conf is not a bind mount)"
+          echo "== /etc/resolv.conf inside caddy"
+          "${DOCKER[@]}" exec caddy cat /etc/resolv.conf || true
+          echo "== host systemd-resolved: $(systemctl is-active systemd-resolved 2>&1 || true)"
+          echo "== compose file for caddy (for a permanent fix): $("${DOCKER[@]}" inspect caddy --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}' 2>/dev/null || true)"
+
+          if lookup_ok; then
+            echo "DNS already works inside caddy. Reloading Caddy to retry certificates."
+          else
+            echo "DNS lookup of $ACME FAILS inside caddy."
+
+            if ! systemctl is-active --quiet systemd-resolved 2>/dev/null && systemctl list-unit-files systemd-resolved.service >/dev/null 2>&1; then
+              echo "-> systemd-resolved is down on the host: restarting it."
+              "${SUDO[@]}" systemctl restart systemd-resolved || echo "Could not restart systemd-resolved."
+              sleep 3
+            fi
+
+            if ! lookup_ok; then
+              MODE="$("${DOCKER[@]}" inspect caddy --format '{{.HostConfig.NetworkMode}}')"
+              RESOLV="$("${DOCKER[@]}" inspect caddy --format '{{.ResolvConfPath}}')"
+              if [ "$MODE" = "host" ]; then
+                echo "caddy uses the host network: the host resolver itself is broken. Not changing anything else." >&2
+                exit 1
+              fi
+              if [ -z "$RESOLV" ]; then
+                echo "No ResolvConfPath for caddy; cannot apply the fix." >&2
+                exit 1
+              fi
+              STAMP="$(date +%Y%m%d%H%M%S)"
+              echo "-> Writing Docker DNS + public resolvers into caddy's resolv.conf (backup: ${RESOLV}.bak-${STAMP})"
+              "${SUDO[@]}" cp -p "$RESOLV" "${RESOLV}.bak-${STAMP}"
+              printf 'nameserver 127.0.0.11\nnameserver 1.1.1.1\nnameserver 8.8.8.8\noptions ndots:0\n' | "${SUDO[@]}" tee "$RESOLV" >/dev/null
+              sleep 2
+              if ! lookup_ok; then
+                echo "Lookup still fails: restoring the previous resolv.conf." >&2
+                "${SUDO[@]}" cp -p "${RESOLV}.bak-${STAMP}" "$RESOLV"
+                exit 1
+              fi
+            fi
+            echo "DNS now works inside caddy."
+          fi
+
+          echo "== Reload Caddy (retries certificate issuance)"
+          "${DOCKER[@]}" exec -w /etc/caddy caddy caddy reload --force --config /etc/caddy/Caddyfile
+          echo "== Waiting for certificates"
+          for host in ivioo.naiimbsili.com ssa.naiimbsili.com; do
+            ok=no
+            for i in $(seq 1 12); do
+              if curl -fsS -o /dev/null --resolve "$host:443:127.0.0.1" "https://$host/"; then ok=yes; break; fi
+              sleep 10
+            done
+            echo "$host HTTPS: $ok"
+          done
+          echo "== Last ACME lines"
+          "${DOCKER[@]}" logs caddy --since 5m 2>&1 | grep -iE "obtain|certificate|acme" | tail -10 || true
+          echo
+          echo "NOTE: this resolv.conf change is lost if the caddy container is recreated."
+          echo "Permanent fix: add  dns: [1.1.1.1, 8.8.8.8]  to the caddy service in its compose file (shown above)."
+          REMOTE
