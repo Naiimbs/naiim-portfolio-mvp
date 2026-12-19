@@ -23,12 +23,18 @@ on:
         default: false
         type: boolean
 
+  workflow_call:
+    inputs:
+      site:
+        description: "ivioo or ssa"
+        required: true
+        type: string
+      confirm_deployment:
+        required: true
+        type: boolean
+
 permissions:
   contents: read
-
-concurrency:
-  group: subdomain-site-${{ inputs.site }}
-  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -36,6 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 20
+    concurrency:
+      group: subdomain-site-${{ inputs.site }}
+      cancel-in-progress: false
 
     steps:
       - name: Require explicit confirmation
