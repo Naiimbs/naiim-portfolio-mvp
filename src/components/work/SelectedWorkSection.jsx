@@ -29,7 +29,7 @@ export default function SelectedWorkSection() {
   const [empty, setEmpty] = useState(false);
   const featuredEntries = entries
     .filter((entry) => entry.featured)
-    .sort((a, b) => Number(isMhafAccessibility(b)) - Number(isMhafAccessibility(a)));
+    .sort((a, b) => homeRank(a) - homeRank(b));
   const storyRef = useRef(null);
   const storyEnabled = !loading && !error && !empty && featuredEntries.length > 0;
   const activeStoryIndex = useScrollStoryStages(storyRef, storyEnabled);
@@ -233,6 +233,15 @@ export default function SelectedWorkSection() {
       </div>
     </section>
   );
+}
+
+// Homepage pin order: My Team HQ first, then MHAF Accessibility, then the rest by registry sort_order.
+const HOME_PINNED = ['my-team-hq'];
+function homeRank(project) {
+  const slug = String(project?.slug || '').toLowerCase();
+  const pinned = HOME_PINNED.indexOf(slug);
+  if (pinned !== -1) return pinned;
+  return isMhafAccessibility(project) ? HOME_PINNED.length : HOME_PINNED.length + 1;
 }
 
 function isMhafAccessibility(project) {
