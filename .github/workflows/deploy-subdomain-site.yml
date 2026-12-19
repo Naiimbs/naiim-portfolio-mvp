@@ -6,7 +6,7 @@ run-name: Deploy ${{ inputs.site }} static site
 # subdomain, on the same VPS and Caddy proxy as the main website.
 #   ivioo -> Naiimbs/i-vioo-website (folder site/)    -> https://ivioo.naiimbsili.com
 #   ssa   -> Naiimbs/ssamedicale-site (folder site/)  -> https://ssa.naiimbsili.com (preview, noindex)
-# Needs one extra secret in the production environment: SITES_READ_TOKEN, a fine-grained
+# Needs one extra secret in the production environment: SITES_READ_NEW_TOKEN (or SITES_READ_TOKEN), a fine-grained
 # GitHub token with read-only "Contents" access to those two repositories.
 
 on:
@@ -84,7 +84,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ steps.cfg.outputs.repo }}
-          token: ${{ secrets.SITES_READ_TOKEN }}
+          token: ${{ secrets.SITES_READ_NEW_TOKEN || secrets.SITES_READ_TOKEN }}
           path: source
           persist-credentials: false
 
