@@ -16,6 +16,39 @@ const DEFAULT_RECOMMENDATIONS = [
     quote: "I had the pleasure to work with Naiim. One of his greatest strengths is that he works as both a UX designer and a UI developer. He can think through a user flow, design the interface, and build it himself. That combination helps him carry the intent behind a design all the way into the experience people actually use.\n\nI also appreciate the judgment Naiim brings to AI tools and vibe coding. He uses them to explore ideas quickly, but he doesn't stop at prototypes. He's applied those skills to building commercial products, bringing the same attention to usability that he brings to his design work.\n\nAs his team lead, I valued how he asked thoughtful questions, listened to feedback, followed through on his commitments, and his exponential development through period we worked together. I'd gladly work with Naiim again and recommend him to any team looking for someone who can both design and build a product."
   },
   {
+    id: 'mina-kamal',
+    name: 'Mina Kamal',
+    role: 'Software Development & Project Management · Digital Transformation · PMP® · ISTQB® CTFL · MBA',
+    company: '',
+    relationship: 'Managed Naiim directly',
+    date: 'December 17, 2026',
+    initials: 'MK',
+    linkedinUrl: '',
+    quote: "I worked with Naiim on a project for stc bank, and he made complex flows simple and intuitive. Naiim communicated clearly, delivered clean designs on time, and made our whole team's job easier. I highly recommend him."
+  },
+  {
+    id: 'omar-salah',
+    name: 'Omar Salah',
+    role: 'Sr. Manager, Technology · OutSystems Expert & PSM Certified',
+    company: 'ENVNT',
+    relationship: 'Managed Naiim directly',
+    date: 'December 16, 2026',
+    initials: 'OS',
+    linkedinUrl: '',
+    quote: "Naiim is absolutely knowledgeable, smart designer and willing to face new challenges without hesitation.\nHis commitment and dedication helped the team and the project to achieve its goal and target with minimal effort with great impact."
+  },
+  {
+    id: 'nada-hany',
+    name: 'Nada Hany',
+    role: 'Project Manager · Risk Management',
+    company: 'ENVNT',
+    relationship: 'Worked on the same team',
+    date: 'December 15, 2026',
+    initials: 'NH',
+    linkedinUrl: '',
+    quote: "I had the pleasure of working with Naiim. One of his strengths is working as both a UI and UX engineer. I recommend him."
+  },
+  {
     id: 'tamer-ahmed',
     name: 'Tamer Ahmed',
     role: 'Solutions Architect',
@@ -52,6 +85,18 @@ const DEFAULT_RECOMMENDATIONS = [
 ];
 
 const QUOTE_TRANSLATIONS = {
+  'mina-kamal': {
+    fr: "J’ai travaillé avec Naiim sur un projet pour stc bank, et il a rendu des parcours complexes simples et intuitifs. Naiim communiquait clairement, livrait des maquettes soignées dans les délais et a facilité le travail de toute notre équipe. Je le recommande vivement.",
+    ar: "عملت مع نعيم على مشروع لصالح stc bank، وقد جعل المسارات المعقّدة بسيطة وسهلة الفهم. كان نعيم يتواصل بوضوح، ويسلّم تصاميم متقنة في الوقت المحدد، وسهّل عمل الفريق بأكمله. أوصي به بشدة."
+  },
+  'omar-salah': {
+    fr: "Naiim est un designer brillant et très compétent, prêt à relever de nouveaux défis sans hésiter.\nSon engagement et son dévouement ont aidé l’équipe et le projet à atteindre leurs objectifs avec un effort minimal et un impact important.",
+    ar: "نعيم مصمم ذكي وواسع المعرفة، ومستعد لمواجهة التحديات الجديدة دون تردد.\nساعد التزامه وتفانيه الفريق والمشروع على تحقيق الأهداف المرجوّة بأقل جهد وبأثر كبير."
+  },
+  'nada-hany': {
+    fr: "J’ai eu le plaisir de travailler avec Naiim. L’une de ses forces est de travailler à la fois comme ingénieur UI et UX. Je le recommande.",
+    ar: "سعدت بالعمل مع نعيم، ومن أبرز نقاط قوته أنه يعمل مهندسًا في UI وUX معًا. أوصي به."
+  },
   'ahmed-darwish': {
     fr: "J’ai eu le plaisir de travailler avec Naiim. L’une de ses plus grandes forces est sa capacité à combiner les rôles de designer UX et de développeur UI. Il sait réfléchir à un parcours utilisateur, concevoir l’interface et la développer lui-même. Cette combinaison lui permet de préserver l’intention du design jusqu’à l’expérience réellement utilisée.\n\nJ’apprécie également son discernement dans l’utilisation des outils d’IA et du vibe coding. Il les utilise pour explorer rapidement des idées, sans s’arrêter aux prototypes. Il a appliqué ces compétences à la création de produits commerciaux, avec la même attention à l’utilisabilité que dans son travail de design.\n\nEn tant que responsable d’équipe, j’ai apprécié ses questions pertinentes, son écoute des retours, sa fiabilité dans ses engagements et sa progression remarquable durant notre collaboration. Je retravaillerais volontiers avec Naiim et le recommande à toute équipe recherchant quelqu’un capable de concevoir et de construire un produit.",
     ar: "سعدت بالعمل مع نعيم. ومن أبرز نقاط قوته قدرته على الجمع بين تصميم تجربة المستخدم وتطوير واجهات المستخدم. فهو قادر على التفكير في مسار المستخدم، وتصميم الواجهة، ثم تنفيذها بنفسه. وهذا التكامل يساعده على الحفاظ على الهدف من التصميم حتى وصوله إلى التجربة التي يستخدمها الناس فعلياً.\n\nكما أقدّر حسن توظيفه لأدوات الذكاء الاصطناعي وأساليب Vibe Coding. فهو يستخدمها لاستكشاف الأفكار بسرعة، لكنه لا يتوقف عند النماذج الأولية، بل طبّق هذه المهارات في بناء منتجات تجارية، مع الحفاظ على اهتمامه بسهولة الاستخدام.\n\nبصفتي قائد فريقه، قدّرت أسئلته المدروسة، واستماعه للملاحظات، والتزامه بما يتعهد به، والتطور الكبير الذي أحرزه خلال فترة عملنا معاً. يسعدني العمل معه مجدداً، وأوصي به لأي فريق يبحث عن شخص قادر على تصميم المنتج وبنائه."
