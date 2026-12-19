@@ -1,0 +1,263 @@
+name: Deploy subdomain static site
+
+run-name: Deploy ${{ inputs.site }} static site
+
+# Publishes a static site from another private repository on a naiimbsili.com
+# subdomain, on the same VPS and Caddy proxy as the main website.
+#   ivioo -> Naiimbs/i-vioo-website (folder site/)    -> https://ivioo.naiimbsili.com
+#   ssa   -> Naiimbs/ssamedicale-site (folder site/)  -> https://ssa.naiimbsili.com (preview, noindex)
+# Needs one extra secret in the production environment: SITES_READ_TOKEN, a fine-grained
+# GitHub token with read-only "Contents" access to those two repositories.
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Which site to publish
+        required: true
+        type: choice
+        options:
+          - ivioo
+          - ssa
+      confirm_deployment:
+        description: Confirm that you want to publish or replace this site.
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subdomain-site-${{ inputs.site }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish ${{ inputs.site }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM_DEPLOYMENT: ${{ inputs.confirm_deployment }}
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRM_DEPLOYMENT" != "true" ]]; then
+            echo "::error::Tick the confirmation box before running this workflow."
+            exit 1
+          fi
+
+      - name: Resolve site settings
+        id: cfg
+        env:
+          SITE: ${{ inputs.site }}
+        run: |
+          set -euo pipefail
+          case "$SITE" in
+            ivioo)
+              echo "repo=Naiimbs/i-vioo-website" >> "$GITHUB_OUTPUT"
+              echo "host=ivioo.naiimbsili.com" >> "$GITHUB_OUTPUT"
+              echo "container=ivioo-site" >> "$GITHUB_OUTPUT"
+              echo "port=18190" >> "$GITHUB_OUTPUT"
+              echo "noindex=false" >> "$GITHUB_OUTPUT"
+              ;;
+            ssa)
+              echo "repo=Naiimbs/ssamedicale-site" >> "$GITHUB_OUTPUT"
+              echo "host=ssa.naiimbsili.com" >> "$GITHUB_OUTPUT"
+              echo "container=ssa-preview" >> "$GITHUB_OUTPUT"
+              echo "port=18191" >> "$GITHUB_OUTPUT"
+              echo "noindex=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *) echo "::error::Unknown site $SITE"; exit 1 ;;
+          esac
+
+      - name: Check out this repository (Dockerfile + nginx config)
+        uses: actions/checkout@v4
+        with:
+          path: infra
+          persist-credentials: false
+
+      - name: Check out the site repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.cfg.outputs.repo }}
+          token: ${{ secrets.SITES_READ_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Package the site
+        id: pkg
+        run: |
+          set -euo pipefail
+          test -f source/site/index.html || { echo "::error::site/index.html is missing in ${{ steps.cfg.outputs.repo }}"; exit 1; }
+          SITE_SHA="$(git -C source rev-parse --short HEAD)"
+          echo "sha=$SITE_SHA" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/ctx/deploy/static-site"
+          cp infra/deploy/static-site/Dockerfile infra/deploy/static-site/nginx.conf "$RUNNER_TEMP/ctx/deploy/static-site/"
+          cp -R source/site "$RUNNER_TEMP/ctx/site"
+          tar -czf "$RUNNER_TEMP/site.tar.gz" -C "$RUNNER_TEMP/ctx" .
+          ls -la "$RUNNER_TEMP/site.tar.gz"
+
+      - name: Prepare SSH credentials
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${VPS_SSH_KEY:?Add the production environment secret VPS_SSH_KEY.}"
+          : "${VPS_SSH_PASSPHRASE:?Add the production environment secret VPS_SSH_PASSPHRASE.}"
+          : "${VPS_KNOWN_HOSTS:?Add the production environment secret VPS_KNOWN_HOSTS.}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+
+          cat > "$HOME/.ssh/askpass" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$VPS_SSH_PASSPHRASE"
+          ASKPASS
+          chmod 700 "$HOME/.ssh/askpass"
+
+          eval "$(ssh-agent -s)" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' \
+            "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          export SSH_ASKPASS="$HOME/.ssh/askpass"
+          export SSH_ASKPASS_REQUIRE=force
+          export DISPLAY=:0
+          ssh-add -t 30m "$HOME/.ssh/deploy_key" </dev/null
+          rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/askpass"
+          unset VPS_SSH_KEY VPS_SSH_PASSPHRASE SSH_ASKPASS SSH_ASKPASS_REQUIRE DISPLAY
+
+      - name: Upload the site to the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SITE: ${{ inputs.site }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Add the production environment secret VPS_HOST.}"
+          : "${VPS_USER:?Add the production environment secret VPS_USER.}"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "$RUNNER_TEMP/site.tar.gz" "${VPS_USER}@${VPS_HOST}:/tmp/static-site-${SITE}.tar.gz"
+
+      - name: Build, run, health-check and route the site
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SITE: ${{ inputs.site }}
+          HOST_NAME: ${{ steps.cfg.outputs.host }}
+          CONTAINER: ${{ steps.cfg.outputs.container }}
+          HOST_PORT: ${{ steps.cfg.outputs.port }}
+          NOINDEX: ${{ steps.cfg.outputs.noindex }}
+          SITE_SHA: ${{ steps.pkg.outputs.sha }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "bash -se -- '${SITE}' '${HOST_NAME}' '${CONTAINER}' '${HOST_PORT}' '${NOINDEX}' '${SITE_SHA}'" <<'REMOTE'
+          set -euo pipefail
+          SITE="$1"; HOST_NAME="$2"; CONTAINER="$3"; HOST_PORT="$4"; NOINDEX="$5"; SITE_SHA="$6"
+          ARCHIVE="/tmp/static-site-${SITE}.tar.gz"
+          BUILD_DIR="$(mktemp -d /tmp/static-site-build.XXXXXX)"
+          IMAGE="static-${SITE}:${SITE_SHA}"
+          CADDYFILE="/srv/proxy/caddy/Caddyfile"
+          trap 'rm -rf "$BUILD_DIR"; rm -f "$ARCHIVE"' EXIT
+
+          DOCKER=(docker)
+          if ! docker ps >/dev/null 2>&1; then
+            if sudo -n docker ps >/dev/null 2>&1; then DOCKER=(sudo -n docker)
+            else echo "Docker is unavailable for this SSH user." >&2; exit 1; fi
+          fi
+          "${DOCKER[@]}" network inspect proxy >/dev/null
+
+          # Low disk on this VPS has broken deploys before: stop early instead.
+          AVAIL_KB="$(df -Pk / | awk 'NR==2 {print $4}')"
+          if [[ "${AVAIL_KB:-0}" -lt 524288 ]]; then
+            echo "Less than 512 MB free on /; aborting before building." >&2; exit 1
+          fi
+
+          tar -xzf "$ARCHIVE" -C "$BUILD_DIR"
+          "${DOCKER[@]}" build -f "$BUILD_DIR/deploy/static-site/Dockerfile" -t "$IMAGE" "$BUILD_DIR"
+
+          OLD_IMAGE="$("${DOCKER[@]}" inspect --format='{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
+          run_container() {
+            "${DOCKER[@]}" run -d --name "$CONTAINER" --network proxy \
+              --restart unless-stopped -p "127.0.0.1:${HOST_PORT}:80" "$1" >/dev/null
+          }
+          rollback() {
+            "${DOCKER[@]}" rm -f "$CONTAINER" >/dev/null 2>&1 || true
+            if [[ -n "$OLD_IMAGE" ]]; then run_container "$OLD_IMAGE" || true; fi
+          }
+
+          "${DOCKER[@]}" rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          if ! run_container "$IMAGE"; then
+            echo "Container failed to start (is port ${HOST_PORT} free?)." >&2; rollback; exit 1
+          fi
+
+          HEALTHY=false
+          for attempt in {1..15}; do
+            if curl -fsS --max-time 3 "http://127.0.0.1:${HOST_PORT}/" >/dev/null; then HEALTHY=true; break; fi
+            sleep 2
+          done
+          if [[ "$HEALTHY" != "true" ]]; then
+            "${DOCKER[@]}" logs --tail 50 "$CONTAINER" || true
+            echo "Health check failed; restoring the previous version if any." >&2
+            rollback; exit 1
+          fi
+          echo "Container ${CONTAINER} healthy (site commit ${SITE_SHA})."
+
+          # Route the subdomain in Caddy once; later runs only replace the container.
+          if grep -qE "^${HOST_NAME//./\\.} \{" "$CADDYFILE"; then
+            echo "Caddy already routes ${HOST_NAME}; no Caddy change."
+          else
+            BLOCK="\n${HOST_NAME} {\n    encode gzip zstd\n"
+            if [[ "$NOINDEX" == "true" ]]; then
+              BLOCK+="    header X-Robots-Tag \"noindex, nofollow\"\n"
+            fi
+            BLOCK+="    reverse_proxy ${CONTAINER}:80\n}\n"
+            SUDO=()
+            if [[ ! -w "$CADDYFILE" ]]; then
+              sudo -n true 2>/dev/null || { echo "Cannot write ${CADDYFILE} (no write access, no passwordless sudo)." >&2; exit 1; }
+              SUDO=(sudo -n)
+            fi
+            BACKUP="${CADDYFILE}.bak-$(date +%Y%m%d%H%M%S)"
+            "${SUDO[@]}" cp -p "$CADDYFILE" "$BACKUP"
+            printf "%b" "$BLOCK" | "${SUDO[@]}" tee -a "$CADDYFILE" >/dev/null
+            if "${DOCKER[@]}" exec -w /etc/caddy caddy caddy validate --config /etc/caddy/Caddyfile \
+               && "${DOCKER[@]}" exec -w /etc/caddy caddy caddy reload --config /etc/caddy/Caddyfile; then
+              echo "Caddy now routes ${HOST_NAME} -> ${CONTAINER}:80 (backup: ${BACKUP})."
+            else
+              echo "Caddy validation or reload failed; restoring the previous Caddyfile." >&2
+              "${SUDO[@]}" cp -p "$BACKUP" "$CADDYFILE"
+              "${DOCKER[@]}" exec -w /etc/caddy caddy caddy reload --config /etc/caddy/Caddyfile || true
+              exit 1
+            fi
+          fi
+
+          # Free the previous image of this site only (never other services' images).
+          if [[ -n "$OLD_IMAGE" ]]; then
+            NEW_ID="$("${DOCKER[@]}" inspect --format='{{.Image}}' "$CONTAINER")"
+            if [[ "$OLD_IMAGE" != "$NEW_ID" ]]; then "${DOCKER[@]}" rmi "$OLD_IMAGE" >/dev/null 2>&1 || true; fi
+          fi
+          echo "Done: https://${HOST_NAME}"
+          REMOTE
+
+      - name: Check the public URL
+        env:
+          HOST_NAME: ${{ steps.cfg.outputs.host }}
+        run: |
+          set -euo pipefail
+          # The HTTPS certificate can take a few seconds to issue on the first run.
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 -o /dev/null "https://${HOST_NAME}/"; then
+              echo "https://${HOST_NAME} is online."; exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::https://${HOST_NAME} does not answer yet. Check the DNS A record and rerun this step."
