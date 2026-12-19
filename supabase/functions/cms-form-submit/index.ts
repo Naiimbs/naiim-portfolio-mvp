@@ -5,6 +5,7 @@ import { mergeCmsFormLeadFields, normalizeCmsFormPayload } from "../_shared/cms-
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
   "https://www.naiimbsili.com",
+  "https://ivioo.naiimbsili.com",
   "http://localhost:5173",
   "http://localhost:4173",
 ]);
