@@ -1,0 +1,24 @@
+name: Deploy My Team HQ (team.naiimbsili.com)
+
+# One-button wrapper (no text field) around deploy-subdomain-site.yml,
+# because the GitHub iOS app cannot edit text inputs reliably.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: Confirm that you want to publish or replace this app.
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: ./.github/workflows/deploy-subdomain-site.yml
+    with:
+      site: team
+      confirm_deployment: ${{ inputs.confirm_deployment }}
+    secrets: inherit
