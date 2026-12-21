@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { captureCvDownload, validateResourceEmail } from '../../services/marketing';
 import '../../styles/collaboration-popup.css';
 
 /*
@@ -9,6 +10,8 @@ import '../../styles/collaboration-popup.css';
  * - Shown once per visitor (localStorage), easy to close (X, Esc, backdrop, "Not now").
  * - The file follows the browser's language (ar / fr / en, English fallback),
  *   and the visitor can switch language before downloading.
+ * - Like the CV download, the visitor enters an email first; the download is
+ *   registered as a lead (resource-ingest, cv_download action) before the file is served.
  * - window.dispatchEvent(new Event('open-collab-dossier')) opens it on demand.
  */
 
@@ -43,6 +46,17 @@ const COPY = {
     body: 'Download my full presentation: who I am, what I design and build, and the ways we can work together, from missions and consulting to a permanent role.',
     meta: '20 pages · PDF · English',
     download: 'Download the presentation',
+    intro: 'Enter your email to download it.',
+    email: 'Email address',
+    emailPlaceholder: 'you@example.com',
+    emailPrivacy: 'Your email is used to register the download. It is not displayed publicly.',
+    marketingConsent: 'Send me occasional updates about new work and experiments.',
+    emailError: 'Please enter a valid email address.',
+    disposableEmailError: 'Temporary or disposable email addresses are not accepted.',
+    downloadError: 'We could not register the download. Please try again.',
+    readyTitle: 'Your presentation is ready',
+    readyBody: 'The download should start automatically.',
+    downloadAgain: 'Download again',
     later: 'Not now',
     close: 'Close',
     language: 'Language',
@@ -54,6 +68,17 @@ const COPY = {
     body: 'Téléchargez ma présentation complète : mon parcours, ce que je conçois et construis, et les formats pour collaborer, de la mission au conseil jusqu’au CDI.',
     meta: '20 pages · PDF · Français',
     download: 'Télécharger la présentation',
+    intro: 'Saisissez votre e-mail pour la télécharger.',
+    email: 'Adresse e-mail',
+    emailPlaceholder: 'vous@exemple.com',
+    emailPrivacy: 'Votre e-mail sert à enregistrer le téléchargement. Il ne sera pas affiché publiquement.',
+    marketingConsent: 'Recevoir occasionnellement des nouvelles sur mes projets et expériences.',
+    emailError: 'Saisissez une adresse e-mail valide.',
+    disposableEmailError: 'Les adresses temporaires ou jetables ne sont pas acceptées.',
+    downloadError: 'Impossible d’enregistrer le téléchargement. Réessayez.',
+    readyTitle: 'Votre présentation est prête',
+    readyBody: 'Le téléchargement devrait commencer automatiquement.',
+    downloadAgain: 'Télécharger à nouveau',
     later: 'Plus tard',
     close: 'Fermer',
     language: 'Langue',
@@ -65,6 +90,17 @@ const COPY = {
     body: 'حمّل ملفّي التعريفي كاملًا: من أنا، ماذا أصمّم وأبني، وصيغ التعاون الممكنة، من الوظيفة الدائمة إلى المهام والاستشارات والشراكات.',
     meta: '20 صفحة · PDF · العربية',
     download: 'تحميل الملف',
+    intro: 'أدخل بريدك الإلكتروني لتحميله.',
+    email: 'البريد الإلكتروني',
+    emailPlaceholder: 'you@example.com',
+    emailPrivacy: 'يُستخدم بريدك لتسجيل عملية التحميل ولن يظهر بشكل علني.',
+    marketingConsent: 'أرغب في تلقي تحديثات من حين لآخر حول الأعمال والتجارب الجديدة.',
+    emailError: 'أدخل بريداً إلكترونياً صالحاً.',
+    disposableEmailError: 'لا تُقبل عناوين البريد المؤقتة أو القابلة للتخلص.',
+    downloadError: 'تعذر تسجيل التحميل. حاول مرة أخرى.',
+    readyTitle: 'الملف جاهز',
+    readyBody: 'سيبدأ التحميل تلقائياً.',
+    downloadAgain: 'تحميل مرة أخرى',
     later: 'ليس الآن',
     close: 'إغلاق',
     language: 'اللغة',
@@ -178,17 +214,62 @@ export default function CollaborationDossierPopup() {
       lang={lang}
       onLanguageChange={setLang}
       onClose={close}
-      onDownload={() => { markSeen('downloaded'); window.setTimeout(close, 300); }}
+      onDownloaded={() => markSeen('downloaded')}
       closeButtonRef={closeButtonRef}
     />
   );
 }
 
 /** The dialog itself, kept separate so it can be previewed without the triggers. */
-export function CollaborationDossierDialog({ lang, onLanguageChange, onClose, onDownload, closeButtonRef }) {
+export function CollaborationDossierDialog({ lang, onLanguageChange, onClose, onDownloaded, closeButtonRef }) {
   const copy = COPY[lang] || COPY.en;
   const dossier = DOSSIERS[lang] || DOSSIERS.en;
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const [email, setEmail] = useState('');
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [downloadedFile, setDownloadedFile] = useState('');
+
+  const triggerDownload = (file) => {
+    const link = document.createElement('a');
+    link.href = `/downloads/${file}`;
+    link.download = file;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const changeLanguage = (code) => {
+    setError('');
+    setDownloadedFile('');
+    onLanguageChange(code);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    const validation = validateResourceEmail(email);
+    if (!validation.valid) {
+      setError(validation.reason === 'disposable' ? copy.disposableEmailError : copy.emailError);
+      return;
+    }
+    setLoading(true);
+    try {
+      await captureCvDownload({ email: validation.email, marketingConsent, assetName: dossier.file });
+      setDownloadedFile(dossier.file);
+      if (onDownloaded) onDownloaded();
+      triggerDownload(dossier.file);
+    } catch (err) {
+      console.error('[CollaborationDossierPopup] Submit error:', err);
+      setError(copy.downloadError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const done = downloadedFile === dossier.file;
 
   return (
     <div className="collab-popup-backdrop" onClick={onClose} role="presentation">
@@ -212,8 +293,8 @@ export function CollaborationDossierDialog({ lang, onLanguageChange, onClose, on
 
         <div className="collab-popup-content">
           <div className="collab-popup-eyebrow">{copy.eyebrow}</div>
-          <h2 id="collab-popup-title" className="collab-popup-title">{copy.title}</h2>
-          <p id="collab-popup-body" className="collab-popup-body">{copy.body}</p>
+          <h2 id="collab-popup-title" className="collab-popup-title">{done ? copy.readyTitle : copy.title}</h2>
+          <p id="collab-popup-body" className="collab-popup-body">{done ? copy.readyBody : copy.body}</p>
 
           <div className="collab-popup-langs" role="group" aria-label={copy.language}>
             {Object.keys(DOSSIERS).map((code) => (
@@ -223,7 +304,7 @@ export function CollaborationDossierDialog({ lang, onLanguageChange, onClose, on
                 lang={code}
                 className={`collab-popup-lang${code === lang ? ' is-active' : ''}`}
                 aria-pressed={code === lang}
-                onClick={() => onLanguageChange(code)}
+                onClick={() => changeLanguage(code)}
               >
                 {LANG_LABELS[code]}
               </button>
@@ -231,17 +312,45 @@ export function CollaborationDossierDialog({ lang, onLanguageChange, onClose, on
             <span className="collab-popup-meta">{copy.meta}</span>
           </div>
 
-          <div className="collab-popup-actions">
-            <a
-              className="btn btn-primary-custom rounded-pill px-4 fw-bold collab-popup-download"
-              href={`/downloads/${dossier.file}`}
-              download={dossier.file}
-              onClick={onDownload}
-            >
-              <i className="bi bi-download" aria-hidden="true"></i>{copy.download}
-            </a>
-            <button type="button" className="btn btn-link collab-popup-later" onClick={onClose}>{copy.later}</button>
-          </div>
+          {done ? (
+            <div className="collab-popup-actions">
+              <button type="button" className="btn btn-primary-custom rounded-pill px-4 fw-bold collab-popup-download" onClick={() => triggerDownload(dossier.file)}>
+                <i className="bi bi-download" aria-hidden="true"></i>{copy.downloadAgain}
+              </button>
+              <button type="button" className="btn btn-link collab-popup-later" onClick={onClose}>{copy.close}</button>
+            </div>
+          ) : (
+            <form className="collab-popup-form" onSubmit={handleSubmit} noValidate>
+              {error && <div className="alert alert-danger py-2 px-3 small rounded-3 mb-2" role="alert">{error}</div>}
+              <label className="form-label small fw-bold mb-1" htmlFor="collab-popup-email">
+                {copy.email} <span className="text-danger" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="collab-popup-email"
+                type="email"
+                required
+                dir="ltr"
+                autoComplete="email"
+                placeholder={copy.emailPlaceholder}
+                className="form-control form-control-sm rounded-3"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <div className="form-text collab-popup-privacy">{copy.emailPrivacy}</div>
+              <div className="form-check collab-popup-consent">
+                <input type="checkbox" className="form-check-input" id="collab-popup-consent" checked={marketingConsent} onChange={(event) => setMarketingConsent(event.target.checked)} />
+                <label className="form-check-label" htmlFor="collab-popup-consent">{copy.marketingConsent}</label>
+              </div>
+              <div className="collab-popup-actions">
+                <button type="submit" disabled={loading} className="btn btn-primary-custom rounded-pill px-4 fw-bold collab-popup-download">
+                  {loading
+                    ? <span className="spinner-border spinner-border-sm" role="status" aria-label={copy.download}></span>
+                    : <><i className="bi bi-download" aria-hidden="true"></i>{copy.download}</>}
+                </button>
+                <button type="button" className="btn btn-link collab-popup-later" onClick={onClose}>{copy.later}</button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
