@@ -825,7 +825,7 @@
   "homePageTitle": "Accueil",
   "cvDownload": {
     "title": "Télécharger mon CV",
-    "intro": "Saisissez votre e-mail pour télécharger le CV Product Engineer & AI Builder.",
+    "intro": "Saisissez votre e-mail, choisissez la langue et téléchargez mon CV à jour.",
     "email": "Adresse e-mail",
     "emailPlaceholder": "vous@exemple.com",
     "emailPrivacy": "Votre e-mail sert à enregistrer le téléchargement. Il ne sera pas affiché publiquement.",
@@ -838,6 +838,12 @@
     "emailError": "Saisissez une adresse e-mail valide.",
     "disposableEmailError": "Les adresses temporaires ou jetables ne sont pas acceptées.",
     "downloadError": "Impossible d’enregistrer le téléchargement. Réessayez.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "language": "Langue du CV",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar": "العربية"
+    }
   }
 }

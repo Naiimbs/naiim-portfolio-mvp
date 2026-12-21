@@ -29,7 +29,12 @@ Client names are intentionally omitted for confidentiality.
 - About: https://naiimbsili.com/about
 - Blog: https://naiimbsili.com/blog
 - Resources: https://naiimbsili.com/resources
-- CV: https://naiimbsili.com/downloads/Naiim_Bsili_CV_v2.3.1.pdf
+- CV (English): https://naiimbsili.com/downloads/Naiim-Bsili-CV-EN.pdf
+- CV (French): https://naiimbsili.com/downloads/Naiim-Bsili-CV-FR.pdf
+- CV (Arabic): https://naiimbsili.com/downloads/Naiim-Bsili-CV-AR.pdf
+- Profile & collaboration (English): https://naiimbsili.com/downloads/Naiim-Bsili-profile-collaboration-EN.pdf
+- Présentation & collaboration (French): https://naiimbsili.com/downloads/Naiim-Bsili-presentation-collaboration-FR.pdf
+- Collaboration dossier (Arabic): https://naiimbsili.com/downloads/Naiim-Bsili-collaboration-AR.pdf
 
 ## Contact
 - Email: hi@naiimbsili.com

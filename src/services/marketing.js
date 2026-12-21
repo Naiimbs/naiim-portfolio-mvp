@@ -381,7 +381,7 @@ export async function captureLeadAndDownload({
 
 
 /** Capture an email-gated CV download without requiring a full resource profile. */
-export async function captureCvDownload({ email, marketingConsent = false } = {}) {
+export async function captureCvDownload({ email, marketingConsent = false, assetName: requestedAssetName } = {}) {
   const validation = validateResourceEmail(email);
   if (!validation.valid) {
     throw new Error(validation.reason === 'disposable'
@@ -392,7 +392,9 @@ export async function captureCvDownload({ email, marketingConsent = false } = {}
   const cleanEmail = validation.email;
   const now = new Date().toISOString();
   const resourceSlug = 'naiim-bsili-cv-v2-3-1';
-  const assetName = 'Naiim_Bsili_CV_v2.3.1.pdf';
+  const assetName = typeof requestedAssetName === 'string' && requestedAssetName.trim()
+    ? requestedAssetName.trim().slice(0, 255)
+    : 'Naiim-Bsili-CV-EN.pdf';
 
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.functions.invoke('resource-ingest', {

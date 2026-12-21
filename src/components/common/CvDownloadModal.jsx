@@ -2,10 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { captureCvDownload, validateResourceEmail } from '../../services/marketing';
 
-const CV_URL = '/downloads/Naiim_Bsili_CV_v2.3.1.pdf';
+const CV_FILES = {
+  en: 'Naiim-Bsili-CV-EN.pdf',
+  fr: 'Naiim-Bsili-CV-FR.pdf',
+  ar: 'Naiim-Bsili-CV-AR.pdf',
+};
+const CV_LANGUAGES = ['en', 'fr', 'ar'];
+
+const siteLanguage = (lang = '') => {
+  const code = String(lang).slice(0, 2).toLowerCase();
+  return CV_FILES[code] ? code : 'en';
+};
 
 export default function CvDownloadModal({ isOpen, onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [cvLanguage, setCvLanguage] = useState(() => siteLanguage(i18n.language));
+  const cvFile = CV_FILES[cvLanguage];
   const [email, setEmail] = useState('');
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -19,15 +31,16 @@ export default function CvDownloadModal({ isOpen, onClose }) {
       setLoading(false);
       setSuccess(false);
       setError('');
+      setCvLanguage(siteLanguage(i18n.language));
     }
-  }, [isOpen]);
+  }, [isOpen, i18n.language]);
 
   if (!isOpen) return null;
 
   const triggerDownload = () => {
     const link = document.createElement('a');
-    link.href = CV_URL;
-    link.download = 'Naiim_Bsili_CV_v2.3.1.pdf';
+    link.href = `/downloads/${cvFile}`;
+    link.download = cvFile;
     link.rel = 'noopener';
     document.body.appendChild(link);
     link.click();
@@ -47,7 +60,7 @@ export default function CvDownloadModal({ isOpen, onClose }) {
 
     setLoading(true);
     try {
-      await captureCvDownload({ email: validation.email, marketingConsent });
+      await captureCvDownload({ email: validation.email, marketingConsent, assetName: cvFile });
       setSuccess(true);
       triggerDownload();
     } catch (err) {
@@ -68,7 +81,7 @@ export default function CvDownloadModal({ isOpen, onClose }) {
             </div>
             <div>
               <div id="cv-download-title" className="fw-bold text-dark small">{t('cvDownload.title')}</div>
-              <div className="text-muted text-truncate" style={{ fontSize: '0.72rem', maxWidth: '320px' }}>Naiim_Bsili_CV_v2.3.1.pdf</div>
+              <div className="text-muted text-truncate" style={{ fontSize: '0.72rem', maxWidth: '320px' }}>{cvFile}</div>
             </div>
           </div>
           <button type="button" onClick={onClose} className="btn btn-sm btn-light rounded-circle" style={{ width: '32px', height: '32px', padding: 0 }} aria-label={t('cvDownload.close')}>
@@ -106,6 +119,24 @@ export default function CvDownloadModal({ isOpen, onClose }) {
                 onChange={(event) => setEmail(event.target.value)}
               />
               <div className="form-text small mb-3">{t('cvDownload.emailPrivacy')}</div>
+              <fieldset className="mb-3">
+                <legend className="form-label small fw-bold text-dark mb-1" style={{ fontSize: '0.875em' }}>{t('cvDownload.language')}</legend>
+                <div className="d-flex flex-wrap gap-2" role="radiogroup">
+                  {CV_LANGUAGES.map((code) => (
+                    <label key={code} className={`cv-lang-pill btn btn-sm rounded-pill px-3 ${cvLanguage === code ? 'btn-primary-custom' : 'btn-outline-secondary'}`} lang={code} dir={code === 'ar' ? 'rtl' : 'ltr'}>
+                      <input
+                        type="radio"
+                        className="visually-hidden"
+                        name="cv-language"
+                        value={code}
+                        checked={cvLanguage === code}
+                        onChange={() => setCvLanguage(code)}
+                      />
+                      {t(`cvDownload.languages.${code}`)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <div className="form-check mb-4">
                 <input type="checkbox" className="form-check-input" id="cv-marketing-consent" checked={marketingConsent} onChange={(event) => setMarketingConsent(event.target.checked)} />
                 <label className="form-check-label text-secondary" htmlFor="cv-marketing-consent" style={{ fontSize: '0.78rem' }}>{t('cvDownload.marketingConsent')}</label>
