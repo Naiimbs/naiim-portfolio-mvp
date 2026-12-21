@@ -34,7 +34,7 @@ Client names are intentionally omitted for confidentiality.
 - CV (Arabic): https://naiimbsili.com/downloads/Naiim-Bsili-CV-AR.pdf
 - Profile & collaboration (English): https://naiimbsili.com/downloads/Naiim-Bsili-profile-collaboration-EN.pdf
 - Présentation & collaboration (French): https://naiimbsili.com/downloads/Naiim-Bsili-presentation-collaboration-FR.pdf
-- Collaboration dossier (Arabic): https://naiimbsili.com/downloads/Naiim-Bsili-collaboration-AR.pdf
+- Profile & collaboration dossier (Arabic): https://naiimbsili.com/downloads/Naiim-Bsili-profil-collaboration-AR.pdf
 
 ## Contact
 - Email: hi@naiimbsili.com

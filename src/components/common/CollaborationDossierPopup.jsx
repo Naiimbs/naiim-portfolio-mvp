@@ -33,7 +33,7 @@ const getArrivalTime = () => {
 const DOSSIERS = {
   en: { file: 'Naiim-Bsili-profile-collaboration-EN.pdf', cover: '/images/dossier/cover-en.jpg' },
   fr: { file: 'Naiim-Bsili-presentation-collaboration-FR.pdf', cover: '/images/dossier/cover-fr.jpg' },
-  ar: { file: 'Naiim-Bsili-collaboration-AR.pdf', cover: '/images/dossier/cover-ar.jpg' },
+  ar: { file: 'Naiim-Bsili-profil-collaboration-AR.pdf', cover: '/images/dossier/cover-ar.jpg' },
 };
 
 const COPY = {
@@ -60,15 +60,15 @@ const COPY = {
     coverAlt: 'Couverture de la présentation Présentation & collaboration',
   },
   ar: {
-    eyebrow: 'ملف الشراكات والمهام',
+    eyebrow: 'الملف المهني والتعاون',
     title: 'هل تفكّر في العمل معًا؟',
-    body: 'حمّل ملفّي التعريفي كاملًا: من أنا، ماذا أصمّم وأبني، وصيغ التعاون الممكنة من المهام والاستشارات إلى الشراكات.',
+    body: 'حمّل ملفّي التعريفي كاملًا: من أنا، ماذا أصمّم وأبني، وصيغ التعاون الممكنة، من الوظيفة الدائمة إلى المهام والاستشارات والشراكات.',
     meta: '20 صفحة · PDF · العربية',
     download: 'تحميل الملف',
     later: 'ليس الآن',
     close: 'إغلاق',
     language: 'اللغة',
-    coverAlt: 'غلاف ملف الشراكات والمهام',
+    coverAlt: 'غلاف الملف المهني والتعاون',
   },
 };
 
