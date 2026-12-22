@@ -175,8 +175,9 @@ jobs:
             echo "Less than 1 GB free on /; aborting before building. Run a deep clean first." >&2; exit 1
           fi
 
-          "${SUDO[@]}" install -d -m 700 /opt/ivioo
-          "${SUDO[@]}" install -m 600 /tmp/ivioo.env /opt/ivioo/ivioo.env
+          # Owned by the SSH user: the docker CLI reads --env-file as that user, not as root.
+          "${SUDO[@]}" install -d -m 700 -o "$(id -u)" -g "$(id -g)" /opt/ivioo
+          "${SUDO[@]}" install -m 600 -o "$(id -u)" -g "$(id -g)" /tmp/ivioo.env /opt/ivioo/ivioo.env
 
           tar -xzf /tmp/ivioo.tar.gz -C "$BUILD_DIR"
           "${DOCKER[@]}" build -t "$IMAGE" "$BUILD_DIR"
