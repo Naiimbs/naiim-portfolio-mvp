@@ -1,0 +1,246 @@
+name: Deploy i-vioo agents API (VPS)
+
+# One button from the GitHub iOS app. Builds Naiimbs/my-team-hq server/ on the VPS and runs two containers
+# from the same image:
+#   ivioo-api     uvicorn on 127.0.0.1:18193 (routed to https://ivioo-api.naiimbsili.com once the DNS A record exists)
+#   ivioo-worker  python -m ivioo.main worker (no port)
+# Production environment secrets used:
+#   VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_SSH_PASSPHRASE, VPS_KNOWN_HOSTS  (already there)
+#   SITES_READ_NEW_TOKEN or SITES_READ_TOKEN                               (already reads my-team-hq)
+#   IVIOO_DATABASE_URL   Supabase Postgres connection string (Project settings > Database > Connection string)
+#   IVIOO_SUPABASE_ANON_KEY  the project's publishable/anon key (used only to check user sessions)
+#   IVIOO_ANTHROPIC_API_KEY  optional platform key; organisations can also store their own key in the vault
+# Secrets are written to /opt/ivioo/ivioo.env (mode 600) on the VPS and never printed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: Confirm that you want to publish or replace the i-vioo API and worker.
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivioo-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and run i-vioo API + worker
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    env:
+      HOST_NAME: ivioo-api.naiimbsili.com
+      HOST_PORT: "18193"
+      SUPABASE_URL: https://btrrvoalqzapnmvqygnp.supabase.co
+
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM_DEPLOYMENT: ${{ inputs.confirm_deployment }}
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRM_DEPLOYMENT" != "true" ]]; then
+            echo "::error::Tick the confirmation box before running this workflow."
+            exit 1
+          fi
+
+      - name: Check the required secrets exist (values are never printed)
+        env:
+          IVIOO_DATABASE_URL: ${{ secrets.IVIOO_DATABASE_URL }}
+          IVIOO_SUPABASE_ANON_KEY: ${{ secrets.IVIOO_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          : "${IVIOO_DATABASE_URL:?Add the production environment secret IVIOO_DATABASE_URL.}"
+          : "${IVIOO_SUPABASE_ANON_KEY:?Add the production environment secret IVIOO_SUPABASE_ANON_KEY.}"
+          case "$IVIOO_DATABASE_URL" in
+            postgres://*|postgresql://*) ;;
+            *) echo "::error::IVIOO_DATABASE_URL must start with postgresql://"; exit 1 ;;
+          esac
+
+      - name: Check out my-team-hq (server/)
+        uses: actions/checkout@v4
+        with:
+          repository: Naiimbs/my-team-hq
+          token: ${{ secrets.SITES_READ_NEW_TOKEN || secrets.SITES_READ_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Run the Python tests before shipping
+        working-directory: source/server
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet '.[dev]'
+          python3 -m pytest -q -p no:cacheprovider
+
+      - name: Package server/
+        id: pkg
+        run: |
+          set -euo pipefail
+          test -f source/server/Dockerfile || { echo "::error::server/Dockerfile is missing in my-team-hq (merge its PR 10 first)."; exit 1; }
+          echo "sha=$(git -C source rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          tar -czf "$RUNNER_TEMP/ivioo.tar.gz" -C source/server --exclude=tests --exclude=__pycache__ .
+          ls -la "$RUNNER_TEMP/ivioo.tar.gz"
+
+      - name: Write the env file (kept on the runner disk only until upload)
+        env:
+          IVIOO_DATABASE_URL: ${{ secrets.IVIOO_DATABASE_URL }}
+          IVIOO_SUPABASE_ANON_KEY: ${{ secrets.IVIOO_SUPABASE_ANON_KEY }}
+          IVIOO_ANTHROPIC_API_KEY: ${{ secrets.IVIOO_ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          {
+            printf 'DATABASE_URL=%s\n' "$IVIOO_DATABASE_URL"
+            printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'SUPABASE_ANON_KEY=%s\n' "$IVIOO_SUPABASE_ANON_KEY"
+            if [[ -n "${IVIOO_ANTHROPIC_API_KEY:-}" ]]; then printf 'ANTHROPIC_API_KEY=%s\n' "$IVIOO_ANTHROPIC_API_KEY"; fi
+          } > "$RUNNER_TEMP/ivioo.env"
+
+      - name: Prepare SSH credentials
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${VPS_SSH_KEY:?Add the production environment secret VPS_SSH_KEY.}"
+          : "${VPS_SSH_PASSPHRASE:?Add the production environment secret VPS_SSH_PASSPHRASE.}"
+          : "${VPS_KNOWN_HOSTS:?Add the production environment secret VPS_KNOWN_HOSTS.}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/askpass" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$VPS_SSH_PASSPHRASE"
+          ASKPASS
+          chmod 700 "$HOME/.ssh/askpass"
+          eval "$(ssh-agent -s)" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          export SSH_ASKPASS="$HOME/.ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
+          ssh-add -t 30m "$HOME/.ssh/deploy_key" </dev/null
+          rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/askpass"
+
+      - name: Upload code and env file to the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Add the production environment secret VPS_HOST.}"
+          : "${VPS_USER:?Add the production environment secret VPS_USER.}"
+          SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+          scp "${SSH_OPTS[@]}" "$RUNNER_TEMP/ivioo.tar.gz" "$RUNNER_TEMP/ivioo.env" "${VPS_USER}@${VPS_HOST}:/tmp/"
+          rm -f "$RUNNER_TEMP/ivioo.env"
+
+      - name: Build, run, health-check and route
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SRC_SHA: ${{ steps.pkg.outputs.sha }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}" "bash -se -- '${HOST_NAME}' '${HOST_PORT}' '${SRC_SHA}'" <<'REMOTE'
+          set -euo pipefail
+          HOST_NAME="$1"; HOST_PORT="$2"; SRC_SHA="$3"
+          BUILD_DIR="$(mktemp -d /tmp/ivioo-build.XXXXXX)"
+          trap 'rm -rf "$BUILD_DIR" /tmp/ivioo.tar.gz; rm -f /tmp/ivioo.env' EXIT
+          IMAGE="ivioo-api:${SRC_SHA}"
+
+          SUDO=(); [ "$(id -u)" -eq 0 ] || SUDO=(sudo -n)
+          DOCKER=(docker)
+          if ! docker ps >/dev/null 2>&1; then
+            if sudo -n docker ps >/dev/null 2>&1; then DOCKER=(sudo -n docker)
+            else echo "Docker is unavailable for this SSH user." >&2; exit 1; fi
+          fi
+
+          # Low disk has broken deploys on this VPS before: stop early instead.
+          AVAIL_KB="$(df -Pk / | awk 'NR==2 {print $4}')"
+          if [[ "${AVAIL_KB:-0}" -lt 1048576 ]]; then
+            echo "Less than 1 GB free on /; aborting before building. Run a deep clean first." >&2; exit 1
+          fi
+
+          "${SUDO[@]}" install -d -m 700 /opt/ivioo
+          "${SUDO[@]}" install -m 600 /tmp/ivioo.env /opt/ivioo/ivioo.env
+
+          tar -xzf /tmp/ivioo.tar.gz -C "$BUILD_DIR"
+          "${DOCKER[@]}" build -t "$IMAGE" "$BUILD_DIR"
+
+          OLD_IMAGE="$("${DOCKER[@]}" inspect --format='{{.Image}}' ivioo-api 2>/dev/null || true)"
+          run_api() {
+            "${DOCKER[@]}" run -d --name ivioo-api --restart unless-stopped \
+              --env-file /opt/ivioo/ivioo.env --memory 384m --cpus 0.5 \
+              -p "127.0.0.1:${HOST_PORT}:8000" "$1" >/dev/null
+          }
+          run_worker() {
+            "${DOCKER[@]}" run -d --name ivioo-worker --restart unless-stopped \
+              --env-file /opt/ivioo/ivioo.env --memory 384m --cpus 0.5 \
+              "$1" python -m ivioo.main worker >/dev/null
+          }
+          rollback() {
+            "${DOCKER[@]}" rm -f ivioo-api ivioo-worker >/dev/null 2>&1 || true
+            if [[ -n "$OLD_IMAGE" ]]; then run_api "$OLD_IMAGE" || true; run_worker "$OLD_IMAGE" || true; fi
+          }
+
+          "${DOCKER[@]}" rm -f ivioo-api ivioo-worker >/dev/null 2>&1 || true
+          run_api "$IMAGE" || { echo "API container failed to start (is port ${HOST_PORT} free?)." >&2; rollback; exit 1; }
+
+          HEALTHY=false
+          for attempt in {1..20}; do
+            if curl -fsS --max-time 3 "http://127.0.0.1:${HOST_PORT}/health" >/dev/null; then HEALTHY=true; break; fi
+            sleep 2
+          done
+          if [[ "$HEALTHY" != "true" ]]; then
+            "${DOCKER[@]}" logs --tail 40 ivioo-api 2>&1 | grep -viE 'postgres(ql)?://|key=' || true
+            echo "API health check failed (often a wrong IVIOO_DATABASE_URL); restoring the previous version if any." >&2
+            rollback; exit 1
+          fi
+          run_worker "$IMAGE"
+          sleep 5
+          if [[ "$("${DOCKER[@]}" inspect --format='{{.State.Running}}' ivioo-worker)" != "true" ]]; then
+            "${DOCKER[@]}" logs --tail 40 ivioo-worker 2>&1 | grep -viE 'postgres(ql)?://|key=' || true
+            echo "Worker exited; restoring the previous version if any." >&2
+            rollback; exit 1
+          fi
+          echo "ivioo-api and ivioo-worker running (my-team-hq ${SRC_SHA})."
+
+          # Route the API host in the HOST Caddy once, only when its DNS already points here.
+          if getent hosts "$HOST_NAME" >/dev/null; then
+            EXEC="$(systemctl show caddy --property=ExecStart --value 2>/dev/null || true)"
+            CONF="$(echo "$EXEC" | grep -oE -- '--config [^ ;]+' | head -1 | awk '{print $2}' || true)"
+            CONF="${CONF:-/etc/caddy/Caddyfile}"
+            CADDY_BIN="$(command -v caddy || echo /usr/bin/caddy)"
+            if "${SUDO[@]}" grep -qE "^${HOST_NAME//./\\.}([ ,]|\{|$)" "$CONF"; then
+              echo "Host Caddy already routes ${HOST_NAME}."
+            else
+              BACKUP="${CONF}.bak-$(date +%Y%m%d%H%M%S)"
+              "${SUDO[@]}" cp -p "$CONF" "$BACKUP"
+              printf '\n# i-vioo agents API (container ivioo-api)\n%s {\n    encode gzip zstd\n    header X-Robots-Tag "noindex, nofollow"\n    reverse_proxy 127.0.0.1:%s\n}\n' \
+                "$HOST_NAME" "$HOST_PORT" | "${SUDO[@]}" tee -a "$CONF" >/dev/null
+              if "${SUDO[@]}" "$CADDY_BIN" validate --config "$CONF" --adapter caddyfile >/tmp/caddy-validate.log 2>&1 \
+                 && "${SUDO[@]}" systemctl reload caddy; then
+                echo "Host Caddy now routes ${HOST_NAME} -> 127.0.0.1:${HOST_PORT} (backup: ${BACKUP})."
+              else
+                tail -5 /tmp/caddy-validate.log || true
+                echo "Caddy validation or reload failed; restoring the previous config." >&2
+                "${SUDO[@]}" cp -p "$BACKUP" "$CONF"; "${SUDO[@]}" systemctl reload caddy || true
+                exit 1
+              fi
+            fi
+          else
+            echo "::warning::No DNS record for ${HOST_NAME} yet: the API runs locally only. Add an A record to the VPS IP and run again."
+          fi
+
+          # Free only the previous i-vioo image (never other services' images).
+          if [[ -n "$OLD_IMAGE" ]]; then
+            NEW_ID="$("${DOCKER[@]}" inspect --format='{{.Image}}' ivioo-api)"
+            if [[ "$OLD_IMAGE" != "$NEW_ID" ]]; then "${DOCKER[@]}" rmi "$OLD_IMAGE" >/dev/null 2>&1 || true; fi
+          fi
+          REMOTE
