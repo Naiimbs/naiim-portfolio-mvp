@@ -58,9 +58,16 @@ jobs:
           set -euo pipefail
           : "${IVIOO_DATABASE_URL:?Add the production environment secret IVIOO_DATABASE_URL.}"
           : "${IVIOO_SUPABASE_ANON_KEY:?Add the production environment secret IVIOO_SUPABASE_ANON_KEY.}"
-          case "$IVIOO_DATABASE_URL" in
+          URL="$(printf '%s' "$IVIOO_DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]\"']+//; s/[[:space:]\"']+$//; s/^(DATABASE_URL|IVIOO_DATABASE_URL)=//")"
+          case "$URL" in
             postgres://*|postgresql://*) ;;
-            *) echo "::error::IVIOO_DATABASE_URL must start with postgresql://"; exit 1 ;;
+            jdbc:*) echo "::error::IVIOO_DATABASE_URL is the JDBC form. In Supabase > Connect pick the URI tab (it starts with postgresql://)."; exit 1 ;;
+            psql*|*" -h "*) echo "::error::IVIOO_DATABASE_URL is a psql command. In Supabase > Connect pick the URI tab (it starts with postgresql://)."; exit 1 ;;
+            *"://"*) echo "::error::IVIOO_DATABASE_URL has an unexpected scheme. Use the URI from Supabase > Connect (postgresql://...)."; exit 1 ;;
+            *) echo "::error::IVIOO_DATABASE_URL is not a URL (no ://). Paste the full URI from Supabase > Connect, not only the password."; exit 1 ;;
+          esac
+          case "$URL" in
+            *"[YOUR-PASSWORD]"*|*"[YOUR_PASSWORD]"*) echo "::error::Replace [YOUR-PASSWORD] in IVIOO_DATABASE_URL with the real database password."; exit 1 ;;
           esac
 
       - name: Check out my-team-hq (server/)
@@ -96,10 +103,11 @@ jobs:
           set -euo pipefail
           umask 077
           {
-            printf 'DATABASE_URL=%s\n' "$IVIOO_DATABASE_URL"
+            printf 'DATABASE_URL=%s\n' "$(printf '%s' "$IVIOO_DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]\"']+//; s/[[:space:]\"']+$//; s/^(DATABASE_URL|IVIOO_DATABASE_URL)=//")"
             printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
             printf 'SUPABASE_ANON_KEY=%s\n' "$IVIOO_SUPABASE_ANON_KEY"
-            if [[ -n "${IVIOO_ANTHROPIC_API_KEY:-}" ]]; then printf 'ANTHROPIC_API_KEY=%s\n' "$IVIOO_ANTHROPIC_API_KEY"; fi
+            # A placeholder (e.g. "test") is ignored: only real keys start with sk-ant-.
+            if [[ "${IVIOO_ANTHROPIC_API_KEY:-}" == sk-ant-* ]]; then printf 'ANTHROPIC_API_KEY=%s\n' "$IVIOO_ANTHROPIC_API_KEY"; fi
           } > "$RUNNER_TEMP/ivioo.env"
 
       - name: Prepare SSH credentials
@@ -167,8 +175,9 @@ jobs:
             echo "Less than 1 GB free on /; aborting before building. Run a deep clean first." >&2; exit 1
           fi
 
-          "${SUDO[@]}" install -d -m 700 /opt/ivioo
-          "${SUDO[@]}" install -m 600 /tmp/ivioo.env /opt/ivioo/ivioo.env
+          # Owned by the SSH user: the docker CLI reads --env-file as that user, not as root.
+          "${SUDO[@]}" install -d -m 700 -o "$(id -u)" -g "$(id -g)" /opt/ivioo
+          "${SUDO[@]}" install -m 600 -o "$(id -u)" -g "$(id -g)" /tmp/ivioo.env /opt/ivioo/ivioo.env
 
           tar -xzf /tmp/ivioo.tar.gz -C "$BUILD_DIR"
           "${DOCKER[@]}" build -t "$IMAGE" "$BUILD_DIR"
