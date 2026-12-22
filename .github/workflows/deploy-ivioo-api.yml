@@ -58,17 +58,35 @@ jobs:
           set -euo pipefail
           : "${IVIOO_DATABASE_URL:?Add the production environment secret IVIOO_DATABASE_URL.}"
           : "${IVIOO_SUPABASE_ANON_KEY:?Add the production environment secret IVIOO_SUPABASE_ANON_KEY.}"
-          URL="$(printf '%s' "$IVIOO_DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]\"']+//; s/[[:space:]\"']+$//; s/^(DATABASE_URL|IVIOO_DATABASE_URL)=//")"
-          case "$URL" in
-            postgres://*|postgresql://*) ;;
-            jdbc:*) echo "::error::IVIOO_DATABASE_URL is the JDBC form. In Supabase > Connect pick the URI tab (it starts with postgresql://)."; exit 1 ;;
-            psql*|*" -h "*) echo "::error::IVIOO_DATABASE_URL is a psql command. In Supabase > Connect pick the URI tab (it starts with postgresql://)."; exit 1 ;;
-            *"://"*) echo "::error::IVIOO_DATABASE_URL has an unexpected scheme. Use the URI from Supabase > Connect (postgresql://...)."; exit 1 ;;
-            *) echo "::error::IVIOO_DATABASE_URL is not a URL (no ://). Paste the full URI from Supabase > Connect, not only the password."; exit 1 ;;
-          esac
-          case "$URL" in
-            *"[YOUR-PASSWORD]"*|*"[YOUR_PASSWORD]"*) echo "::error::Replace [YOUR-PASSWORD] in IVIOO_DATABASE_URL with the real database password."; exit 1 ;;
-          esac
+          # Writes the cleaned URI to a temp file (never printed); fails with a clear message.
+          cat > "$RUNNER_TEMP/normalize_db_url.py" <<'PY'
+          """Normalize a pasted Postgres URI for the i-vioo deploy. Reads the URI from env IVIOO_DATABASE_URL, prints the clean one.
+
+          Fixes what pasting from the Supabase dashboard often leaves: spaces, quotes, a leading DATABASE_URL=,
+          square brackets kept around the password ([secret]) and password characters that must be percent-encoded.
+          Never prints the input; errors name the problem only.
+          """
+          import os
+          import re
+          import sys
+          from urllib.parse import quote, unquote
+
+          raw = os.environ.get("IVIOO_DATABASE_URL", "")
+          url = raw.replace("\r", "").replace("\n", "").strip().strip("\"'").strip()
+          url = re.sub(r"^(IVIOO_)?DATABASE_URL=", "", url)
+
+          m = re.match(r"^(postgres(?:ql)?://)([^:/@]+):(.*)@([^@/]+)(/.*)?$", url)
+          if not m:
+              sys.exit("IVIOO_DATABASE_URL is not in the form postgresql://USER:PASSWORD@HOST:PORT/postgres")
+          scheme, user, password, hostport, rest = m.groups()
+          if password in ("[YOUR-PASSWORD]", "[YOUR_PASSWORD]", "YOUR-PASSWORD", ""):
+              sys.exit("Replace [YOUR-PASSWORD] in IVIOO_DATABASE_URL with the real database password.")
+          if password.startswith("[") and password.endswith("]"):
+              password = password[1:-1]  # brackets are only the dashboard's placeholder marks
+          password = quote(unquote(password), safe="")
+          print(f"{scheme}{user}:{password}@{hostport}{rest or '/postgres'}")
+          PY
+          python3 "$RUNNER_TEMP/normalize_db_url.py" > /dev/null
 
       - name: Check out my-team-hq (server/)
         uses: actions/checkout@v4
@@ -103,7 +121,7 @@ jobs:
           set -euo pipefail
           umask 077
           {
-            printf 'DATABASE_URL=%s\n' "$(printf '%s' "$IVIOO_DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]\"']+//; s/[[:space:]\"']+$//; s/^(DATABASE_URL|IVIOO_DATABASE_URL)=//")"
+            printf 'DATABASE_URL=%s\n' "$(python3 "$RUNNER_TEMP/normalize_db_url.py")"
             printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
             printf 'SUPABASE_ANON_KEY=%s\n' "$IVIOO_SUPABASE_ANON_KEY"
             # A placeholder (e.g. "test") is ignored: only real keys start with sk-ant-.
