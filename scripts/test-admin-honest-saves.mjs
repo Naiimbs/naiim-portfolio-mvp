@@ -15,6 +15,8 @@ Object.defineProperty(globalThis, 'localStorage', {
     removeItem: (key) => store.delete(key),
   },
 });
+// Supabase's client needs a WebSocket constructor, which Node 20 lacks. No test opens one.
+globalThis.WebSocket ??= class {};
 console.warn = () => {};
 
 let respond = () => ({ status: 200, body: [] });
