@@ -2258,6 +2258,16 @@ html[lang="ar"] .eyebrow,
 html[lang="ar"] .navbar-brand {
   font-family: "Cairo", "Space Grotesk", sans-serif;
 }
+/* Labels set in a Latin-only font would fall back to a system Arabic font. */
+html[lang="ar"] .navbar .nav-link,
+html[lang="ar"] .brand .brand-wordmark,
+html[lang="ar"] .case-role strong,
+html[lang="ar"] .case-process-stage strong {
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+}
+html[lang="ar"] .navbar-brand .beta-badge {
+  font-family: "Tajawal", "DM Sans", sans-serif;
+}
 /* Latin letter-spacing hurts Arabic shaping; relax it and give more line-height. */
 html[lang="ar"] body {
   letter-spacing: normal;
@@ -3838,6 +3848,15 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   line-height: 1.9;
 }
 
+
+html[dir="rtl"] .case-list li {
+  padding-right: 24px;
+  padding-left: 0;
+}
+html[dir="rtl"] .case-list li:before {
+  right: 0;
+  left: auto;
+}
 
 /* Shared CMS case-study media layouts */
 .case-gallery-block--wide .case-evidence-gallery {
