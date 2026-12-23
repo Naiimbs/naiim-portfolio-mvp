@@ -66,11 +66,9 @@ export async function getAdminContentRegistry({ contentType = null, status = nul
       return { data: [], error };
     }
 
+    // The database is the only truth here: hiding rows remembered as "deleted" by
+    // this browser would conceal entries that are still public.
     let results = data || [];
-    const deletedIds = getDeletedRegistryIds();
-    if (deletedIds.size > 0) {
-      results = results.filter((item) => !deletedIds.has(String(item.id)));
-    }
 
     if (search && search.trim()) {
       const q = search.trim().toLowerCase();
@@ -316,10 +314,8 @@ export async function deleteContentRegistryEntry(id) {
     return { error: new Error('Entry ID is required for deletion.') };
   }
 
-  // Always record locally deleted ID so deleted entries stay removed across renders
-  recordLocalDeletedId(id);
-
   if (!isSupabaseConfigured || !supabase) {
+    recordLocalDeletedId(id);
     return {
       error: null,
       source: 'local_storage',
@@ -328,14 +324,19 @@ export async function deleteContentRegistryEntry(id) {
   }
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('content_registry')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
 
     if (error) {
       console.warn('[contentRegistry] Delete error:', error);
       return { error: new Error(error.message || 'Database error occurred during deletion.') };
+    }
+    // Row-level security refuses a delete by matching no row, without an error.
+    if (!data?.length) {
+      return { error: new Error('Nothing was deleted: the entry no longer exists or your account may not delete it.') };
     }
 
     return { error: null, source: 'supabase' };

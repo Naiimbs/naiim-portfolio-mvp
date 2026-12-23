@@ -23,6 +23,7 @@ export default function AdminResources() {
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [actionError, setActionError] = useState('');
   const [isNewResourceModalOpen, setIsNewResourceModalOpen] = useState(false);
 
   const fetchResourceList = async () => {
@@ -85,7 +86,8 @@ export default function AdminResources() {
   const handleTogglePublish = async (resource) => {
     setActionLoading(resource.id);
     try {
-      await toggleResourcePublish(resource.id, resource.status);
+      const { error } = await toggleResourcePublish(resource.id, resource.status);
+      setActionError(error?.message || '');
       await fetchResourceList();
     } finally {
       setActionLoading(null);
@@ -95,7 +97,8 @@ export default function AdminResources() {
   const handleToggleFeatured = async (resource) => {
     setActionLoading(resource.id);
     try {
-      await toggleResourceFeatured(resource.id, resource.featured);
+      const { error } = await toggleResourceFeatured(resource.id, resource.featured);
+      setActionError(error?.message || '');
       await fetchResourceList();
     } finally {
       setActionLoading(null);
@@ -106,7 +109,8 @@ export default function AdminResources() {
     if (window.confirm(`Are you sure you want to delete "${resource.title}"? This cannot be undone.`)) {
       setActionLoading(resource.id);
       try {
-        await deleteResource(resource.id);
+        const { error } = await deleteResource(resource.id);
+        setActionError(error?.message || '');
         await fetchResourceList();
       } finally {
         setActionLoading(null);
@@ -128,6 +132,8 @@ export default function AdminResources() {
       <Helmet>
         <title>Resources — Admin CMS</title>
       </Helmet>
+
+      {actionError && <div className="alert alert-danger py-2 small" role="alert">{actionError}</div>}
 
       {/* Header Bar */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
