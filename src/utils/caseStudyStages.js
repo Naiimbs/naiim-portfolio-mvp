@@ -147,6 +147,7 @@ export function mergeLocalizedProcessStages(processStages, translatedStages) {
       ...stage,
       title: clean(translation.title) || stage.title || '',
       desc: clean(translation.desc) || stage.desc || '',
+      evidence: clean(translation.evidence) || stage.evidence || '',
     };
   });
 }
