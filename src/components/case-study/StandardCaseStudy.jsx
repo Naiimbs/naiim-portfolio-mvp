@@ -75,6 +75,8 @@ export default function StandardCaseStudy({ data }) {
             || {};
           return {
             ...item,
+            // Diagrams with text inside can have one image per language.
+            image: safeCaseStudyUrl(localized.localizedImage) || item.image,
             imageAlt: localized.imageAlt || item.imageAlt,
             caption: localized.caption || item.caption,
           };
