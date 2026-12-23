@@ -6,14 +6,18 @@ export default function AdminMarketingSupporters() {
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const fetchDonations = async () => {
     setLoading(true);
+    setErrorMessage('');
     try {
       const res = await getDonations({ search });
       setDonations(res.data || []);
     } catch (err) {
       console.error('[AdminMarketingSupporters] Fetch error:', err);
+      setDonations([]);
+      setErrorMessage('Unable to load supporters. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -28,6 +32,8 @@ export default function AdminMarketingSupporters() {
       <Helmet>
         <title>Supporters &amp; Ba9chich — Admin CMS</title>
       </Helmet>
+
+      {errorMessage && <div className="alert alert-danger py-2 small" role="alert">{errorMessage}</div>}
 
       {/* Header */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">

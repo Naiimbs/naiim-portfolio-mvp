@@ -14,11 +14,15 @@ on:
       - 'src/services/caseStudySchema.js'
       - 'src/services/caseStudyEditorModel.js'
       - 'src/services/contentRegistry.js'
+      - 'src/services/contentOperations.js'
+      - 'src/services/marketing.js'
+      - 'src/services/resources.js'
       - 'src/utils/caseStudyContent.js'
       - 'src/utils/registryHealth.js'
       - 'scripts/test-native-case-study-cms-bindings.mjs'
       - 'scripts/test-custom-case-study-content.mjs'
       - 'scripts/test-unified-case-study-foundation.mjs'
+      - 'scripts/test-admin-honest-saves.mjs'
       - 'scripts/test-4i-workflow.mjs'
       - 'scripts/test-project-card-fallbacks.mjs'
       - 'scripts/test-scroll-accessibility.mjs'
@@ -64,6 +68,9 @@ jobs:
 
       - name: Test unified case-study schema
         run: npm run test:unified-case-study
+
+      - name: Test that the admin reports only confirmed saves
+        run: npm run test:admin-honest-saves
 
       - name: Run regression suite
         run: npm run test:regressions

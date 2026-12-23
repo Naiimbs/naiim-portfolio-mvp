@@ -864,19 +864,22 @@ export async function transitionContentStatus(id, newStatus, currentItem = null)
 export async function getContentInventory({ search = '', type = 'all', status = 'all' } = {}) {
   const regRes = await getAdminContentRegistry();
   let items = regRes.data || [];
-  const deletedIds = getDeletedRegistryIds();
 
-  // Merge in local fallback items if not present in registry and not deleted
-  const existingSlugs = new Set(items.map((i) => i.slug));
-  localEditorialStore.forEach((fallback) => {
-    if (!existingSlugs.has(fallback.slug) && !deletedIds.has(String(fallback.id))) {
-      items.push(fallback);
-      existingSlugs.add(fallback.slug);
-    }
-  });
+  if (isSupabaseConfigured && regRes.error) {
+    return { data: [], error: regRes.error };
+  }
 
-  // Ensure deleted items are completely excluded
-  if (deletedIds.size > 0) {
+  // Bundled demo articles are for offline development only. With a database they
+  // would appear in the admin as real content nobody can open on the site.
+  if (!isSupabaseConfigured) {
+    const deletedIds = getDeletedRegistryIds();
+    const existingSlugs = new Set(items.map((i) => i.slug));
+    localEditorialStore.forEach((fallback) => {
+      if (!existingSlugs.has(fallback.slug) && !deletedIds.has(String(fallback.id))) {
+        items.push(fallback);
+        existingSlugs.add(fallback.slug);
+      }
+    });
     items = items.filter((item) => !deletedIds.has(String(item.id)));
   }
 

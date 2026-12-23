@@ -29,6 +29,9 @@ export default function AdminContent() {
       getContentMetrics(),
     ]);
     setItems(invRes.data || []);
+    if (invRes.error) {
+      setFeedback({ type: 'danger', message: invRes.error.message || 'Unable to load content.' });
+    }
     setMetrics(metricsData);
     setLoading(false);
   };

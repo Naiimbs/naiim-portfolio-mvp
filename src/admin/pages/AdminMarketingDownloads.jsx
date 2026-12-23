@@ -6,6 +6,7 @@ export default function AdminMarketingDownloads() {
   const [downloads, setDownloads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -13,6 +14,7 @@ export default function AdminMarketingDownloads() {
 
   const fetchDownloads = async () => {
     setLoading(true);
+    setErrorMessage('');
     try {
       const res = await getResourceDownloads({
         search,
@@ -24,6 +26,9 @@ export default function AdminMarketingDownloads() {
       setTotalCount(res.total || 0);
     } catch (err) {
       console.error('[AdminMarketingDownloads] Fetch error:', err);
+      setDownloads([]);
+      setTotalCount(0);
+      setErrorMessage('Unable to load downloads. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -56,6 +61,8 @@ export default function AdminMarketingDownloads() {
       <Helmet>
         <title>Resource Downloads — Admin CMS</title>
       </Helmet>
+
+      {errorMessage && <div className="alert alert-danger py-2 small" role="alert">{errorMessage}</div>}
 
       {/* Header */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">

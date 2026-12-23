@@ -423,6 +423,7 @@ export async function captureCvDownload({ email, marketingConsent = false, asset
  * Fetch Marketing Leads (Admin)
  */
 export async function getMarketingLeads({ search = '', consent = 'all', status = 'all', priority = 'all', source = 'all', formType = 'all', page = 1, pageSize = 20 } = {}) {
+  // Demo rows are for offline development only: a failed query must surface as an error.
   let leads = getLocalLeads();
   let totalCount = leads.length;
 
@@ -467,8 +468,10 @@ export async function getMarketingLeads({ search = '', consent = 'all', status =
           pageSize,
         };
       }
+      throw new Error(error?.message || 'Unable to load leads.');
     } catch (err) {
-      console.warn('[marketing] Supabase getLeads error, using local fallback:', err);
+      console.warn('[marketing] Supabase getLeads error:', err);
+      throw err;
     }
   }
 
@@ -580,8 +583,10 @@ export async function getResourceDownloads({ search = '', resourceType = 'all', 
           pageSize,
         };
       }
+      throw new Error(error?.message || 'Unable to load downloads.');
     } catch (err) {
       console.warn('[marketing] Supabase getDownloads error:', err);
+      throw err;
     }
   }
 
@@ -628,11 +633,11 @@ export async function getDonations({ search = '', provider = 'all' } = {}) {
       }
 
       const { data, error } = await query;
-      if (!error && Array.isArray(data) && data.length > 0) {
-        donations = data;
-      }
+      if (error) throw new Error(error.message || 'Unable to load supporters.');
+      donations = data || [];
     } catch (err) {
       console.warn('[marketing] Supabase getDonations error:', err);
+      throw err;
     }
   }
 

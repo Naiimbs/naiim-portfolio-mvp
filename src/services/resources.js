@@ -501,29 +501,32 @@ export async function createResource(payload) {
     last_updated: new Date().toISOString().split('T')[0],
   };
 
-  list.push(resource);
-  saveLocalResources(list);
-
-  // Sync with Content Registry in Supabase
+  // The database assigns the real ID, so it must be written first: a resource
+  // saved only in this browser would look published while visitors never see it.
   if (isSupabaseConfigured && supabase) {
-    try {
-      await createContentRegistryEntry({
-        id: newId,
-        title: resource.title,
-        slug: resource.slug,
-        content_type: 'resource',
-        status: resource.status,
-        visibility: resource.visibility,
-        featured: resource.featured,
-        sort_order: resource.sort_order,
-        public_route: `/resources/${resource.slug}`,
-        metadata: { ...resource },
-      });
-    } catch (err) {
-      console.warn('[resources] Registry sync failed:', err);
+    const { data: entry, error } = await createContentRegistryEntry({
+      title: resource.title || 'Untitled',
+      slug: resource.slug,
+      content_type: 'resource',
+      status: resource.status,
+      visibility: resource.visibility,
+      featured: resource.featured,
+      sort_order: resource.sort_order,
+      public_route: `/resources/${resource.slug}`,
+      metadata: { ...resource },
+    });
+    if (error || !entry?.id) {
+      console.warn('[resources] Registry create failed:', error);
+      const message = error?.code === '23505'
+        ? 'This slug is already used by another entry. Choose a different slug.'
+        : 'Resource could not be saved to the database. Nothing was published.';
+      return { data: null, error: new Error(message) };
     }
+    return { data: { ...resource, id: entry.id }, error: null };
   }
 
+  list.push(resource);
+  saveLocalResources(list);
   return { data: resource, error: null };
 }
 
@@ -653,18 +656,12 @@ export async function updateResource(id, payload) {
  * Delete a Resource.
  */
 export async function deleteResource(id) {
-  let list = getLocalResources();
-  list = list.filter((r) => r.id !== id);
-  saveLocalResources(list);
-
   if (isSupabaseConfigured && supabase) {
-    try {
-      await deleteContentRegistryEntry(id);
-    } catch (err) {
-      console.warn('[resources] Registry delete failed:', err);
-    }
+    const { error } = await deleteContentRegistryEntry(id);
+    if (error) return { error };
   }
 
+  saveLocalResources(getLocalResources().filter((r) => r.id !== id));
   return { error: null };
 }
 
