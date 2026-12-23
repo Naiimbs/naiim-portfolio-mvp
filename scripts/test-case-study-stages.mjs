@@ -68,3 +68,14 @@ assert.equal(safeCaseStudyUrl('javascript:alert(1)'), '');
 assert.equal(safeCaseStudyUrl('//example.test/a'), '');
 
 console.log('Case-study stage tests passed: optional stages, EN/FR/AR, stable-ID reorder, visibility, and safe URLs.');
+
+const [localizedEvidence] = mergeLocalizedProcessStages(
+  [{ id: 's1', title: 'Title', desc: 'Text', evidence: 'English proof' }],
+  [{ id: 's1', title: 'Titre', desc: 'Texte', evidence: 'Preuve en français' }],
+);
+assert.equal(localizedEvidence.evidence, 'Preuve en français', 'the stage evidence line is localized');
+const [fallbackEvidence] = mergeLocalizedProcessStages(
+  [{ id: 's1', title: 'Title', evidence: 'English proof' }],
+  [{ id: 's1', title: 'Titre' }],
+);
+assert.equal(fallbackEvidence.evidence, 'English proof', 'evidence falls back to English when not translated');
