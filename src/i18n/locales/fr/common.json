@@ -153,6 +153,9 @@
     "starAria": "Noter {{n}} sur 5"
   },
   "blog": {
+    "loadErrorTitle": "Le blog n’a pas pu se charger",
+    "loadErrorBody": "Le problème vient de notre côté et les articles sont toujours là. Réessayez dans un instant.",
+    "retry": "Réessayer",
     "notFoundTitle": "Article introuvable",
     "notFoundBody": "L’article demandé « {{slug}} » n’existe pas ou n’a pas encore été publié.",
     "backToCatalog": "Retour au catalogue du blog",

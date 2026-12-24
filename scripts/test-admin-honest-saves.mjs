@@ -79,5 +79,15 @@ await assert.rejects(marketing.getMarketingLeads(), 'A failed query must not sho
 await assert.rejects(marketing.getResourceDownloads());
 assert.ok((await operations.getContentInventory()).error);
 
+// Public blog: sample articles never stand in for an outage or an empty blog.
+const down = await operations.getPublishedBlogPosts();
+assert.ok(down.error, 'An outage must reach the blog page');
+assert.deepEqual(down.data, []);
+assert.ok((await operations.getBlogPostBySlug('any-article')).error, 'An outage is not a missing article');
+respond = () => ({ body: [] });
+const empty = await operations.getPublishedBlogPosts();
+assert.equal(empty.error, null);
+assert.deepEqual(empty.data, [], 'An empty blog stays empty');
+
 await vite.close();
 console.log('Admin honest-saves checks passed');

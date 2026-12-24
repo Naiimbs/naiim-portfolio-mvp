@@ -153,6 +153,9 @@
     "starAria": "Rate {{n}} out of 5"
   },
   "blog": {
+    "loadErrorTitle": "The blog could not be loaded",
+    "loadErrorBody": "The problem is on our side and the articles are still here. Please try again in a moment.",
+    "retry": "Try again",
     "notFoundTitle": "Article Not Found",
     "notFoundBody": "The requested article “{{slug}}” either does not exist or has not been published yet.",
     "backToCatalog": "Back to Blog Catalog",
