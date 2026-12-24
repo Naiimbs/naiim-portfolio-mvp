@@ -13,7 +13,7 @@ export default function AgentDemoResult({
         <div className="spinner-grow text-success mb-3" role="status">
           <span className="visually-hidden">{t('agents.demo.thinking')}</span>
         </div>
-        <h4 className="fs-5 fw-bold mb-1" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+        <h4 className="fs-5 fw-bold mb-1" style={{ fontFamily: 'IBM Plex Sans, IBM Plex Sans Arabic, sans-serif' }}>
           {t('agents.demo.processing')}
         </h4>
         <p className="text-muted small mb-0">
@@ -30,7 +30,7 @@ export default function AgentDemoResult({
       <div className="agent-result-header d-flex justify-content-between align-items-center">
         <div className="d-flex align-items-center gap-2">
           <span className="result-dot">●</span>
-          <strong className="fs-6" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+          <strong className="fs-6" style={{ fontFamily: 'IBM Plex Sans, IBM Plex Sans Arabic, sans-serif' }}>
             {t('agents.demo.response')}
           </strong>
           {result.durationMs && (

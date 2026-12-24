@@ -26,8 +26,8 @@
   max-width: 12ch;
   margin: 0 0 1.8rem;
   color: var(--ink, #10242a);
-  font: 600 clamp(3.1rem, 7.2vw, 7.25rem)/0.98 "Space Grotesk", "DM Sans", sans-serif;
-  letter-spacing: -0.065em;
+  font: 600 clamp(3.1rem, 7.2vw, 7.25rem)/0.98 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .services-hero .cms-text-content h1 em {
@@ -101,13 +101,13 @@
 .services-page-content .cms-section-heading,
 .services-page-content .cms-text-content h2 {
   color: var(--ink, #10242a);
-  font: 600 clamp(1.8rem, 3.5vw, 3.1rem)/1.08 "Space Grotesk", "DM Sans", sans-serif;
-  letter-spacing: -0.045em;
+  font: 600 clamp(1.8rem, 3.5vw, 3.1rem)/1.08 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .services-page-content .cms-text-content h3 {
   color: var(--ink, #10242a);
-  font: 600 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 "Space Grotesk", "DM Sans", sans-serif;
+  font: 600 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   letter-spacing: -0.025em;
 }
 .services-page-content .cms-text-content p,
@@ -248,8 +248,8 @@
 .services-rate .cms-text-content h3 {
   margin: 0;
   color: var(--green, #087f66);
-  font: 600 clamp(2.6rem, 6vw, 5.1rem)/1 "Space Grotesk", "DM Sans", sans-serif;
-  letter-spacing: -0.06em;
+  font: 600 clamp(2.6rem, 6vw, 5.1rem)/1 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 .services-rate .cms-text-content h3 + p {
@@ -329,7 +329,7 @@
   }
   .services-hero .cms-text-content h1 {
     font-size: clamp(2.7rem, 13vw, 4.35rem);
-    letter-spacing: -0.055em;
+    letter-spacing: -0.025em;
   }
   .services-hero .cms-text-content p:last-of-type {
     align-items: stretch;

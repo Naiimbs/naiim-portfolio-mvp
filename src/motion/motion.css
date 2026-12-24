@@ -17,8 +17,8 @@
   --motion-yellow: #eab52e;
   --motion-yellow-glow: rgba(234, 181, 46, 0.45);
   --motion-yellow-soft: rgba(234, 181, 46, 0.15);
-  --motion-font-heading: 'Space Grotesk', -apple-system, sans-serif;
-  --motion-font-body: 'DM Sans', -apple-system, sans-serif;
+  --motion-font-heading: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, sans-serif;
+  --motion-font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, sans-serif;
   --motion-font-mono: 'SF Mono', Menlo, Monaco, Consolas, monospace;
 }
 

@@ -13,11 +13,11 @@ export default function MetricsBlock({ content = {} }) {
             <div className="p-4 rounded-4 border bg-white h-100 shadow-sm">
               <div
                 className="fs-1 fw-bold text-success mb-1"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                style={{ fontFamily: 'IBM Plex Sans, IBM Plex Sans Arabic, sans-serif' }}
               >
                 {m.value}
               </div>
-              <div className="fw-bold fs-6 mb-2" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              <div className="fw-bold fs-6 mb-2" style={{ fontFamily: 'IBM Plex Sans, IBM Plex Sans Arabic, sans-serif' }}>
                 {m.label}
               </div>
               {m.description && <p className="text-muted small mb-0">{m.description}</p>}

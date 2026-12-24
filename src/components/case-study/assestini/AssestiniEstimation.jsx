@@ -30,7 +30,7 @@ export default function AssestiniEstimation({ content = {} }) {
           {/* Input */}
           <div className="ai-seq-card">
             <div className="ai-seq-label">INPUT</div>
-            <strong style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: '1rem', display: 'block', marginBottom: '8px' }}>
+            <strong style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif", fontSize: '1rem', display: 'block', marginBottom: '8px' }}>
               Project Information
             </strong>
             <p className="small text-muted mb-3">Text description, PDF document, or project URL.</p>
@@ -62,7 +62,7 @@ export default function AssestiniEstimation({ content = {} }) {
             <div className="ai-seq-label">AI PROCESSING · GEMINI</div>
             <strong
               style={{
-                fontFamily: "'Space Grotesk',sans-serif",
+                fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif",
                 fontSize: '1rem',
                 display: 'block',
                 color: '#fff',
@@ -100,7 +100,7 @@ export default function AssestiniEstimation({ content = {} }) {
           {/* Output */}
           <div className="ai-seq-card">
             <div className="ai-seq-label">STRUCTURED OUTPUT</div>
-            <strong style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: '1rem', display: 'block', marginBottom: '8px' }}>
+            <strong style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif", fontSize: '1rem', display: 'block', marginBottom: '8px' }}>
               Executable Plan
             </strong>
             <p className="small text-muted mb-3">Ready to become a quotation, then a project.</p>
@@ -120,7 +120,7 @@ export default function AssestiniEstimation({ content = {} }) {
             <div className="p-4 rounded-3 border bg-light d-flex flex-wrap align-items-center gap-3">
               <i className="bi bi-lightbulb fs-4 text-dark"></i>
               <div>
-                <strong className="d-block" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>
+                <strong className="d-block" style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" }}>
                   Product principle: estimation is not a feature. It is the entry point.
                 </strong>
                 <span className="small text-muted">

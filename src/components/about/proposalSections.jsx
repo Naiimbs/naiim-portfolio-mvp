@@ -30,7 +30,7 @@ export function AboutHeroSection({ config = {} }) {
               {headline.split('.').filter(Boolean).map((part, i) => (
                 <React.Fragment key={i}>
                   {i === 2 ? (
-                    <em className="font-serif text-primary" style={{ fontStyle: 'italic' }}>
+                    <em className="font-serif text-primary" style={{ fontStyle: 'normal' }}>
                       {part.trim()}.
                     </em>
                   ) : (

@@ -49,10 +49,10 @@ export default function AssestiniWorkflow({ content = {} }) {
               return (
                 <g key={step.num || index} transform={`translate(${x}, 44)`}>
                   <rect width={width} height="112" rx="12" fill={dark ? '#111418' : final ? '#e7f3ef' : '#ffffff'} stroke={dark ? '#111418' : final ? '#b5d9cf' : '#dfe5e1'} strokeWidth="1.25" />
-                  <text x={center} y="30" textAnchor="middle" fontFamily="'Space Grotesk',sans-serif" fontSize="10" fontWeight="700" fill={dark ? '#5dd4b1' : final ? '#065b49' : '#087f66'} letterSpacing="0.1em">{step.num || String(index + 1).padStart(2, '0')}</text>
-                  <text x={center} y="52" textAnchor="middle" fontFamily="'Space Grotesk',sans-serif" fontSize="14" fontWeight="700" fill={dark ? '#ffffff' : final ? '#0a3d2e' : '#111418'}>{step.title || ''}</text>
-                  <text x={center} y="71" textAnchor="middle" fontFamily="'DM Sans',sans-serif" fontSize="10.5" fill={dark ? '#8fa6ac' : '#718187'}>{step.subtitle || ''}</text>
-                  <text x={center} y="87" textAnchor="middle" fontFamily="'DM Sans',sans-serif" fontSize="10" fill={dark ? '#6b8490' : final ? '#087f66' : '#99a7a2'}>{step.detail || ''}</text>
+                  <text x={center} y="30" textAnchor="middle" fontFamily="'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" fontSize="10" fontWeight="700" fill={dark ? '#5dd4b1' : final ? '#065b49' : '#087f66'} letterSpacing="0.1em">{step.num || String(index + 1).padStart(2, '0')}</text>
+                  <text x={center} y="52" textAnchor="middle" fontFamily="'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" fontSize="14" fontWeight="700" fill={dark ? '#ffffff' : final ? '#0a3d2e' : '#111418'}>{step.title || ''}</text>
+                  <text x={center} y="71" textAnchor="middle" fontFamily="'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" fontSize="10.5" fill={dark ? '#8fa6ac' : '#718187'}>{step.subtitle || ''}</text>
+                  <text x={center} y="87" textAnchor="middle" fontFamily="'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" fontSize="10" fill={dark ? '#6b8490' : final ? '#087f66' : '#99a7a2'}>{step.detail || ''}</text>
                 </g>
               );
             })}

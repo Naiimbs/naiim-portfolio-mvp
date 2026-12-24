@@ -12,13 +12,13 @@
   --color-accent: #eab52e;
 
   /* Typography */
-  --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Text */
   --color-text-primary: #10242a;
   --color-text-secondary: #42545a;
-  --color-text-muted: #718187;
+  --color-text-muted: #5a6b70;
   --color-text-inverse: #ffffff;
 
   /* Surface */

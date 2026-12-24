@@ -51,28 +51,28 @@ export default function AssestiniCommercial({ content = {} }) {
         {/* Visual relationship callout */}
         <div className="mt-4 p-4 rounded-4 border bg-white d-flex flex-wrap align-items-center justify-content-center gap-3 text-center">
           <div>
-            <div className="fw-bold" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>
+            <div className="fw-bold" style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" }}>
               Quote
             </div>
             <div className="small text-muted">Commercial proposal</div>
           </div>
           <i className="bi bi-arrow-right text-success fs-5"></i>
           <div>
-            <div className="fw-bold" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>
+            <div className="fw-bold" style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" }}>
               Agreement
             </div>
             <div className="small text-muted">Accepted snapshot</div>
           </div>
           <i className="bi bi-arrow-right text-success fs-5"></i>
           <div>
-            <div className="fw-bold" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>
+            <div className="fw-bold" style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" }}>
               Project
             </div>
             <div className="small text-muted">Auto-generated</div>
           </div>
           <i className="bi bi-arrow-right text-success fs-5"></i>
           <div>
-            <div className="fw-bold" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>
+            <div className="fw-bold" style={{ fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif" }}>
               Delivery
             </div>
             <div className="small text-muted">Monitored vs. agreed scope</div>

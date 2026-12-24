@@ -77,8 +77,6 @@ export default function HeroSection({ config = {}, homepage = false }) {
   const proofItems = Array.isArray(config?.proofItems)
     ? config.proofItems
     : (Array.isArray(localizedProofItems) ? localizedProofItems : HERO_DEFAULTS.proofItems);
-  const visualLabelLine1 = config?.visualLabelLine1 || t('hero.visualLabelLine1', HERO_DEFAULTS.visualLabelLine1);
-  const visualLabelLine2 = config?.visualLabelLine2 || t('hero.visualLabelLine2', HERO_DEFAULTS.visualLabelLine2);
   const chipDesignSystems = config?.chipDesignSystems || t('hero.chipDesignSystems', HERO_DEFAULTS.chipDesignSystems);
   const chipAiWorkflows = config?.chipAiWorkflows || t('hero.chipAiWorkflows', HERO_DEFAULTS.chipAiWorkflows);
   const chipDesignBuild = config?.chipDesignBuild || t('hero.chipDesignBuild', HERO_DEFAULTS.chipDesignBuild);
@@ -96,8 +94,6 @@ export default function HeroSection({ config = {}, homepage = false }) {
       dir={i18n.language?.slice(0, 2) === 'ar' ? 'rtl' : 'ltr'}
       aria-labelledby="hero-title"
     >
-      <div className="hero-redesign__ambient" data-scroll-parallax-layer="0.28" aria-hidden="true" />
-      <div className="hero-redesign__grid" data-scroll-parallax-layer="0.18" aria-hidden="true" />
       <div className="hero-redesign__wrap">
         <div className="hero-redesign__copy">
           {homepage && availabilityLabel && (
@@ -107,7 +103,7 @@ export default function HeroSection({ config = {}, homepage = false }) {
             </div>
           )}
 
-          {eyebrow && <p className="hero-redesign__eyebrow" data-scroll-reveal style={{ '--scroll-reveal-delay': '80ms' }}>{eyebrow}</p>}
+          {eyebrow && !homepage && <p className="hero-redesign__eyebrow" data-scroll-reveal style={{ '--scroll-reveal-delay': '80ms' }}>{eyebrow}</p>}
 
           <h1 id="hero-title" className="hero-redesign__title" data-scroll-reveal style={{ '--scroll-reveal-delay': '150ms' }}>
             {titleLines.map((line, i) => (
@@ -225,14 +221,9 @@ export default function HeroSection({ config = {}, homepage = false }) {
               <div className="hero-redesign__motion"><MotionHero /></div>
             ) : (
               <div className="hero-redesign__visual" aria-label="Portrait of Naïm Bsili">
-                <div className="hero-redesign__orbit hero-redesign__orbit--outer" data-scroll-parallax-layer="0.7" aria-hidden="true" />
-                <div className="hero-redesign__orbit hero-redesign__orbit--inner" data-scroll-parallax-layer="0.42" aria-hidden="true" />
-                <div className="hero-redesign__portrait-frame" data-scroll-parallax-layer="0.24">
+                <div className="hero-redesign__portrait-frame">
+                  <span className="hero-redesign__slant" aria-hidden="true" />
                   <img src={heroCutout} alt="Naïm Bsili" className="hero-redesign__portrait" />
-                  <span className="hero-redesign__visual-label">
-                    {visualLabelLine1}<br />
-                    {visualLabelLine2}
-                  </span>
                 </div>
                 <div className="hero-redesign__chip hero-redesign__chip--one">
                   <span aria-hidden="true" /> {chipDesignSystems}

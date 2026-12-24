@@ -1,6 +1,14 @@
 import { THEME_DEFAULTS } from './themeDefaults.js';
 import { THEME_TOKEN_NAMES } from './tokens.js';
 
+// Themes saved before the shared visual language still hold the previous defaults.
+// Those values follow the new defaults; anything an admin chose on purpose is kept.
+const LEGACY_DEFAULTS = {
+  textMuted: '#718187',
+  fontHeading: '"Space Grotesk"',
+  fontBody: '"DM Sans"',
+};
+
 /**
  * Validates a CSS color string.
  * Supports #hex, rgb(), rgba(), hsl(), hsla().
@@ -91,7 +99,8 @@ export function validateAndNormalizeTheme(inputTheme = {}) {
 
   for (const [key, defaultVal] of Object.entries(THEME_DEFAULTS.colors)) {
     if (inputColors[key] && isValidCssColor(inputColors[key])) {
-      validColors[key] = inputColors[key].trim();
+      const saved = inputColors[key].trim();
+      validColors[key] = saved.toLowerCase() === LEGACY_DEFAULTS[key] ? defaultVal : saved;
     } else {
       validColors[key] = defaultVal;
     }
@@ -101,9 +110,11 @@ export function validateAndNormalizeTheme(inputTheme = {}) {
   const inputTypography = inputTheme.typography || {};
   merged.typography = {
     fontHeading: typeof inputTypography.fontHeading === 'string' && inputTypography.fontHeading.trim()
+      && !inputTypography.fontHeading.trim().startsWith(LEGACY_DEFAULTS.fontHeading)
       ? inputTypography.fontHeading.trim()
       : THEME_DEFAULTS.typography.fontHeading,
     fontBody: typeof inputTypography.fontBody === 'string' && inputTypography.fontBody.trim()
+      && !inputTypography.fontBody.trim().startsWith(LEGACY_DEFAULTS.fontBody)
       ? inputTypography.fontBody.trim()
       : THEME_DEFAULTS.typography.fontBody,
     baseFontSize: isValidCssDimension(inputTypography.baseFontSize)

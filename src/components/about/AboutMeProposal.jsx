@@ -185,7 +185,7 @@ export default function AboutMeProposal({ pageData = null }) {
               <h1 className="display-4 fw-bold font-heading mb-4 text-dark" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
                 I DESIGN.<br />
                 I BUILD.<br />
-                <em className="font-serif text-primary" style={{ fontStyle: 'italic' }}>I EXPERIMENT.</em>
+                <em className="font-serif text-primary" style={{ fontStyle: 'normal' }}>I EXPERIMENT.</em>
               </h1>
               <p className="lead text-secondary mb-4" style={{ maxWidth: '580px', fontSize: '1.2rem', lineHeight: 1.6 }}>
                 {heroLead}
