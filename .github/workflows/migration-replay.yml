@@ -1,0 +1,25 @@
+name: Migration replay on a clean database
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/migration-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start a local database and apply every migration
+        run: supabase db start
+      - name: Stop the local database
+        if: always()
+        run: supabase stop --no-backup
