@@ -7,6 +7,7 @@ import {
   mergeLearningExperienceMetadata,
   normalizeLearningExperienceMetadata,
 } from '../../../utils/learningExperience';
+import useUnsavedChanges from '../../hooks/useUnsavedChanges';
 
 const LANGUAGE_LABELS = { en: 'English', fr: 'Français', ar: 'العربية' };
 
@@ -17,6 +18,7 @@ export default function LearningExperienceOverviewEditor({ page, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  useUnsavedChanges(dirty);
 
   useEffect(() => {
     setForm(normalizeLearningExperienceMetadata(registryEntry?.metadata?.[LEARNING_EXPERIENCE_METADATA_KEY]));

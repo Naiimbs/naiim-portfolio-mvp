@@ -6,6 +6,8 @@ import {
   deleteNavigationItem,
   seedDefaultNavigation,
 } from '../../services/siteCms';
+import { confirmLeave } from '../../lib/leaveGuard';
+import useUnsavedChanges, { useFormDirty } from '../hooks/useUnsavedChanges';
 
 export default function AdminNavigation() {
   const [items, setItems] = useState([]);
@@ -22,6 +24,13 @@ export default function AdminNavigation() {
   const [sortOrder, setSortOrder] = useState(0);
   const [openInNewTab, setOpenInNewTab] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [isDirty] = useFormDirty({ label, href, location, sortOrder, openInNewTab }, showModal);
+  useUnsavedChanges(isDirty);
+
+  const closeModal = () => {
+    if (confirmLeave()) setShowModal(false);
+  };
 
   useEffect(() => {
     loadItems();
@@ -35,6 +44,7 @@ export default function AdminNavigation() {
   }
 
   const handleOpenAddModal = () => {
+    setFormError('');
     setEditingItem(null);
     setLabel('');
     setHref('');
@@ -46,6 +56,7 @@ export default function AdminNavigation() {
   };
 
   const handleOpenEditModal = (item) => {
+    setFormError('');
     setEditingItem(item);
     setLabel(item.label || '');
     setHref(item.href || '');
@@ -60,6 +71,7 @@ export default function AdminNavigation() {
     if (!label.trim()) return;
     setSubmitting(true);
     setFeedback(null);
+    setFormError('');
 
     const payload = {
       label: label.trim(),
@@ -76,14 +88,15 @@ export default function AdminNavigation() {
       res = await createNavigationItem(payload);
     }
 
+    setSubmitting(false);
     if (res.error) {
-      setFeedback({ type: 'danger', message: res.error.message || 'Failed to save navigation item.' });
-    } else {
-      setFeedback({ type: 'success', message: `Navigation item "${payload.label}" saved.` });
-      setTimeout(() => setFeedback(null), 3500);
+      // Keep the form open, with what was typed.
+      setFormError(res.error.message || 'Failed to save navigation item.');
+      return;
     }
 
-    setSubmitting(false);
+    setFeedback({ type: 'success', message: `Navigation item "${payload.label}" saved.` });
+    setTimeout(() => setFeedback(null), 3500);
     setShowModal(false);
     loadItems();
   };
@@ -329,10 +342,11 @@ export default function AdminNavigation() {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header border-0 pb-0">
                 <h5 className="modal-title fw-bold">{editingItem ? 'Edit Navigation Item' : 'Add Navigation Item'}</h5>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
+                <button type="button" className="btn-close" aria-label="Close" onClick={closeModal}></button>
               </div>
               <form onSubmit={handleSubmit}>
                 <div className="modal-body py-4">
+                  {formError && <div className="alert alert-danger small" role="alert">{formError}</div>}
                   <div className="mb-3">
                     <label className="form-label fw-semibold">Label</label>
                     <input
@@ -390,7 +404,7 @@ export default function AdminNavigation() {
                   </div>
                 </div>
                 <div className="modal-footer border-0 pt-0">
-                  <button type="button" className="btn btn-outline-secondary rounded-pill px-4" onClick={() => setShowModal(false)}>
+                  <button type="button" className="btn btn-outline-secondary rounded-pill px-4" onClick={closeModal}>
                     Cancel
                   </button>
                   <button type="submit" className="btn btn-primary rounded-pill px-4" disabled={submitting}>

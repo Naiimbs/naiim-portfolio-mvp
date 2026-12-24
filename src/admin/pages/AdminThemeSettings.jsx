@@ -11,6 +11,7 @@ import {
   applyThemeToDom,
 } from '../../ui/theme/themeResolver';
 import { getThemeSettings, updateThemeSettings } from '../../services/siteCms';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 export default function AdminThemeSettings() {
   const [theme, setTheme] = useState(THEME_DEFAULTS);
@@ -20,6 +21,7 @@ export default function AdminThemeSettings() {
   const [isDirty, setIsDirty] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
+  useUnsavedChanges(isDirty);
 
   useEffect(() => {
     async function load() {

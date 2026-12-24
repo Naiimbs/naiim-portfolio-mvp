@@ -24,6 +24,7 @@ import MediaUploadField from '../components/cms/MediaUploadField';
 import SectionPropertyEditor from '../components/cms/editors/SectionPropertyEditor';
 import { normalizeSectionConfig, PAGE_SECTION_TYPES } from '../../components/cms/sectionSchemas';
 import { getLayoutPresetById } from '../../components/cms/layoutSystem';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 export default function AdminBlogEditor() {
   const { id } = useParams();
@@ -403,17 +404,7 @@ export default function AdminBlogEditor() {
     }
   };
 
-  // Warn before leaving the tab with unsaved changes.
-  useEffect(() => {
-    const handler = (e) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   // Autosave existing articles ~15s after edits settle. Content only — pending
   // status changes are left for an explicit Save so the workflow stays clear.

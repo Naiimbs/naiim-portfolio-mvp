@@ -6,6 +6,7 @@ import {
   saveAdminMCPConnection,
 } from '../../services/agentRuntime';
 import OAuthCredentialsImporter from '../components/mcp/OAuthCredentialsImporter';
+import useUnsavedChanges, { useFormDirty } from '../hooks/useUnsavedChanges';
 
 export default function AdminMCPConnectionEditor() {
   const { id } = useParams();
@@ -47,6 +48,9 @@ export default function AdminMCPConnectionEditor() {
       redirect_uri: '',
     },
   });
+
+  const [isDirty, markSaved] = useFormDirty({ formData, newToken, newClientSecret }, !loading);
+  useUnsavedChanges(isDirty);
 
   const redirectUri = typeof window !== 'undefined'
     ? `${window.location.origin}/api/oauth/callback`
@@ -235,6 +239,8 @@ export default function AdminMCPConnectionEditor() {
       setError(res.error.message || 'Failed to save MCP connection');
       setSaveStatus('error');
     } else {
+      // Secrets count as saved only once they are sent and their inputs cleared.
+      markSaved({ formData, newToken: '', newClientSecret: '' });
       // Persist credentials server-side
       try {
         const credsBody = {

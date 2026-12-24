@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getAdminProjectById, updateProject } from '../../services/projects';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { confirmLeave } from '../../lib/leaveGuard';
+import useUnsavedChanges, { useFormDirty } from '../hooks/useUnsavedChanges';
 
 export default function AdminProjectEditor() {
   const { id } = useParams();
@@ -30,6 +32,8 @@ export default function AdminProjectEditor() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [successMsg, setSuccessMsg] = useState('');
+  const [isDirty, markSaved] = useFormDirty({ formData, translations }, !loading);
+  useUnsavedChanges(isDirty);
 
   useEffect(() => {
     async function loadProject() {
@@ -119,6 +123,7 @@ export default function AdminProjectEditor() {
     if (res.error) {
       setError(res.error.message || 'Failed to save project');
     } else {
+      markSaved({ formData, translations });
       setSuccessMsg('Project saved successfully!');
     }
     setSaving(false);
@@ -156,7 +161,7 @@ export default function AdminProjectEditor() {
           <button
             type="button"
             className="admin-btn admin-btn-secondary"
-            onClick={() => navigate('/admin/projects')}
+            onClick={() => confirmLeave() && navigate('/admin/projects')}
           >
             Cancel
           </button>
