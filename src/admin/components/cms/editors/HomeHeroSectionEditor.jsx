@@ -93,16 +93,6 @@ export default function HomeHeroSectionEditor({ config = {}, onChange }) {
         </div>
       </div>
 
-      <div className="mb-3">
-        <label className="form-label small fw-semibold">Eyebrow</label>
-        <input
-          type="text"
-          className="form-control form-control-sm rounded-3"
-          value={config.eyebrow || ''}
-          placeholder="SENIOR UX/UI DESIGNER · AI PRODUCT BUILDER"
-          onChange={(e) => set({ eyebrow: e.target.value })}
-        />
-      </div>
 
       <div className="mb-3">
         <label className="form-label small fw-semibold">Title lines <span className="text-muted">(one per line)</span></label>
@@ -214,8 +204,6 @@ export default function HomeHeroSectionEditor({ config = {}, onChange }) {
 
       <div className="mb-3 p-2 border rounded-3 bg-white">
         <span className="small text-uppercase fw-bold text-muted d-block mb-2">Hero visual labels</span>
-        <input type="text" className="form-control form-control-sm rounded-3 mb-2" value={config.visualLabelLine1 || ''} placeholder="PRODUCT DESIGN" onChange={(e) => set({ visualLabelLine1: e.target.value })} />
-        <input type="text" className="form-control form-control-sm rounded-3 mb-2" value={config.visualLabelLine2 || ''} placeholder="AI · SYSTEMS · IMPACT" onChange={(e) => set({ visualLabelLine2: e.target.value })} />
         <input type="text" className="form-control form-control-sm rounded-3 mb-2" value={config.chipDesignSystems || ''} placeholder="Design systems" onChange={(e) => set({ chipDesignSystems: e.target.value })} />
         <input type="text" className="form-control form-control-sm rounded-3 mb-2" value={config.chipAiWorkflows || ''} placeholder="AI workflows" onChange={(e) => set({ chipAiWorkflows: e.target.value })} />
         <input type="text" className="form-control form-control-sm rounded-3" value={config.chipDesignBuild || ''} placeholder="Design → Build" onChange={(e) => set({ chipDesignBuild: e.target.value })} />
@@ -302,10 +290,6 @@ export default function HomeHeroSectionEditor({ config = {}, onChange }) {
         </div>
 
         <div className="mb-2" dir={txLang === 'ar' ? 'rtl' : 'ltr'}>
-          <label className="form-label small fw-semibold">Eyebrow</label>
-          <input type="text" className="form-control form-control-sm rounded-3" value={tx.eyebrow || ''} placeholder={config.eyebrow || ''} onChange={(e) => setTx({ eyebrow: e.target.value })} />
-        </div>
-        <div className="mb-2" dir={txLang === 'ar' ? 'rtl' : 'ltr'}>
           <label className="form-label small fw-semibold">Title lines <span className="text-muted">(one per line)</span></label>
           <textarea className="form-control form-control-sm rounded-3" rows="3" value={txTitleLines.join('\n')} placeholder={titleLines.join('\n')} onChange={(e) => setTx({ titleLines: e.target.value ? e.target.value.split('\n') : [] })} />
         </div>
@@ -335,8 +319,6 @@ export default function HomeHeroSectionEditor({ config = {}, onChange }) {
         </div>
         <div className="mb-2 mt-2" dir={txLang === 'ar' ? 'rtl' : 'ltr'}>
           <label className="form-label small fw-semibold">Visual labels</label>
-          <input type="text" className="form-control form-control-sm rounded-3 mb-1" value={tx.visualLabelLine1 || ''} placeholder={config.visualLabelLine1 || 'PRODUCT DESIGN'} onChange={(e) => setTx({ visualLabelLine1: e.target.value })} />
-          <input type="text" className="form-control form-control-sm rounded-3 mb-1" value={tx.visualLabelLine2 || ''} placeholder={config.visualLabelLine2 || 'AI · SYSTEMS · IMPACT'} onChange={(e) => setTx({ visualLabelLine2: e.target.value })} />
           <input type="text" className="form-control form-control-sm rounded-3 mb-1" value={tx.chipDesignSystems || ''} placeholder={config.chipDesignSystems || 'Design systems'} onChange={(e) => setTx({ chipDesignSystems: e.target.value })} />
           <input type="text" className="form-control form-control-sm rounded-3 mb-1" value={tx.chipAiWorkflows || ''} placeholder={config.chipAiWorkflows || 'AI workflows'} onChange={(e) => setTx({ chipAiWorkflows: e.target.value })} />
           <input type="text" className="form-control form-control-sm rounded-3" value={tx.chipDesignBuild || ''} placeholder={config.chipDesignBuild || 'Design → Build'} onChange={(e) => setTx({ chipDesignBuild: e.target.value })} />

@@ -61,9 +61,9 @@
 
 .agent-demo-hero h1 {
   font-size: clamp(2rem, 4vw, 3.2rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   margin-bottom: 10px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
 }
 
 .agent-demo-lead {

@@ -24,8 +24,6 @@ export const HERO_DEFAULTS = {
     { title: 'UX/UI + low-code', description: 'OutSystems · Mendix · UnifyApps' },
     { title: 'AI-native workflows', description: 'From idea to shipped product' },
   ],
-  visualLabelLine1: 'PRODUCT DESIGN',
-  visualLabelLine2: 'AI · SYSTEMS · IMPACT',
   chipDesignSystems: 'Design systems',
   chipAiWorkflows: 'AI workflows',
   chipDesignBuild: 'Design → Build',

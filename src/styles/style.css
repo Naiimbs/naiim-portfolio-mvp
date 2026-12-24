@@ -1,7 +1,7 @@
 :root {
   --ink: #10242a;
   --ink-soft: #42545a;
-  --muted: #718187;
+  --muted: #5a6b70;
   --paper: #fbfaf6;
   --color-body-bg: #fbfaf6;
   --white: #ffffff;
@@ -24,7 +24,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font-family: "DM Sans", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   line-height: 1.6;
 }
 h1,
@@ -33,7 +33,7 @@ h3,
 h4,
 .brand,
 .nav-link {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
 }
 a {
   color: inherit;
@@ -98,8 +98,8 @@ img {
   background: #0f172a;
   color: #f8fafc;
   direction: ltr;
-  font: 700 14px/1 "Space Grotesk", sans-serif;
-  letter-spacing: -0.08em;
+  font: 700 14px/1 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: -0.025em;
   box-shadow: 0 10px 26px rgba(16, 36, 42, 0.16);
 }
 .brand-wordmark {
@@ -114,7 +114,7 @@ img {
 }
 .beta-badge {
   display: inline-block;
-  font-family: "DM Sans", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -228,7 +228,7 @@ img {
 h1 {
   font-size: clamp(2.85rem, 4.15vw, 6rem);
   line-height: 0.98;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.025em;
   font-weight: 700;
   margin: 0 0 28px;
 }
@@ -441,7 +441,7 @@ html[lang="fr"] .hero h1 {
   position: absolute;
   top: 8%;
   right: -38px;
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
   font-size: 1.05rem;
   line-height: 1.35;
   transform: rotate(-7deg);
@@ -533,7 +533,7 @@ html[lang="fr"] .hero h1 {
 .feature-card h2,
 .about-card h3 {
   font-size: clamp(2rem, 3.5vw, 3.1rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   margin: 0 0 8px;
 }
 .section-heading p {
@@ -595,7 +595,7 @@ html[lang="fr"] .hero h1 {
   background: rgba(255, 255, 255, 0.72);
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 750;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.025em;
 }
 .project-badge {
   position: absolute;
@@ -1114,7 +1114,7 @@ html[lang="fr"] .hero h1 {
   margin: 14px auto 12px;
   color: var(--ink);
   font-size: clamp(2.5rem, 6vw, 5.4rem);
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
   line-height: .98;
 }
 .contact-page__intro p {
@@ -1179,7 +1179,7 @@ html[lang="fr"] .hero h1 {
 }
 .contact-box h2 {
   font-size: clamp(2rem, 4vw, 3.4rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
   margin-bottom: 8px;
   position: relative;
   z-index: 1;
@@ -1519,7 +1519,7 @@ html[lang="fr"] .hero h1 {
   letter-spacing: 0.08em;
 }
 .mini-project-card b {
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
   font-size: 1rem;
 }
 .mini-project-card small {
@@ -1550,7 +1550,7 @@ html[lang="fr"] .hero h1 {
 }
 .case-strip strong {
   display: block;
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
   font-size: 0.85rem;
 }
 .case-strip span {
@@ -1658,7 +1658,7 @@ html[lang="fr"] .hero h1 {
 }
 .case-section h2 {
   font-size: clamp(2rem, 4vw, 3.2rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
   margin-bottom: 14px;
 }
 .case-section h3 {
@@ -1685,7 +1685,7 @@ html[lang="fr"] .hero h1 {
 .case-role strong {
   display: block;
   margin-top: 5px;
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
 }
 .case-list {
   list-style: none;
@@ -1730,7 +1730,7 @@ html[lang="fr"] .hero h1 {
 .case-process strong {
   display: block;
   margin-top: 5px;
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
 }
 .case-process-stage p {
   white-space: pre-line;
@@ -1850,7 +1850,7 @@ html[lang="fr"] .hero h1 {
   display: block;
   color: var(--ink);
   margin-bottom: 5px;
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
 }
 .tech-row {
   display: flex;
@@ -1894,7 +1894,7 @@ html[lang="fr"] .hero h1 {
 .logo-mark.cha9a9a {
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
 }
 
 /* V3 personal intro + plugin showcase */
@@ -1974,7 +1974,7 @@ html[lang="fr"] .hero h1 {
   font-size: 1.15rem;
 }
 .plugin-card strong {
-  font-family: "Space Grotesk";
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic";
   font-size: 0.95rem;
 }
 .plugin-card p {
@@ -2245,7 +2245,7 @@ html[lang="fr"] .hero h1 {
 /* ── Arabic typography (applied only when the UI is in Arabic) ───────── */
 html[lang="ar"] body,
 body[dir="rtl"] {
-  font-family: "Tajawal", "DM Sans", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
 }
 html[lang="ar"] h1,
 html[lang="ar"] h2,
@@ -2256,17 +2256,17 @@ html[lang="ar"] h6,
 html[lang="ar"] .font-heading,
 html[lang="ar"] .eyebrow,
 html[lang="ar"] .navbar-brand {
-  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
 }
 /* Labels set in a Latin-only font would fall back to a system Arabic font. */
 html[lang="ar"] .navbar .nav-link,
 html[lang="ar"] .brand .brand-wordmark,
 html[lang="ar"] .case-role strong,
 html[lang="ar"] .case-process-stage strong {
-  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
 }
 html[lang="ar"] .navbar-brand .beta-badge {
-  font-family: "Tajawal", "DM Sans", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
 }
 /* Latin letter-spacing hurts Arabic shaping; relax it and give more line-height. */
 html[lang="ar"] body {
@@ -2335,7 +2335,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 }
 
 .occasion-quote {
-  font-family: "Cairo", "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
   font-weight: 700;
   color: var(--ink);
   margin: 0;
@@ -2345,7 +2345,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 }
 
 .occasion-label {
-  font-family: "Cairo", "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
   font-weight: 600;
   color: var(--green-dark);
   margin: 4px 0 0;
@@ -2541,7 +2541,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   max-width: 700px;
   font-size: clamp(2.2rem, 4.2vw, 4rem);
   line-height: 1;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
 }
 .homepage-work-section .section-heading p,
 .homepage-process-section .section-heading p,
@@ -2621,7 +2621,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-process-section .case-strip > div:last-child { border-right: 1px solid #d6e6df; }
 .homepage-process-section .case-strip-index {
   display: block; margin: 0 0 24px; color: var(--green);
-  font-family: "Space Grotesk", sans-serif; font-size: 0.72rem;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif; font-size: 0.72rem;
   font-weight: 700; letter-spacing: 0.12em;
 }
 .homepage-process-section .case-strip strong { font-size: 1rem; line-height: 1.2; }
@@ -2650,7 +2650,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-career-section .career-card > .btn { grid-column: 2; grid-row: 3; }
 .homepage-career-section .looking-for { grid-column: 2; grid-row: 4; }
 .homepage-career-section .download-cv { grid-column: 1; grid-row: 3; align-self: center; }
-.homepage-career-section .feature-head h2 { font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.06em; }
+.homepage-career-section .feature-head h2 { font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.025em; }
 .homepage-career-section .career-profile { max-width: 420px; padding: 24px 0; }
 .homepage-career-section .career-profile img { width: 68px; height: 68px; border-radius: 18px; }
 .homepage-career-section .career-list { max-width: 760px; }
@@ -2922,7 +2922,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   gap: 10px;
   margin-bottom: 22px;
   color: var(--muted);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -2959,7 +2959,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   position: absolute;
   z-index: 3;
   color: rgba(8, 127, 102, 0.76);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -2978,7 +2978,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   position: absolute;
   z-index: 3;
   color: var(--green);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 1.3rem;
   font-weight: 300;
 }
@@ -3021,7 +3021,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   max-width: 650px;
   font-size: clamp(2.35rem, 4.5vw, 4.2rem);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
 }
 .homepage-workflow-redesign .workflow-heading > p {
   max-width: 520px;
@@ -3050,7 +3050,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-workflow-redesign .workflow-step-number {
   display: inline-flex;
   color: var(--green);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -3141,7 +3141,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   color: #fff;
   font-size: clamp(2rem, 3.5vw, 3.35rem);
   line-height: 0.99;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
 }
 .homepage-career-section .career-positioning-panel .feature-head p {
   max-width: 34ch;
@@ -3219,7 +3219,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .homepage-career-section .career-opportunity-index {
   padding-top: 4px;
   color: #77978b;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -3268,7 +3268,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 
 /* React hero redesign: scoped to HeroSection only. */
 .hero-redesign {
-  --hero-bg: #f8faf9;
+  --hero-bg: #ffffff;
   --hero-surface: #ffffff;
   --hero-ink: #10242a;
   --hero-muted: #4a5a55;
@@ -3280,25 +3280,6 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   overflow: hidden;
   padding: clamp(48px, 7vw, 92px) clamp(20px, 5.8vw, 84px) clamp(54px, 7vw, 88px);
   background: var(--hero-bg);
-}
-.hero-redesign__grid {
-  position: absolute;
-  inset: 0 0 0 47%;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image: linear-gradient(rgba(16, 36, 42, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 36, 42, 0.08) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 82%, transparent);
-}
-.hero-redesign__grid::after {
-  content: '';
-  position: absolute;
-  width: 62vw;
-  height: 62vw;
-  right: -24vw;
-  top: -18vw;
-  border: 1px solid rgba(8, 127, 102, 0.18);
-  border-radius: 50%;
 }
 .hero-redesign__wrap {
   position: relative;
@@ -3357,17 +3338,15 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   max-width: 720px;
   margin: 18px 0 0;
   color: var(--hero-ink);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(3.15rem, 5.4vw, 5.7rem);
-  font-weight: 600;
-  letter-spacing: -0.075em;
-  line-height: 0.93;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  font-size: clamp(2.9rem, 4.7vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
 }
 .hero-redesign__title span { display: block; }
 .hero-redesign__title span.is-accent {
   color: var(--hero-brand);
-  font-style: italic;
-  font-weight: 500;
 }
 .hero-redesign__lead {
   max-width: 540px;
@@ -3440,54 +3419,31 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   min-height: 570px;
   isolation: isolate;
 }
-.hero-redesign__visual::before {
-  content: '';
-  position: absolute;
-  inset: 7% 5% 5% 3%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(223, 241, 234, 0.95), rgba(223, 241, 234, 0) 68%);
-}
-.hero-redesign__orbit {
-  position: absolute;
-  z-index: -1;
-  border: 1px solid rgba(8, 127, 102, 0.2);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.hero-redesign__orbit--outer { width: 650px; height: 650px; right: -175px; top: -40px; }
-.hero-redesign__orbit--inner { width: 470px; height: 470px; right: -80px; top: 50px; border-color: rgba(8, 127, 102, 0.12); }
 .hero-redesign__portrait-frame {
   position: absolute;
-  right: 7%;
+  inset-inline-end: 7%;
   bottom: 0;
   width: min(86%, 500px);
   height: min(590px, 92%);
-  overflow: hidden;
-  border-radius: 999px 999px 28px 28px;
-  background: linear-gradient(150deg, #dff1ea 0%, #edf7f4 58%, #c9e6dc 100%);
-  border: 1px solid rgba(8, 127, 102, 0.16);
-  box-shadow: 0 26px 55px rgba(14, 42, 47, 0.13);
 }
+/* Shared signature of the four products: one 14deg slant that follows the reading direction. */
+.hero-redesign__slant {
+  position: absolute;
+  inset-block: 16% 0;
+  inset-inline: -18% -60vw;
+  background: var(--hero-brand);
+  /* clip-path, not skew: the slant is part of the brand and must survive the reduced-motion reset of transforms. */
+  clip-path: polygon(clamp(5rem, 9vw, 8rem) 0, 100% 0, 100% 100%, 0 100%);
+}
+.hero-redesign[dir="rtl"] .hero-redesign__slant { clip-path: polygon(0 0, calc(100% - clamp(5rem, 9vw, 8rem)) 0, 100% 100%, 0 100%); }
 .hero-redesign__portrait {
   position: absolute;
   right: -8%;
-  bottom: -1%;
+  bottom: 0;
   width: 116%;
   max-width: none;
   height: auto;
   filter: saturate(0.96) contrast(1.02);
-}
-.hero-redesign__visual-label {
-  position: absolute;
-  left: 28px;
-  bottom: 25px;
-  z-index: 2;
-  color: var(--hero-brand);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  line-height: 1.65;
 }
 .hero-redesign__chip {
   position: absolute;
@@ -3523,7 +3479,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .hero-redesign__mode-toggle button.is-active { border-color: var(--hero-brand); background: var(--hero-brand); color: #fff; }
 .hero-redesign__motion { min-height: 500px; }
 .hero-redesign[dir="rtl"] .hero-redesign__title {
-  font-family: "Cairo", "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
   letter-spacing: 0;
   line-height: 1.12;
 }
@@ -3541,14 +3497,6 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   right: auto;
   left: -8%;
   transform: scaleX(-1);
-}
-.hero-redesign[dir="rtl"] .hero-redesign__orbit--outer {
-  right: auto;
-  left: -175px;
-}
-.hero-redesign[dir="rtl"] .hero-redesign__orbit--inner {
-  right: auto;
-  left: -80px;
 }
 .hero-redesign[dir="rtl"] .hero-redesign__chip--one {
   left: auto;
@@ -3568,23 +3516,18 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   .hero-redesign__title { font-size: clamp(2.8rem, 5.5vw, 4.2rem); }
   .hero-redesign__visual { min-height: 500px; }
   .hero-redesign__portrait-frame { width: 92%; height: 92%; right: 0; }
-  .hero-redesign__orbit--outer { width: 520px; height: 520px; right: -155px; }
-  .hero-redesign__orbit--inner { width: 380px; height: 380px; right: -85px; }
   .hero-redesign__chip { font-size: 0.68rem; }
 }
 @media (max-width: 991.98px) {
   .hero-redesign[dir="rtl"] .hero-redesign__portrait-frame { right: auto; left: 0; }
-  .hero-redesign[dir="rtl"] .hero-redesign__orbit--outer { right: auto; left: -155px; }
-  .hero-redesign[dir="rtl"] .hero-redesign__orbit--inner { right: auto; left: -85px; }
 }
 @media (max-width: 767.98px) {
   .hero-redesign { min-height: auto; padding: 94px 22px 52px; }
-  .hero-redesign__grid { inset: 46% 0 0 0; opacity: 0.35; }
   .hero-redesign__wrap { display: flex; flex-direction: column; align-items: stretch; gap: 26px; min-height: 0; }
   .hero-redesign__copy { max-width: none; }
   .hero-redesign__status { font-size: 0.72rem; }
   .hero-redesign__eyebrow { margin-top: 18px; font-size: 0.61rem; letter-spacing: 0.11em; }
-  .hero-redesign__title { margin-top: 15px; font-size: clamp(2.55rem, 12vw, 4.3rem); line-height: 0.95; }
+  .hero-redesign__title { margin-top: 15px; font-size: clamp(2.55rem, 12vw, 4.3rem); line-height: 1.06; }
   .hero-redesign__lead { margin-top: 20px; font-size: 0.96rem; line-height: 1.5; }
   .hero-redesign__actions { margin-top: 25px; gap: 12px 20px; }
   .hero-redesign__primary { min-height: 44px; padding-inline: 17px; font-size: 0.85rem; }
@@ -3592,8 +3535,6 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   .hero-redesign__proof { grid-template-columns: 1fr; gap: 13px; margin-top: 32px; padding-top: 15px; }
   .hero-redesign__visual { width: min(100%, 390px); min-height: 360px; margin: 0 auto; }
   .hero-redesign__portrait-frame { width: 74%; height: 100%; right: 13%; }
-  .hero-redesign__orbit--outer { width: 410px; height: 410px; right: -9px; top: -5px; }
-  .hero-redesign__orbit--inner { width: 300px; height: 300px; right: 45px; top: 50px; }
   .hero-redesign__chip { padding: 9px 11px; font-size: 0.64rem; }
   .hero-redesign__chip--one { left: 0; top: 16%; }
   .hero-redesign__chip--two { right: 0; top: 47%; }
@@ -3602,8 +3543,6 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 }
 @media (max-width: 767.98px) {
   .hero-redesign[dir="rtl"] .hero-redesign__portrait-frame { right: 13%; left: auto; }
-  .hero-redesign[dir="rtl"] .hero-redesign__orbit--outer { right: -9px; left: auto; }
-  .hero-redesign[dir="rtl"] .hero-redesign__orbit--inner { right: 45px; left: auto; }
   .hero-redesign[dir="rtl"] .hero-redesign__chip--three { right: 5%; left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3620,7 +3559,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   margin: 22px 0 18px;
   font-size: clamp(3.25rem, 7vw, 6.6rem);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .case-hero-lead {
@@ -3646,7 +3585,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   margin-bottom: 22px;
   font-size: clamp(2.25rem, 4.5vw, 3.75rem);
   line-height: 1.08;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .case-section h3 {
@@ -3788,7 +3727,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
   .case-hero h1 {
     font-size: clamp(2.65rem, 12vw, 4.2rem);
     line-height: 1.02;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.025em;
   }
   .case-hero-lead {
     font-size: 1.06rem;
@@ -3837,7 +3776,7 @@ html { scroll-padding-top: calc(var(--topbar-h, 0px) + 90px); }
 .case-hero[dir="rtl"] h1,
 .case-section[dir="rtl"] h2,
 .case-section[dir="rtl"] h3 {
-  font-family: "Cairo", "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
   letter-spacing: 0;
 }
 .case-hero[dir="rtl"] .case-hero-lead,
@@ -3904,7 +3843,7 @@ html[dir="rtl"] .case-list li:before {
   margin: 0 auto 1.5rem;
   font-size: clamp(1.8rem, 3.2vw, 3rem);
   line-height: 1.14;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   text-align: center;
 }
 .cms-custom-case-section__body {
@@ -3989,7 +3928,7 @@ html[dir="rtl"] .case-list li:before {
   color: #17231f;
   font-size: clamp(2.2rem, 5vw, 4.25rem);
   line-height: 1.02;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
 }
 .recommendations-heading p {
   max-width: 590px;
@@ -4013,7 +3952,7 @@ html[dir="rtl"] .case-list li:before {
   color: #087f66;
   font-size: 2.5rem;
   font-weight: 500;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.025em;
 }
 .recommendations-grid {
   display: grid;
@@ -4400,7 +4339,7 @@ html[dir="rtl"] .case-list li:before {
   margin-top: 0.4rem;
   font-size: clamp(1.75rem, 3vw, 3.3rem);
   line-height: 1.04;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .project-card--story .project-body > p {
@@ -4482,7 +4421,7 @@ html[dir="rtl"] .case-list li:before {
 }
 .workflow-story-progress-number {
   color: var(--green, #087f66);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.1em;
@@ -4520,7 +4459,7 @@ html[dir="rtl"] .case-list li:before {
   color: var(--ink, #10242a);
   font-size: clamp(1.35rem, 2.1vw, 2rem);
   line-height: 1.15;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 .workflow-story-stage p {
   max-width: 44rem;
@@ -4820,7 +4759,7 @@ html[dir="rtl"] .case-list li:before {
 .workflow-story-progress-number {
   flex: 0 0 auto;
   color: var(--green, #087f66);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.73rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
@@ -4861,7 +4800,7 @@ html[dir="rtl"] .case-list li:before {
   display: inline-flex;
   margin-bottom: 1rem;
   color: var(--green, #087f66);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -4872,7 +4811,7 @@ html[dir="rtl"] .case-list li:before {
   color: var(--ink, #10242a);
   font-size: clamp(2rem, 4.2vw, 4rem);
   line-height: 1.03;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .workflow-story-copy p {
@@ -5119,24 +5058,6 @@ html[dir="rtl"] .case-list li:before {
 
 
 /* Focused mobile interaction and background-motion refinements. */
-.hero-redesign__ambient {
-  position: absolute;
-  z-index: 0;
-  top: 5%;
-  right: -12%;
-  width: min(62vw, 720px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(223, 241, 234, .92) 0%, rgba(223, 241, 234, .38) 42%, rgba(223, 241, 234, 0) 72%);
-  opacity: .75;
-  pointer-events: none;
-  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
-  animation: hero-ambient-breathe 18s ease-in-out infinite alternate;
-}
-@keyframes hero-ambient-breathe {
-  from { opacity: .58; filter: saturate(.86); }
-  to { opacity: .86; filter: saturate(1.12); }
-}
 .hero-redesign__intent {
   max-width: 620px;
   margin-top: clamp(1.25rem, 2.6vw, 2rem);
@@ -5214,10 +5135,6 @@ html[dir="rtl"] .case-list li:before {
   color: var(--hero-brand);
   text-decoration-color: var(--hero-brand);
 }
-.hero-redesign[dir="rtl"] .hero-redesign__ambient {
-  right: auto;
-  left: -12%;
-}
 
 /* Phase 2: let the work deck feel like a guided story without hiding content. */
 .homepage-work-section {
@@ -5233,7 +5150,7 @@ html[dir="rtl"] .case-list li:before {
   max-width: 720px;
   font-size: clamp(2.5rem, 5vw, 5rem);
   line-height: .98;
-  letter-spacing: -.065em;
+  letter-spacing: -0.025em;
 }
 .homepage-project-story-card .project-card--story {
   transition: box-shadow 420ms ease, border-color 420ms ease;
@@ -5304,9 +5221,9 @@ html[dir="rtl"] .case-list li:before {
 }
 .project-interface-preview__body strong {
   color: #fff;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: clamp(1.7rem, 3vw, 2.7rem);
-  letter-spacing: -.08em;
+  letter-spacing: -0.025em;
   line-height: 1;
 }
 .project-interface-preview__body span { color: rgba(242, 251, 247, .62); font-size: .65rem; }
@@ -5334,7 +5251,7 @@ html[dir="rtl"] .case-list li:before {
   border-radius: 999px;
   background: rgba(12, 32, 39, .58);
   color: rgba(255, 255, 255, .9);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
   font-size: .64rem;
   font-weight: 700;
   letter-spacing: .1em;
@@ -5430,15 +5347,6 @@ html[dir="rtl"] .footer::before {
   }
 }
 @media (max-width: 767.98px) {
-  .hero-redesign__ambient {
-    top: 34%;
-    right: -38%;
-    width: min(116vw, 540px);
-  }
-  .hero-redesign[dir="rtl"] .hero-redesign__ambient {
-    right: auto;
-    left: -38%;
-  }
   .hero-redesign__intent {
     margin-top: 1.4rem;
   }
@@ -5463,7 +5371,6 @@ html[dir="rtl"] .footer::before {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-redesign__ambient,
   .hero-redesign__lead--intent,
   .footer::before {
     animation: none !important;
@@ -5531,3 +5438,31 @@ html[dir="rtl"] .footer::before {
 .recommendations-count,
 .recommendations-count span,
 .home-recommendations .recommendations-footnote { color: #5b6a63; }
+
+/* Arabic letters need more room between lines than the tight Latin titles. */
+[dir="rtl"] .contact-page__intro h1,
+[dir="rtl"] .hero-redesign__title,
+.hero-redesign[dir="rtl"] .hero-redesign__title,
+[dir="rtl"] .homepage-contact-section .contact-box h2 { line-height: 1.3; }
+/* French titles run longer than English ones, so they start a little smaller. */
+html[lang="fr"] .hero .hero-redesign__title { font-size: clamp(2.5rem, 4.1vw, 4rem); }
+/* Keep the header on one line in every language. */
+@media (min-width: 992px) {
+  .site-nav .nav-link,
+  .site-nav .navbar-actions .btn { white-space: nowrap; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .site-nav .navbar-nav { gap: 0 !important; }
+  .site-nav .nav-link { padding-inline: 0.45rem; font-size: 0.86rem; }
+  .site-nav .navbar-actions { gap: 0.35rem !important; }
+  .site-nav .navbar-actions .btn { padding-inline: 0.8rem !important; font-size: 0.88rem; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .site-nav .beta-badge { display: none; }
+  .site-nav .nav-link { padding-inline: 0.35rem; font-size: 0.82rem; }
+  /* Icon only: the text stays in the DOM as the accessible name. */
+  .site-nav .navbar-cv-button { font-size: 0 !important; }
+  .site-nav .navbar-cv-button i { margin: 0 !important; font-size: 1rem; }
+}
+/* The Arabic label is longer: sit it at shoulder height so it never covers the face. */
+.hero-redesign[dir="rtl"] .hero-redesign__chip--two { top: 66%; }

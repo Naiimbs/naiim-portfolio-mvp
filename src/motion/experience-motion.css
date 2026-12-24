@@ -3,10 +3,6 @@
   --experience-ease: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
 }
-.hero-redesign--home .hero-redesign__grid {
-  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
-  will-change: transform;
-}
 .hero-redesign--home .hero-redesign__visual {
   perspective: 1000px;
   transform-style: preserve-3d;
@@ -15,15 +11,6 @@
   transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
   transition: transform 900ms var(--experience-ease);
   will-change: transform;
-}
-.hero-redesign--home .hero-redesign__orbit {
-  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
-  transition: transform 1s var(--experience-ease), opacity 700ms ease;
-  will-change: transform;
-}
-.hero-redesign--home .hero-redesign__orbit--outer,
-.hero-redesign--home .hero-redesign__orbit--inner {
-  --scroll-parallax-y: 0px;
 }
 .hero-redesign--home .hero-redesign__chip {
   transition: transform 650ms var(--experience-ease), box-shadow 450ms ease, border-color 450ms ease;
@@ -124,9 +111,7 @@
   backface-visibility: hidden;
 }
 @media (max-width: 767.98px) {
-  .hero-redesign--home .hero-redesign__grid,
-  .hero-redesign--home .hero-redesign__portrait-frame,
-  .hero-redesign--home .hero-redesign__orbit {
+  .hero-redesign--home .hero-redesign__portrait-frame {
     transform: none;
     will-change: auto;
   }

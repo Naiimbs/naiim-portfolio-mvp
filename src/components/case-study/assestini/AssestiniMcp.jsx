@@ -52,7 +52,7 @@ export default function AssestiniMcp({ content = {} }) {
                       style={
                         node.type === 'accent'
                           ? { color: 'var(--green-dark, #065b49)' }
-                          : { fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700 }
+                          : { fontFamily: "'IBM Plex Sans', 'IBM Plex Sans Arabic',sans-serif", fontWeight: 700 }
                       }
                     >
                       {node.icon && <i className={`bi ${node.icon} me-2`}></i>}

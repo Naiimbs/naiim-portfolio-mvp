@@ -8,7 +8,7 @@ export default function CTABlock({ content = {} }) {
   return (
     <div className="case-block my-5 p-4 p-md-5 rounded-4 border bg-white text-center shadow-sm">
       {title && (
-        <h3 className="fs-3 fw-bold mb-2" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+        <h3 className="fs-3 fw-bold mb-2" style={{ fontFamily: 'IBM Plex Sans, IBM Plex Sans Arabic, sans-serif' }}>
           {title}
         </h3>
       )}

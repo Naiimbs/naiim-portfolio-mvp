@@ -22,7 +22,7 @@
   color: #172a25;
   font-size: clamp(2rem, 4.2vw, 3.55rem);
   line-height: 1.04;
-  letter-spacing: -.052em;
+  letter-spacing: -0.025em;
 }
 .home-recommendations .recommendations-heading p {
   max-width: 440px;

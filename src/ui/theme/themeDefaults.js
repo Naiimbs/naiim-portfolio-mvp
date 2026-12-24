@@ -13,7 +13,7 @@ export const THEME_DEFAULTS = {
 
     textPrimary: '#10242a',
     textSecondary: '#42545a',
-    textMuted: '#718187',
+    textMuted: '#5a6b70',
     textInverse: '#ffffff',
 
     bodyBg: '#ffffff',
@@ -31,8 +31,8 @@ export const THEME_DEFAULTS = {
     info: '#087f66',
   },
   typography: {
-    fontHeading: '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    fontBody: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontHeading: '"IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontBody: '"IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     baseFontSize: '16px',
     lineHeight: '1.6',
   },

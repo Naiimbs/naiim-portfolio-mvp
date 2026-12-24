@@ -39,8 +39,8 @@ export const SHADOW_TOKENS = {
 };
 
 export const FONT_FAMILY_TOKENS = {
-  default: { label: 'Default (DM Sans)', value: '"DM Sans", sans-serif' },
-  heading: { label: 'Heading (Space Grotesk)', value: '"Space Grotesk", sans-serif' },
+  default: { label: 'Default (IBM Plex Sans)', value: '"IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif' },
+  heading: { label: 'Heading (IBM Plex Sans)', value: '"IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif' },
   monospace: { label: 'Monospace (Courier / Code)', value: 'ui-monospace, monospace' },
 };
 

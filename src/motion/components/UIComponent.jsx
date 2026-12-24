@@ -106,7 +106,7 @@ export function SpecInspector({
     { label: 'RADIUS', val: '12px' },
     { label: 'PALETTE', val: '#087F66 · Primary', accent: 'green' },
     { label: 'ACCENT', val: '#EAB52E · Alert', accent: 'accent' },
-    { label: 'TYPO', val: 'Space Grotesk' },
+    { label: 'TYPO', val: 'IBM Plex Sans', 'IBM Plex Sans Arabic' },
     { label: 'GRID', val: '8pt Dynamic' },
   ],
 }) {
