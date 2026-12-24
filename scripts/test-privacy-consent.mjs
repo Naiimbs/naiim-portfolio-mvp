@@ -23,6 +23,9 @@ assert.ok(ingest.includes('checkPublicEmailRateLimit(validation.email, "cv_downl
 assert.equal(modal.includes('getLeadByEmail'), false, 'Download modal must not enumerate existing leads');
 assert.ok(modal.includes('marketingConsent: false'), 'Marketing consent must default to false');
 assert.ok(modal.includes('Company (optional)') && modal.includes('formData.company'), 'Company must be optional and user-provided');
+assert.ok(modal.includes('phoneRequired') && modal.includes('phoneHelp'), 'Phone must be required only on flagged files, with a reason shown');
+assert.ok(ingest.includes('phone_required === true && !phone'), 'The server must enforce the phone rule of flagged files');
+assert.ok(policy.includes('phone number') && policy.includes('numéro de téléphone') && policy.includes('رقم الهاتف'), 'Privacy policy must mention the phone number in EN/FR/AR');
 assert.equal(marketing.includes('getLeadByEmail'), false, 'Obsolete client-side lead lookup helper must remain removed');
 
 assert.ok(cms.includes('consumeOAuthAuthorizationCode'), 'OAuth authorization codes must be consumed atomically');

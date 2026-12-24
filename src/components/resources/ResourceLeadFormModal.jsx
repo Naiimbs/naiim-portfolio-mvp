@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { captureLeadAndDownload, validateResourceEmail } from '../../services/marketing';
 import { getAssetDownloadUrl, getResourceDownloadAsset } from '../../services/resources';
+import { normalizePhone } from '../../utils/phone';
 import ResourceSupportCard from './ResourceSupportCard';
 
 const EMPTY_FORM = {
@@ -11,6 +12,7 @@ const EMPTY_FORM = {
   lastName: '',
   role: '',
   company: '',
+  phone: '',
   marketingConsent: false,
 };
 
@@ -45,6 +47,7 @@ export default function ResourceLeadFormModal({
   const targetAsset = getResourceDownloadAsset(resource, currentLang, asset);
   const downloadUrl = targetAsset ? getAssetDownloadUrl(targetAsset) : resource.bundle_download_url;
   const downloadName = targetAsset?.name || `${resource.slug}.zip`;
+  const phoneRequired = (resource.phone_required ?? resource.metadata?.phone_required) === true;
   const localizedResource = resource.i18n?.[currentLang] || {};
 
   const triggerDownload = () => {
@@ -78,6 +81,7 @@ export default function ResourceLeadFormModal({
         lastName,
         role,
         company: formData.company.trim(),
+        phone: normalizePhone(formData.phone) || '',
         marketingConsent: formData.marketingConsent,
         knownLead,
         resourceId: resource.id,
@@ -128,6 +132,14 @@ export default function ResourceLeadFormModal({
     }
     if (!formData.role.trim()) {
       setError(t('resourceDetail.downloadModal.roleError'));
+      return;
+    }
+    if (phoneRequired && !formData.phone.trim()) {
+      setError(t('resourceDetail.downloadModal.phoneRequiredError'));
+      return;
+    }
+    if (formData.phone.trim() && !normalizePhone(formData.phone)) {
+      setError(t('resourceDetail.downloadModal.phoneError'));
       return;
     }
     await completeDownload();
@@ -237,6 +249,28 @@ export default function ResourceLeadFormModal({
                       value={formData.company}
                       onChange={(event) => setFormData({ ...formData, company: event.target.value })}
                     />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-bold text-dark mb-1" htmlFor="resource-download-phone">
+                      {t('resourceDetail.downloadModal.phone')}{' '}
+                      {phoneRequired
+                        ? <span className="text-danger">*</span>
+                        : <span className="fw-normal text-muted">({t('resourceDetail.downloadModal.optional')})</span>}
+                    </label>
+                    <input
+                      id="resource-download-phone"
+                      type="tel"
+                      dir="ltr"
+                      required={phoneRequired}
+                      autoComplete="tel"
+                      maxLength={40}
+                      placeholder="+216"
+                      aria-describedby="resource-download-phone-help"
+                      className="form-control form-control-sm rounded-3"
+                      value={formData.phone}
+                      onChange={(event) => setFormData({ ...formData, phone: event.target.value })}
+                    />
+                    <div id="resource-download-phone-help" className="form-text small">{t('resourceDetail.downloadModal.phoneHelp')}</div>
                   </div>
                   <div className="form-check mb-4">
                     <input type="checkbox" className="form-check-input" id="marketingConsentCheck" checked={formData.marketingConsent} onChange={(event) => setFormData({ ...formData, marketingConsent: event.target.checked })} />

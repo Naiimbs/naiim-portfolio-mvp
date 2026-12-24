@@ -5,6 +5,7 @@ export type NormalizedResourceLead = {
   lastName: string;
   role: string;
   company: string | null;
+  phone: string | null;
   resourceSlug: string;
   marketingConsent: boolean;
   source: string;
@@ -18,7 +19,7 @@ export type NormalizedResourceLead = {
 
 export type ResourceLeadNormalization =
   | { ok: true; value: NormalizedResourceLead }
-  | { ok: false; error: "invalid_request" | "missing_profile" | "payload_too_large" };
+  | { ok: false; error: "invalid_request" | "missing_profile" | "invalid_phone" | "payload_too_large" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -26,6 +27,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function trimmedString(value: unknown): string | null {
   return typeof value === "string" ? value.trim() : null;
+}
+
+/** Same rule as `normalizePhone` in src/utils/phone.js: 8 to 15 digits, with an optional leading "+". */
+export function normalizePhone(value: string): string | null {
+  const compact = value.replace(/[\s().\-/]/g, "").replace(/^00/, "+");
+  return /^\+?\d{8,15}$/.test(compact) ? compact : null;
 }
 
 /** Validate untrusted resource-download lead and download fields before network or database work. */
@@ -67,6 +74,14 @@ export function normalizeResourceLeadInput(
   ) {
     return { ok: false, error: "payload_too_large" };
   }
+
+  const rawPhone = lead.phone === undefined || lead.phone === null
+    ? ""
+    : trimmedString(lead.phone);
+  if (rawPhone === null) return { ok: false, error: "invalid_request" };
+  if (rawPhone.length > 40) return { ok: false, error: "payload_too_large" };
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  if (rawPhone && !phone) return { ok: false, error: "invalid_phone" };
 
   const optionalDownloadField = (
     key: string,
@@ -113,6 +128,7 @@ export function normalizeResourceLeadInput(
       lastName,
       role,
       company: rawCompany || null,
+      phone,
       resourceSlug,
       marketingConsent: lead.marketing_consent === true,
       source: source || "resource_download",
