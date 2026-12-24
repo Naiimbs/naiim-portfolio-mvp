@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
+import BlogLoadError from '../components/blog/BlogLoadError';
 import AdSlot from '../components/monetization/AdSlot';
 import { getPublishedBlogPosts } from '../services/contentOperations';
 import { resolveAsset } from '../services/assetRegistry';
@@ -14,6 +15,8 @@ export default function BlogPage() {
   const [posts, setPosts] = useState([]);
   const [blogPage, setBlogPage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('ALL');
 
@@ -25,11 +28,12 @@ export default function BlogPage() {
         getPageBySlug('blog'),
       ]);
       setPosts(postsRes.data || []);
+      setLoadFailed(Boolean(postsRes.error));
       if (pageRes?.data) setBlogPage(pageRes.data);
       setLoading(false);
     }
     loadData();
-  }, []);
+  }, [attempt]);
 
   const categories = ['ALL', ...new Set(posts.map((p) => p.metadata?.category).filter(Boolean))];
 
@@ -130,6 +134,8 @@ export default function BlogPage() {
                 <span className="visually-hidden">{t('blogList.loading')}</span>
               </div>
             </div>
+          ) : loadFailed ? (
+            <BlogLoadError onRetry={() => setAttempt((n) => n + 1)} />
           ) : filteredPosts.length > 0 ? (
             <div className="row g-4">
               {filteredPosts.map((post) => {

@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
 import PageRenderer from '../components/cms/PageRenderer';
+import BlogLoadError from '../components/blog/BlogLoadError';
 import AdSlot from '../components/monetization/AdSlot';
 import { getBlogPostBySlug, resolveContentSeo } from '../services/contentOperations';
 import { resolveAsset } from '../services/assetRegistry';
@@ -43,6 +44,8 @@ export default function BlogPostPage() {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [views, setViews] = useState(null);
 
   useEffect(() => {
@@ -56,6 +59,7 @@ export default function BlogPostPage() {
     async function loadPost() {
       setLoading(true);
       setNotFound(false);
+      setLoadFailed(false);
       const res = await getBlogPostBySlug(slug, {
         isPreview: isPreviewRequested,
         isEditor: Boolean(isEditor),
@@ -66,6 +70,8 @@ export default function BlogPostPage() {
       const foundPost = res?.data || res;
       if (foundPost && (foundPost.id || foundPost.title || foundPost.slug)) {
         setPost(foundPost);
+      } else if (res?.error) {
+        setLoadFailed(true);
       } else {
         setNotFound(true);
       }
@@ -77,18 +83,18 @@ export default function BlogPostPage() {
     return () => {
       isMounted = false;
     };
-  }, [slug, isPreviewRequested, isEditor, authLoading]);
+  }, [slug, isPreviewRequested, isEditor, authLoading, attempt]);
 
   // Count a view once the published article is loaded (skipped in preview mode).
   useEffect(() => {
-    if (isAuthorizedPreview || !post || notFound) return undefined;
+    if (isAuthorizedPreview || !post || notFound || loadFailed) return undefined;
     let mounted = true;
     (async () => {
       const res = await recordPostView(slug);
       if (mounted && typeof res.data === 'number') setViews(res.data);
     })();
     return () => { mounted = false; };
-  }, [post, isAuthorizedPreview, notFound, slug]);
+  }, [post, isAuthorizedPreview, notFound, loadFailed, slug]);
 
   if (loading) {
     return (
@@ -97,6 +103,20 @@ export default function BlogPostPage() {
           <div className="spinner-border text-primary" role="status">
             <span className="visually-hidden">{t('blog.loading')}</span>
           </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <MainLayout>
+        <Helmet>
+          <title>{t('blog.loadErrorTitle')} — Naïm Bsili</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <div className="container pt-5 mt-5">
+          <BlogLoadError onRetry={() => setAttempt((n) => n + 1)} />
         </div>
       </MainLayout>
     );

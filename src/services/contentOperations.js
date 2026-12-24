@@ -519,49 +519,32 @@ export function duplicateContent(sourceItem, options = {}) {
 }
 
 /**
- * Fetch all published & public blog posts (Public Blog Catalog)
+ * Fetch all published & public blog posts (Public Blog Catalog).
+ * The bundled sample articles only serve a build without Supabase: with a database, an outage is
+ * reported as an error and an empty blog stays empty, so visitors never see sample articles.
  */
-export function getPublishedBlogPosts() {
-  const published = localEditorialStore
-    .filter((p) => p.content_type === 'blog' && p.status === 'published' && p.visibility === 'public')
-    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-
-  const result = [...published];
-  result.data = published;
-  result.error = null;
-  result.source = 'local_fallback';
-
+export async function getPublishedBlogPosts() {
   if (!isSupabaseConfigured || !supabase) {
-    const p = Promise.resolve(result);
-    Object.assign(p, result);
-    return p;
+    const data = localEditorialStore
+      .filter((p) => p.content_type === 'blog' && p.status === 'published' && p.visibility === 'public')
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    return { data, error: null, source: 'local_fallback' };
   }
 
-  const promise = (async () => {
-    try {
-      const { data, error } = await supabase
-        .from('content_registry')
-        .select('*')
-        .eq('content_type', 'blog')
-        .eq('status', 'published')
-        .eq('visibility', 'public')
-        .order('sort_order', { ascending: true });
+  try {
+    const { data, error } = await supabase
+      .from('content_registry')
+      .select('*')
+      .eq('content_type', 'blog')
+      .eq('status', 'published')
+      .eq('visibility', 'public')
+      .order('sort_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        return result;
-      }
-      const res = [...data];
-      res.data = data;
-      res.error = null;
-      res.source = 'supabase';
-      return res;
-    } catch {
-      return result;
-    }
-  })();
-
-  Object.assign(promise, result);
-  return promise;
+    if (error) return { data: [], error, source: 'error' };
+    return { data: data || [], error: null, source: 'supabase' };
+  } catch (error) {
+    return { data: [], error, source: 'error' };
+  }
 }
 
 /**
