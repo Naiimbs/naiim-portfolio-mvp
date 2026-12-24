@@ -11,6 +11,7 @@ import SectionList from '../components/case-study-editor/SectionList';
 import SectionDrawer from '../components/case-study-editor/SectionDrawer';
 import AddSectionModal from '../components/case-study-editor/AddSectionModal';
 import MediaPickerModal from '../components/media/MediaPickerModal';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 export default function AdminAgentEditor() {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export default function AdminAgentEditor() {
   const [error, setError] = useState(null);
   const [saveStatus, setSaveStatus] = useState(null);
   const [isDirty, setIsDirty] = useState(false);
+  useUnsavedChanges(isDirty);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -157,6 +159,11 @@ export default function AdminAgentEditor() {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    setIsDirty(true);
+  };
+
+  const updateRuntime = (patch) => {
+    setRuntimeConfig((prev) => ({ ...prev, ...patch }));
     setIsDirty(true);
   };
 
@@ -316,14 +323,21 @@ export default function AdminAgentEditor() {
       setSaveStatus('error');
     } else {
       const savedAgentId = res.data?.id || targetId;
+      let runtimeError = null;
 
       if (savedAgentId) {
-        await saveAgentRuntimeConfig(savedAgentId, runtimeConfig);
+        const runtimeRes = await saveAgentRuntimeConfig(savedAgentId, runtimeConfig);
+        runtimeError = runtimeRes.error;
       }
 
-      setIsDirty(false);
-      setSaveStatus('saved');
-      setTimeout(() => setSaveStatus(null), 3000);
+      if (runtimeError) {
+        setError(`Agent saved, but its runtime settings were not: ${runtimeError.message}`);
+        setSaveStatus('error');
+      } else {
+        setIsDirty(false);
+        setSaveStatus('saved');
+        setTimeout(() => setSaveStatus(null), 3000);
+      }
       if (isNew && res.data?.id) {
         navigate(`/admin/agents/${res.data.id}`);
       }
@@ -643,14 +657,14 @@ export default function AdminAgentEditor() {
               <div className="btn-group w-100 mb-2" role="group">
                 <button
                   type="button"
-                  onClick={() => setRuntimeConfig((prev) => ({ ...prev, runtime_type: 'none', is_enabled: false }))}
+                  onClick={() => updateRuntime({ runtime_type: 'none', is_enabled: false })}
                   className={`btn btn-sm ${runtimeConfig.runtime_type === 'none' ? 'btn-dark' : 'btn-outline-secondary'}`}
                 >
                   None (Static / Background)
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRuntimeConfig((prev) => ({ ...prev, runtime_type: 'mcp' }))}
+                  onClick={() => updateRuntime({ runtime_type: 'mcp' })}
                   className={`btn btn-sm ${runtimeConfig.runtime_type === 'mcp' ? 'btn-success' : 'btn-outline-secondary'}`}
                 >
                   <i className="bi bi-hdd-network me-1"></i> Model Context Protocol (MCP)
@@ -802,10 +816,9 @@ export default function AdminAgentEditor() {
                         name="timeout_ms"
                         value={runtimeConfig.timeout_ms / 1000}
                         onChange={(e) =>
-                          setRuntimeConfig((prev) => ({
-                            ...prev,
+                          updateRuntime({
                             timeout_ms: Math.max(5000, Math.min(60000, Number(e.target.value) * 1000)),
-                          }))
+                          })
                         }
                         className="form-control admin-input font-monospace"
                         min="5"

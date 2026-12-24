@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import SectionList from '../components/case-study-editor/SectionList';
 import SectionDrawer from '../components/case-study-editor/SectionDrawer';
 import AddSectionModal from '../components/case-study-editor/AddSectionModal';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 export default function AdminCaseStudyEditor() {
   const { id } = useParams();
@@ -81,17 +82,7 @@ export default function AdminCaseStudyEditor() {
     loadData();
   }, [id]);
 
-  // Warn before unload if dirty
-  useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (isDirty) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  useUnsavedChanges(isDirty);
 
   const handleFieldChange = (e) => {
     const { name, value } = e.target;

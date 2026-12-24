@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { confirmLeave } from '../../lib/leaveGuard';
 
 export default function AdminSidebar() {
   const { user, profile, signOut, isAdmin } = useAuth();
@@ -38,6 +39,7 @@ export default function AdminSidebar() {
   };
 
   const handleLogout = async () => {
+    if (!confirmLeave()) return;
     await signOut();
     navigate('/admin/login');
   };

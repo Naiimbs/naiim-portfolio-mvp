@@ -23,6 +23,7 @@ import { getPagePublishingReadiness } from '../../utils/registryHealth';
 import { PAGE_SECTION_TYPES, validateSection, normalizeSectionConfig } from '../../components/cms/sectionSchemas';
 import { resolvePageRoute, isSectionBuilderLive, isCodeOwnedSlug } from '../utils/pageRoutes';
 import { LEARNING_EXPERIENCE_TEMPLATE, validateLearningExperienceMetadata } from '../../utils/learningExperience';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 function withLearningRegistryLifecycle(pageData) {
   if (!pageData || pageData.template !== LEARNING_EXPERIENCE_TEMPLATE || !pageData.registryEntry) return pageData;
@@ -81,17 +82,7 @@ export default function AdminPageEditor() {
     if (page?.slug === 'my-journey') setTxLang('ar');
   }, [page?.slug]);
 
-  // Warn before leaving page with unsaved modifications
-  useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (isPageDirty || dirtySectionIds.size > 0) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isPageDirty, dirtySectionIds]);
+  useUnsavedChanges(isPageDirty || dirtySectionIds.size > 0);
 
   async function loadPageAndSections() {
     setLoading(true);
@@ -294,6 +285,7 @@ export default function AdminPageEditor() {
       // 1. Save page settings if dirty
       if (isPageDirty && page) {
         const pageResult = await updatePage(id, page);
+        if (pageResult.error) throw new Error(pageResult.error.message);
         if (page.template === LEARNING_EXPERIENCE_TEMPLATE && pageResult.data) {
           setPage(withLearningRegistryLifecycle(pageResult.data));
         }
@@ -305,13 +297,14 @@ export default function AdminPageEditor() {
       for (const sId of dirtyIds) {
         const sec = sections.find((s) => s.id === sId);
         if (sec) {
-          await updatePageSection(sec.id, {
+          const sectionResult = await updatePageSection(sec.id, {
             label: sec.label,
             section_type: sec.section_type,
             sort_order: sec.sort_order,
             is_visible: sec.is_visible,
             config: sec.config,
           });
+          if (sectionResult.error) throw new Error(sectionResult.error.message);
         }
       }
 
@@ -415,7 +408,8 @@ export default function AdminPageEditor() {
       for (const sId of Array.from(dirtySectionIds)) {
         const sec = sections.find((s) => s.id === sId);
         if (sec) {
-          await updatePageSection(sec.id, { label: sec.label, section_type: sec.section_type, sort_order: sec.sort_order, is_visible: sec.is_visible, config: sec.config });
+          const sectionResult = await updatePageSection(sec.id, { label: sec.label, section_type: sec.section_type, sort_order: sec.sort_order, is_visible: sec.is_visible, config: sec.config });
+          if (sectionResult.error) throw new Error(sectionResult.error.message);
         }
       }
       setDirtySectionIds(new Set());

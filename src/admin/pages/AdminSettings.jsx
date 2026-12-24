@@ -6,6 +6,7 @@ import { CUSTOM_CSS_UPDATE_EVENT } from '../../components/common/GlobalThemeAppl
 import MediaPickerModal from '../components/cms/MediaPickerModal';
 import CustomCssLivePreview from '../components/cms/CustomCssLivePreview';
 import CustomCssCodeEditor from '../components/cms/CustomCssCodeEditor';
+import useUnsavedChanges from '../hooks/useUnsavedChanges';
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState({
@@ -42,17 +43,7 @@ export default function AdminSettings() {
     loadSettings();
   }, []);
 
-  // Protect against navigating away with unsaved changes
-  useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (isDirty) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  useUnsavedChanges(isDirty);
 
   async function loadSettings() {
     setLoading(true);
