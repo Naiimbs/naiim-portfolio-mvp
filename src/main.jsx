@@ -6,6 +6,8 @@ import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
 import './i18n';
 import { initClarity } from './lib/clarity';
+import './styles/fonts.css';
+import 'bootstrap-icons/font/bootstrap-icons.min.css';
 import './styles/style.css';
 import './motion/experience-motion.css';
 import './ui/theme/theme.css';
