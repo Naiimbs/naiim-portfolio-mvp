@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { normalizeResourceLeadInput } from "./resource-ingest.ts";
+import { normalizePhone, normalizeResourceLeadInput } from "./resource-ingest.ts";
 
 const validLead = {
   email: "  PERSON@example.com ",
@@ -99,4 +99,23 @@ Deno.test("accepts only literal true as marketing consent", () => {
   );
   assertEquals(result.ok, true);
   if (result.ok) assertEquals(result.value.marketingConsent, false);
+});
+
+Deno.test("normalizes an optional phone number", () => {
+  assertEquals(normalizePhone("+216 22 333 444"), "+21622333444");
+  assertEquals(normalizePhone("0033 6 12.34.56.78"), "+33612345678");
+  assertEquals(normalizePhone("22-333-444"), "22333444");
+  assertEquals(normalizePhone("1234567"), null);
+  assertEquals(normalizePhone("call me"), null);
+
+  const withPhone = normalizeResourceLeadInput({ ...validLead, phone: " +216 22 333 444 " }, validDownload);
+  assertEquals(withPhone.ok && withPhone.value.phone, "+21622333444");
+  const withoutPhone = normalizeResourceLeadInput(validLead, validDownload);
+  assertEquals(withoutPhone.ok && withoutPhone.value.phone, null);
+});
+
+Deno.test("rejects an invalid phone number", () => {
+  assertEquals(normalizeResourceLeadInput({ ...validLead, phone: "abc" }, validDownload), { ok: false, error: "invalid_phone" });
+  assertEquals(normalizeResourceLeadInput({ ...validLead, phone: 22333444 }, validDownload), { ok: false, error: "invalid_request" });
+  assertEquals(normalizeResourceLeadInput({ ...validLead, phone: "1".repeat(41) }, validDownload), { ok: false, error: "payload_too_large" });
 });

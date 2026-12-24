@@ -292,13 +292,15 @@ Deno.serve(async (req) => {
 
     const normalizedInput = normalizeResourceLeadInput(lead, download);
     if (!normalizedInput.ok) {
-      const status = normalizedInput.error === "missing_profile" ? 422
+      const status = normalizedInput.error === "missing_profile" || normalizedInput.error === "invalid_phone" ? 422
         : normalizedInput.error === "payload_too_large" ? 413
         : 400;
       return new Response(JSON.stringify({
         error: normalizedInput.error,
         message: normalizedInput.error === "missing_profile"
           ? "First name, last name, and role are required."
+          : normalizedInput.error === "invalid_phone"
+          ? "Please provide a valid phone number."
           : normalizedInput.error === "payload_too_large"
           ? "Payload field exceeds the allowed length."
           : "Missing or invalid required fields.",
@@ -313,6 +315,7 @@ Deno.serve(async (req) => {
       name,
       role,
       company,
+      phone,
       resourceSlug,
       marketingConsent,
       source,
@@ -424,7 +427,7 @@ Deno.serve(async (req) => {
     // 1. Verify resource exists
     const { data: resource, error: resourceError } = await supabaseAdmin
       .from("content_registry")
-      .select("id, slug")
+      .select("id, slug, metadata")
       .eq("slug", resourceSlug)
       .eq("content_type", "resource")
       .eq("status", "published")
@@ -438,10 +441,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Files promised in a video ask for a phone number (metadata.phone_required).
+    if (resource.metadata?.phone_required === true && !phone) {
+      return new Response(JSON.stringify({ error: "missing_phone", message: "A phone number is required for this file." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 422,
+      });
+    }
+
     // Preserve an existing opt-in unless the visitor explicitly grants consent.
     const { data: existingConsent, error: consentLookupError } = await supabaseAdmin
       .from("marketing_leads")
-      .select("marketing_consent, consent_at")
+      .select("marketing_consent, consent_at, metadata")
       .eq("email", email)
       .maybeSingle();
     if (consentLookupError) throw consentLookupError;
@@ -450,6 +461,11 @@ Deno.serve(async (req) => {
     let leadId = null;
     const consentGranted = marketingConsent || Boolean(existingConsent?.marketing_consent);
     const consentAt = marketingConsent ? now : (existingConsent?.consent_at || null);
+    // Keep what earlier forms stored; only add or refresh the phone number.
+    const existingMetadata = existingConsent?.metadata || {};
+    const phoneMetadata = phone
+      ? { metadata: { ...existingMetadata, fields: { ...(existingMetadata.fields || {}), phone } } }
+      : {};
     const { data: upsertedLead, error: leadUpsertError } = await supabaseAdmin
       .from("marketing_leads")
       .upsert(
@@ -462,6 +478,7 @@ Deno.serve(async (req) => {
           consent_at: consentAt,
           last_seen_at: now,
           source,
+          ...phoneMetadata,
         },
         { onConflict: "email" },
       )

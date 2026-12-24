@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { submitCmsForm } from '../../services/marketing';
 import { buildCountryOptions } from '../../utils/countries';
+import { normalizePhone } from '../../utils/phone';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -116,6 +117,15 @@ export default function CmsFormSection({ config = {} }) {
       return;
     }
 
+    const invalidPhone = fields.some((field, index) => {
+      const value = String(values[fieldId(field, index)] ?? '').trim();
+      return field.type === 'tel' && value && !normalizePhone(value);
+    });
+    if (invalidPhone) {
+      setError(config.phoneValidationMessage || 'Please enter a valid phone number.');
+      return;
+    }
+
     if (config.isNonSubmittingPreview || config.submissionMode === 'preview') {
       setStatus('success');
       return;
@@ -224,7 +234,7 @@ export default function CmsFormSection({ config = {} }) {
                       <span className="form-check-label small text-muted">{field.helpText || field.label}</span>
                     </div>
                   ) : (
-                    <input {...commonProps} type={field.type || 'text'} />
+                    <input {...commonProps} type={field.type || 'text'} {...(field.type === 'tel' ? { autoComplete: 'tel', dir: 'ltr' } : {})} />
                   )}
                   {field.helpText && field.type !== 'checkbox' && <div className="form-text small">{field.helpText}</div>}
                 </div>

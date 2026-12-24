@@ -20,14 +20,16 @@ export default function ContactPage() {
     submittingLabel: t('contact.formSubmitting', 'Sending…'),
     successTitle: t('contact.formSuccessTitle', 'Message received.'),
     successMessage: t('contact.formSuccessMessage', 'Thanks. I will read your brief and get back to you with a useful next step.'),
-    validationMessage: t('contact.formValidation', 'Please complete your name, email, and message.'),
+    validationMessage: t('contact.formValidation', 'Please complete your name, email, phone number and message.'),
     emailValidationMessage: t('contact.formEmailValidation', 'Please enter a valid email address.'),
+    phoneValidationMessage: t('contact.formPhoneValidation', 'Please enter a valid phone number, for example +216 22 333 444.'),
     submissionMode: 'lead',
     marketingConsent: false,
     showVariantBadge: false,
     fields: [
       { id: 'name', label: t('contact.formName', 'Your name'), type: 'text', placeholder: t('contact.formNamePlaceholder', 'e.g. Jane Doe'), required: true },
       { id: 'email', label: t('contact.formEmail', 'Work email'), type: 'email', placeholder: t('contact.formEmailPlaceholder', 'you@company.com'), required: true },
+      { id: 'phone', label: t('contact.formPhone', 'Phone number'), type: 'tel', placeholder: '+216', helpText: t('contact.formPhoneHelp', 'So I can call you back if it is quicker than an email. I never share your number.'), required: true },
       {
         id: 'project_type',
         label: t('contact.formProjectType', 'What can I help with?'),

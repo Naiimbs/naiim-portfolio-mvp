@@ -150,6 +150,23 @@ main#top,
   background-color: var(--color-brand-primary) !important;
 }
 
+/* Tinted badges: keep the Bootstrap opacity, otherwise the text has the colour of its background. */
+.bg-primary.bg-opacity-10 {
+  background-color: rgba(var(--bs-primary-rgb), .1) !important;
+}
+
+/* Links and key words inside article text must look like links and key words. */
+.cms-section-text > .container > .cms-text-content :is(p, li) > a,
+.cms-section-text > .container > .cms-text-content :is(p, li) > strong > a {
+  color: var(--bs-primary);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.cms-section-text > .container > .cms-text-content :is(p, li) strong {
+  font-weight: 600;
+  color: var(--bs-emphasis-color, #10242a);
+}
+
 .border-primary {
   border-color: var(--color-brand-primary) !important;
 }
