@@ -236,4 +236,12 @@ jobs:
           fi
 
           echo "Deployment healthy for commit ${DEPLOY_SHA}."
+
+          # Every deploy used to leave its image and build cache behind, which filled
+          # the disk. Keep this image and the previous one (for rollback); rmi without
+          # -f refuses any image a container still uses.
+          "${DOCKER[@]}" images naim-portfolio --format '{{.Repository}}:{{.Tag}}' | tail -n +3 |
+            while read -r image; do "${DOCKER[@]}" rmi "$image" >/dev/null 2>&1 </dev/null || true; done || true
+          "${DOCKER[@]}" builder prune -af --filter until=24h >/dev/null 2>&1 || true
+          echo "Free space on /: $(df -Ph / | awk 'NR==2 {print $4}')."
           REMOTE

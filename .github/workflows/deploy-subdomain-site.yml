@@ -210,10 +210,23 @@ jobs:
           fi
           "${DOCKER[@]}" network inspect proxy >/dev/null
 
-          # Low disk on this VPS has broken deploys before: stop early instead.
-          AVAIL_KB="$(df -Pk / | awk 'NR==2 {print $4}')"
-          if [[ "${AVAIL_KB:-0}" -lt 524288 ]]; then
-            echo "Less than 512 MB free on /; aborting before building." >&2; exit 1
+          # Low disk on this VPS has broken deploys before. Free what is safe to
+          # rebuild (Docker build cache, old portfolio images), then stop early if
+          # that was not enough. Containers, volumes and other images stay untouched.
+          avail_kb() { df -Pk / | awk 'NR==2 {print $4}'; }
+          if [[ "$(avail_kb)" -lt 1048576 ]]; then
+            echo "Low disk: $(( $(avail_kb) / 1024 )) MB free on /. Cleaning Docker build cache and old portfolio images."
+            "${DOCKER[@]}" builder prune -af >/dev/null 2>&1 || true
+            # Newest first: keep the live portfolio image and the previous one.
+            # rmi without -f refuses any image a container still uses.
+            "${DOCKER[@]}" images naim-portfolio --format '{{.Repository}}:{{.Tag}}' | tail -n +3 |
+              while read -r image; do "${DOCKER[@]}" rmi "$image" >/dev/null 2>&1 </dev/null || true; done
+            echo "After cleanup: $(( $(avail_kb) / 1024 )) MB free on /."
+          fi
+          if [[ "$(avail_kb)" -lt 524288 ]]; then
+            echo "Less than 512 MB free on /; aborting before building." >&2
+            df -h / >&2; "${DOCKER[@]}" system df >&2 || true
+            exit 1
           fi
 
           tar -xzf "$ARCHIVE" -C "$BUILD_DIR"
