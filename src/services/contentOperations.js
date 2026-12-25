@@ -241,6 +241,9 @@ const localEditorialStore = [
 
 export const FALLBACK_BLOG_POSTS = localEditorialStore;
 
+/** Types whose content is not in metadata.sections/body, so it can't be judged from the entry. */
+const CONTENT_STORED_ELSEWHERE = ['page', 'resource', 'agent', 'plugin'];
+
 /**
  * Calculates Content Quality with blocking errors vs recommendations
  */
@@ -286,10 +289,21 @@ export function calculateContentQuality(item, sections = []) {
   const hasBody = Boolean(meta.body?.trim());
   const hasExcerpt = Boolean(meta.excerpt?.trim());
 
-  if (visibleSections.length === 0 && !hasBody) {
-    blockingErrors.push('Missing content: Content requires at least one visible section or body text.');
-  } else {
-    passedChecks.push(`${visibleSections.length || 1} content section(s)/body defined.`);
+  // Each type keeps its content in its own place: articles in sections or body, case
+  // studies in metadata.caseStudy, pages in the page builder, resources in their files.
+  const hasSectionsOrBody = visibleSections.length > 0 || hasBody;
+  if (item.content_type === 'case-study') {
+    if (!meta.caseStudy && !hasSectionsOrBody) {
+      blockingErrors.push('Missing content: The case study has no content yet.');
+    } else {
+      passedChecks.push('Case study content defined.');
+    }
+  } else if (!CONTENT_STORED_ELSEWHERE.includes(item.content_type)) {
+    if (!hasSectionsOrBody) {
+      blockingErrors.push('Missing content: Content requires at least one visible section or body text.');
+    } else {
+      passedChecks.push(`${visibleSections.length || 1} content section(s)/body defined.`);
+    }
   }
 
   // 4. Featured Image (ADVISORY)
@@ -906,8 +920,8 @@ export async function getContentInventory({ search = '', type = 'all', status = 
 /**
  * Calculates editorial operational metrics across the inventory
  */
-export async function getContentMetrics() {
-  const invRes = await getContentInventory();
+export async function getContentMetrics({ type = 'all' } = {}) {
+  const invRes = await getContentInventory({ type });
   const items = invRes.data || [];
 
   const summary = getEditorialSummary(items);

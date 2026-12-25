@@ -143,7 +143,7 @@ export default function AdminSettings() {
           <h1 className="h3 mb-1 fw-bold" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Global Site Settings</h1>
           <p className="text-muted small mb-0">Configure site identity, contact, social links, footer, and default SEO.</p>
         </div>
-        <div className="d-flex align-items-center gap-3">
+        <div className="d-flex flex-wrap align-items-center gap-3">
           {saving ? (
             <span className="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill d-inline-flex align-items-center">
               <span className="spinner-border spinner-border-sm me-2" role="status"></span>
@@ -163,7 +163,7 @@ export default function AdminSettings() {
           <Link to="/admin/settings/theme" className="btn btn-outline-secondary rounded-pill px-3 shadow-xs">
             <i className="bi bi-palette me-1"></i> Theme Tokens
           </Link>
-          <button className="btn btn-primary rounded-pill px-4 shadow-sm" onClick={handleSave} disabled={saving || loading}>
+          <button className="btn btn-primary rounded-pill px-4 shadow-sm admin-save-action" onClick={handleSave} disabled={saving || loading}>
             {saving ? 'Saving...' : 'Save All Settings'}
           </button>
         </div>

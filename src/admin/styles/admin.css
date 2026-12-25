@@ -1337,3 +1337,47 @@
   .marketing-lead-drawer .admin-drawer-footer { padding: 12px 16px; }
   .marketing-lead-detail-list > div { grid-template-columns: 1fr; gap: 3px; }
 }
+
+/* ------------------------------------------------------------------------------
+   Actions that must stay in view
+   ------------------------------------------------------------------------------ */
+/* Wide tables scroll sideways; the actions column stays visible on the right. */
+@media (min-width: 768px) {
+  .admin-sticky-actions tr > :last-child:not([colspan]) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    white-space: nowrap;
+    background-color: var(--white, #ffffff);
+    box-shadow: -1px 0 0 var(--line, #dfe7e4);
+  }
+
+  .admin-sticky-actions .admin-table thead tr > :last-child:not([colspan]) {
+    background-color: #f3f6f5;
+  }
+}
+
+/* On a phone the editor's Save button is pinned to the bottom of the screen. */
+@media (max-width: 767px) {
+  .admin-save-action {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 1020;
+    min-height: 48px;
+    justify-content: center;
+    opacity: 1 !important;
+    box-shadow: 0 8px 24px rgba(16, 36, 42, 0.28) !important;
+  }
+
+  .admin-save-action:disabled {
+    background-color: #5d7a73;
+    border-color: #5d7a73;
+    color: #ffffff;
+  }
+
+  .admin-content:has(.admin-save-action) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}

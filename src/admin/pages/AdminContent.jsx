@@ -12,13 +12,16 @@ import {
 import { deleteContentRegistryEntry } from '../../services/contentRegistry';
 import { getContentTypeRoute } from '../../services/contentRouteResolver';
 
+/** The menu calls this screen "Blog", so it opens on articles. Other types stay one filter away. */
+const DEFAULT_TYPE = 'blog';
+
 export default function AdminContent() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState(DEFAULT_TYPE);
   const [statusFilter, setStatusFilter] = useState('all');
   const [feedback, setFeedback] = useState(null);
 
@@ -26,7 +29,7 @@ export default function AdminContent() {
     setLoading(true);
     const [invRes, metricsData] = await Promise.all([
       getContentInventory({ search, type: typeFilter, status: statusFilter }),
-      getContentMetrics(),
+      getContentMetrics({ type: typeFilter }),
     ]);
     setItems(invRes.data || []);
     if (invRes.error) {
@@ -234,8 +237,9 @@ export default function AdminContent() {
 
           <div className="col-6 col-md-3">
             <div className="d-flex align-items-center gap-2">
-              <label className="form-label small text-muted mb-0 flex-shrink-0">Type:</label>
+              <label htmlFor="content-type-filter" className="form-label small text-muted mb-0 flex-shrink-0">Type:</label>
               <select
+                id="content-type-filter"
                 className="form-select form-select-sm rounded-3"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
@@ -252,8 +256,9 @@ export default function AdminContent() {
 
           <div className="col-6 col-md-3">
             <div className="d-flex align-items-center gap-2">
-              <label className="form-label small text-muted mb-0 flex-shrink-0">Status:</label>
+              <label htmlFor="content-status-filter" className="form-label small text-muted mb-0 flex-shrink-0">Status:</label>
               <select
+                id="content-status-filter"
                 className="form-select form-select-sm rounded-3"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -274,7 +279,7 @@ export default function AdminContent() {
               className="btn btn-sm btn-link text-muted p-0 text-decoration-none"
               onClick={() => {
                 setSearch('');
-                setTypeFilter('all');
+                setTypeFilter(DEFAULT_TYPE);
                 setStatusFilter('all');
               }}
             >
@@ -382,13 +387,13 @@ export default function AdminContent() {
                         </div>
                       </td>
                       <td>
-                        <div className="d-flex align-items-center gap-1" title={`${quality.score}% health score`}>
+                        <div className="d-flex align-items-center gap-1" title={[...quality.blockingErrors, ...quality.warnings].join('\n') || `${quality.score}% health score`}>
                           <span className={`badge rounded-pill ${quality.isReady ? 'bg-success-subtle text-success-emphasis border border-success-subtle' : 'bg-danger-subtle text-danger-emphasis border border-danger-subtle'} fw-semibold`} style={{ fontSize: '0.68rem' }}>
-                            {quality.isReady ? 'Healthy' : `${quality.blockingErrors.length} Errors`}
+                            {quality.isReady ? 'Healthy' : `${quality.blockingErrors.length} ${quality.blockingErrors.length === 1 ? 'Error' : 'Errors'}`}
                           </span>
                           {quality.warnings.length > 0 && (
                             <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold" style={{ fontSize: '0.68rem' }}>
-                              {quality.warnings.length} Warnings
+                              {quality.warnings.length} {quality.warnings.length === 1 ? 'Warning' : 'Warnings'}
                             </span>
                           )}
                         </div>

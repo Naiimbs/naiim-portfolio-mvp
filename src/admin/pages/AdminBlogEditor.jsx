@@ -632,7 +632,7 @@ export default function AdminBlogEditor() {
           </h3>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2">
           {/* Quality Score Indicator */}
           <div
             className={`badge rounded-pill px-3 py-2 border ${quality.isReady ? 'bg-success bg-opacity-10 text-success' : 'bg-warning bg-opacity-10 text-dark'}`}
@@ -679,7 +679,7 @@ export default function AdminBlogEditor() {
 
           <button
             type="button"
-            className="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold"
+            className="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold text-nowrap admin-save-action"
             onClick={handleSave}
             disabled={saving}
           >
@@ -702,7 +702,7 @@ export default function AdminBlogEditor() {
       {feedback && (
         <div className={`alert alert-${feedback.type} alert-dismissible fade show rounded-3 small py-2 px-3 mb-4`}>
           {feedback.message}
-          <button type="button" className="btn-close py-2" onClick={() => setFeedback(null)}></button>
+          <button type="button" className="btn-close py-2" aria-label="Close message" onClick={() => setFeedback(null)}></button>
         </div>
       )}
 
@@ -836,6 +836,7 @@ export default function AdminBlogEditor() {
                   <label className="form-label small fw-semibold">Editorial Status</label>
                   <select
                     className="form-select form-select-sm rounded-3 text-capitalize"
+                    aria-label="Editorial status"
                     value={status}
                     onChange={(e) => {
                       setStatus(e.target.value);
@@ -855,6 +856,7 @@ export default function AdminBlogEditor() {
                   <input
                     type="text"
                     className="form-control form-control-sm rounded-3"
+                    aria-label="Author"
                     value={author}
                     onChange={(e) => {
                       setAuthor(e.target.value);
@@ -917,6 +919,7 @@ export default function AdminBlogEditor() {
                         <button
                           type="button"
                           className="btn-close ms-1 p-0"
+                          aria-label={`Remove tag ${t}`}
                           style={{ fontSize: '0.5rem' }}
                           onClick={() => handleRemoveTag(t)}
                         ></button>

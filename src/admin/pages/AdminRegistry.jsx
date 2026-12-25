@@ -466,7 +466,7 @@ export default function AdminRegistry() {
             </div>
           </div>
           <div className="col-md-2">
-            <select className="form-select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+            <select className="form-select" aria-label="Filter by type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
               <option value="all">All Types</option>
               <option value="case-study">Case Studies</option>
               <option value="page">Site Pages</option>
@@ -478,7 +478,7 @@ export default function AdminRegistry() {
             </select>
           </div>
           <div className="col-md-2">
-            <select className="form-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <select className="form-select" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               <option value="published">Published</option>
               <option value="draft">Draft</option>
@@ -486,14 +486,14 @@ export default function AdminRegistry() {
             </select>
           </div>
           <div className="col-md-2">
-            <select className="form-select" value={routeFilter} onChange={(e) => setRouteFilter(e.target.value)}>
+            <select className="form-select" aria-label="Filter by route" value={routeFilter} onChange={(e) => setRouteFilter(e.target.value)}>
               <option value="all">All Routes</option>
               <option value="implemented">🟢 Implemented</option>
               <option value="not-implemented">⚪ Not Implemented</option>
             </select>
           </div>
           <div className="col-md-2">
-            <select className="form-select" value={healthFilter} onChange={(e) => setHealthFilter(e.target.value)}>
+            <select className="form-select" aria-label="Filter by health" value={healthFilter} onChange={(e) => setHealthFilter(e.target.value)}>
               <option value="all">All Health</option>
               <option value="ok">✓ OK</option>
               <option value="warning">⚠ Warnings</option>
@@ -529,7 +529,7 @@ export default function AdminRegistry() {
           }
         />
       ) : (
-        <div className="admin-table-wrap">
+        <div className="admin-table-wrap admin-sticky-actions">
           <table className="admin-table">
             <thead>
               <tr>
