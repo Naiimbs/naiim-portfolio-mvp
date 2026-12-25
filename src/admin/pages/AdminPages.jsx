@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { getAdminPages, createPage, deletePage, getAllAdminPageSections, syncPageWithRegistry, ensureHomepageCms } from '../../services/siteCms';
 import { getPagePublishingReadiness, getPageRegistryConsistency, getPageContentIntegrity } from '../../utils/registryHealth';
 import { PAGE_SECTION_TYPES } from '../../components/cms/sectionSchemas';
@@ -35,6 +36,7 @@ function getPageClassification(p, pageSections = []) {
 }
 
 export default function AdminPages() {
+  const { isAdmin } = useAuth();
   const [pages, setPages] = useState([]);
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -155,9 +157,16 @@ export default function AdminPages() {
             Authoritative inventory of CMS-driven pages, structured section layouts, and canonical routes.
           </p>
         </div>
-        <button className="btn btn-primary rounded-pill px-4 shadow-sm" onClick={() => setShowCreateModal(true)}>
-          <i className="bi bi-plus-lg me-2"></i> Create Page
-        </button>
+        <div className="d-flex flex-wrap gap-2">
+          {isAdmin && (
+            <Link to="/admin/courses?new=1" className="btn btn-outline-dark rounded-pill px-4">
+              <i className="bi bi-journal-bookmark me-2"></i> New course
+            </Link>
+          )}
+          <button className="btn btn-primary rounded-pill px-4 shadow-sm" onClick={() => setShowCreateModal(true)}>
+            <i className="bi bi-plus-lg me-2"></i> Create Page
+          </button>
+        </div>
       </div>
 
       {feedback && (

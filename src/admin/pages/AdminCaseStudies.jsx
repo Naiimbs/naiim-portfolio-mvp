@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getAdminContentRegistry } from '../../services/contentRegistry';
 import { getCaseStudyPublishingReadiness } from '../../utils/registryHealth';
 import AdminEmptyState from '../components/AdminEmptyState';
+import { FROM_CASE_STUDIES } from '../config/adminNav';
 
 export default function AdminCaseStudies() {
   const [caseStudies, setCaseStudies] = useState([]);
@@ -134,7 +135,7 @@ export default function AdminCaseStudies() {
                     <td>
                       <div className="d-flex gap-2">
                         <Link
-                          to={`/admin/registry/${cs.id}`}
+                          to={`/admin/registry/${cs.id}${FROM_CASE_STUDIES}`}
                           className="admin-btn admin-btn-primary py-1 px-2"
                           title="Edit in Content Registry CMS"
                         >

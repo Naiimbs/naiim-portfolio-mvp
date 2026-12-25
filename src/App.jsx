@@ -30,8 +30,6 @@ const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'));
 const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'));
 const AdminContent = lazy(() => import('./admin/pages/AdminContent'));
 const AdminBlogEditor = lazy(() => import('./admin/pages/AdminBlogEditor'));
-const AdminProjects = lazy(() => import('./admin/pages/AdminProjects'));
-const AdminProjectEditor = lazy(() => import('./admin/pages/AdminProjectEditor'));
 const AdminCaseStudies = lazy(() => import('./admin/pages/AdminCaseStudies'));
 // Legacy standalone case-study editor (AdminCaseStudyEditor) is retired: it wrote
 // the old case_studies tables that no public route reads. Case studies are now
@@ -163,8 +161,9 @@ export default function App() {
               <Route path="content/blog/:id" element={<AdminBlogEditor />} />
               <Route path="registry" element={<AdminRegistry />} />
               <Route path="registry/:id" element={<AdminRegistryEntry />} />
-              <Route path="projects" element={<AdminProjects />} />
-              <Route path="projects/:id" element={<AdminProjectEditor />} />
+              {/* Projects retired: case studies are edited in one place. Old links land on the list. */}
+              <Route path="projects" element={<Navigate to="/admin/case-studies" replace />} />
+              <Route path="projects/:id" element={<Navigate to="/admin/case-studies" replace />} />
               <Route path="case-studies" element={<AdminCaseStudies />} />
               {/* Legacy editor retired — redirect any deep links to the list (editing is via Content Registry) */}
               <Route path="case-studies/:id" element={<Navigate to="/admin/case-studies" replace />} />

@@ -22,6 +22,7 @@
     "test:webinar": "node scripts/test-webinar-page.mjs",
     "test:regressions": "node scripts/test-4i-workflow.mjs && node scripts/test-project-card-fallbacks.mjs && node scripts/test-scroll-accessibility.mjs",
     "test:admin-unsaved-changes": "node scripts/test-admin-unsaved-changes.mjs",
+    "test:admin-menu": "node scripts/test-admin-menu.mjs",
     "test:admin-honest-saves": "node scripts/test-admin-honest-saves.mjs",
     "test:meet-booking-widget": "node scripts/test-meet-booking-widget.mjs"
   },
