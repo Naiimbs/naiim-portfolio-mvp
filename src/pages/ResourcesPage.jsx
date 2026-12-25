@@ -8,6 +8,7 @@ import { RESOURCE_TYPES, RESOURCE_TYPE_LIST } from '../config/resourceTypes';
 import '../styles/resources.css';
 
 function ResourceCardPreview({ resource, displayTitle, typeCfg }) {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const assets = Array.isArray(resource.assets) ? resource.assets : [];
@@ -46,7 +47,7 @@ function ResourceCardPreview({ resource, displayTitle, typeCfg }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false);
       }}
     >
-      <Link to={`/resources/${resource.slug}`} className="resource-card-preview-link" aria-label={`${displayTitle} visual preview`}>
+      <Link to={`/resources/${resource.slug}`} className="resource-card-preview-link" aria-label={t('resources.visualPreview', { title: displayTitle })}>
         {activeUrl ? (
           <img src={activeUrl} alt={activeAsset?.caption || `${displayTitle} preview`} loading="lazy" decoding="async" />
         ) : (
@@ -58,15 +59,15 @@ function ResourceCardPreview({ resource, displayTitle, typeCfg }) {
       </Link>
       {coverAssets.length > 1 && (
         <>
-          <button type="button" className="resource-cover-control resource-cover-control-prev" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex((activeIndex - 1 + coverAssets.length) % coverAssets.length); }} aria-label="Previous card cover image">
+          <button type="button" className="resource-cover-control resource-cover-control-prev" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex((activeIndex - 1 + coverAssets.length) % coverAssets.length); }} aria-label={t('resources.coverPrevious')}>
             <i className="bi bi-chevron-left"></i>
           </button>
-          <button type="button" className="resource-cover-control resource-cover-control-next" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex((activeIndex + 1) % coverAssets.length); }} aria-label="Next card cover image">
+          <button type="button" className="resource-cover-control resource-cover-control-next" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex((activeIndex + 1) % coverAssets.length); }} aria-label={t('resources.coverNext')}>
             <i className="bi bi-chevron-right"></i>
           </button>
-          <div className="resource-cover-dots" aria-label="Card cover image selector">
+          <div className="resource-cover-dots" aria-label={t('resources.coverSelector')}>
             {coverAssets.map((asset, index) => (
-              <button type="button" key={asset.id || index} className={`resource-cover-dot${index === activeIndex ? ' is-active' : ''}`} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex(index); }} aria-label={`Show card cover image ${index + 1}`}></button>
+              <button type="button" key={asset.id || index} className={`resource-cover-dot${index === activeIndex ? ' is-active' : ''}`} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActiveIndex(index); }} aria-label={t('resources.coverShow', { number: index + 1 })}></button>
             ))}
           </div>
         </>

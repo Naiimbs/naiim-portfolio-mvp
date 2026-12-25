@@ -696,6 +696,15 @@ export function calculateReadingTime(text = '') {
 }
 
 /**
+ * Stored reading times are English ("4 min read"): show them in the page's language.
+ * Any other wording typed in the CMS is kept as it is.
+ */
+export function localizeReadingTime(value, t) {
+  const minutes = /^\s*(\d+)\s*min(?:ute)?s?(?:\s+read)?\s*$/i.exec(value || '')?.[1];
+  return minutes ? t('blog.readingMinutes', { minutes }) : value;
+}
+
+/**
  * Formats reading time display
  */
 export function formatReadingTime(mins = 1) {

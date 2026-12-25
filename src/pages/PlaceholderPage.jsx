@@ -4,19 +4,20 @@ import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
 import SEO from '../components/common/SEO';
 
-export default function PlaceholderPage({ title, description }) {
+export default function PlaceholderPage({ title: titleProp, description: descriptionProp, isNotFound = false }) {
   const { t } = useTranslation();
   const { slug } = useParams();
-  const is404 = title && title.toLowerCase().includes('404');
+  const title = isNotFound ? t('notFound.title') : titleProp;
+  const description = isNotFound ? t('notFound.body') : descriptionProp;
   const pageTitle = title ? `${title} ${slug ? `· ${slug}` : ''}` : 'Portfolio';
-  const eyebrowText = is404 ? t('placeholder.error404') : t('placeholder.comingSoon');
+  const eyebrowText = isNotFound ? t('placeholder.error404') : t('placeholder.comingSoon');
 
   return (
     <MainLayout>
       <SEO
         title={pageTitle}
         description={description}
-        robots={is404 ? 'noindex, nofollow' : 'noindex, follow'}
+        robots={isNotFound ? 'noindex, nofollow' : 'noindex, follow'}
       />
       <section className="section-pad" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
         <div className="container text-center">

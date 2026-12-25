@@ -1,5 +1,13 @@
 {
+  "notFound": {
+    "title": "404 — Page Not Found",
+    "body": "The page you are looking for does not exist."
+  },
   "nav": {
+    "services": "Services",
+    "webinaireia": "AI webinar",
+    "letsTalk": "Let's talk",
+    "languageLabel": "Language",
     "work": "Work",
     "copilot": "Copilot",
     "career": "Career",
@@ -156,6 +164,7 @@
     "starAria": "Rate {{n}} out of 5"
   },
   "blog": {
+    "readingMinutes": "{{minutes}} min read",
     "loadErrorTitle": "The blog could not be loaded",
     "loadErrorBody": "The problem is on our side and the articles are still here. Please try again in a moment.",
     "retry": "Try again",
@@ -514,6 +523,9 @@
     ]
   },
   "work": {
+    "roleLabel": "Roles",
+    "exploreAllTitle": "Explore all work",
+    "viewAllHint": "See the full collection of projects and case studies.",
     "eyebrow": "SELECTED WORK",
     "title": "Products, systems & digital experiences",
     "subtitle": "From startup products and AI systems to Saudi digital services and front-end implementation.",
@@ -569,6 +581,11 @@
     ]
   },
   "resources": {
+    "visualPreview": "{{title}} visual preview",
+    "coverPrevious": "Previous cover image",
+    "coverNext": "Next cover image",
+    "coverSelector": "Choose a cover image",
+    "coverShow": "Show cover image {{number}}",
     "eyebrow": "RESOURCES & SKILLS LIBRARY",
     "title": "Skills, tools & systems I use to think, design and build.",
     "lead": "Reusable workflow playbooks, heuristic audit guides, design system templates, and downloadable reference artifacts.",

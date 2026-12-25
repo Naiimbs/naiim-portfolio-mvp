@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { getLocaleFromPathname } from '../../i18n';
 import { captureCvDownload, validateResourceEmail } from '../../services/marketing';
 import '../../styles/collaboration-popup.css';
 
@@ -8,7 +9,8 @@ import '../../styles/collaboration-popup.css';
  * - Never on first paint: it waits until the visitor has scrolled a good part
  *   of a page, or has spent some time on the site.
  * - Shown once per visitor (localStorage), easy to close (X, Esc, backdrop, "Not now").
- * - The file follows the browser's language (ar / fr / en, English fallback),
+ * - The file follows the page's language on /ar and /fr URLs, the browser's language
+ *   elsewhere (ar / fr / en, English fallback),
  *   and the visitor can switch language before downloading.
  * - Like the CV download, the visitor enters an email first; the download is
  *   registered as a lead (resource-ingest, cv_download action) before the file is served.
@@ -145,10 +147,10 @@ export default function CollaborationDossierPopup() {
 
   const show = useCallback(() => {
     lastFocusRef.current = document.activeElement;
-    setLang(detectBrowserDossierLanguage());
+    setLang(getLocaleFromPathname(pathname) || detectBrowserDossierLanguage());
     setOpen(true);
     markSeen('shown');
-  }, []);
+  }, [pathname]);
 
   // Automatic trigger: scroll depth or time on site, whichever comes first.
   useEffect(() => {
