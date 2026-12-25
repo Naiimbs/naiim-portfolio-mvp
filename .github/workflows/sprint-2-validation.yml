@@ -59,5 +59,16 @@ jobs:
       - name: Run privacy and consent tests
         run: npm run test:privacy-consent
 
+      - name: Run admin tests
+        run: |
+          npm run test:admin-menu
+          npm run test:admin-honest-saves
+          npm run test:admin-unsaved-changes
+          npm run test:admin-ux-fixes
+
+      # Uses the Chrome of the runner and an in-memory database.
+      - name: Run admin browser tests
+        run: npm run test:admin-e2e
+
       - name: Build production bundle
         run: npm run build

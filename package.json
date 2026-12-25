@@ -25,6 +25,7 @@
     "test:admin-menu": "node scripts/test-admin-menu.mjs",
     "test:admin-honest-saves": "node scripts/test-admin-honest-saves.mjs",
     "test:admin-ux-fixes": "node scripts/test-admin-ux-fixes.mjs",
+    "test:admin-e2e": "node scripts/e2e/admin.mjs",
     "test:meet-booking-widget": "node scripts/test-meet-booking-widget.mjs"
   },
   "dependencies": {
@@ -43,6 +44,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
+    "playwright-core": "^1.63.0",
     "vite": "^5.4.6"
   }
 }
