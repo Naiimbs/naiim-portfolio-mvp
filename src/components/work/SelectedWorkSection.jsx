@@ -64,12 +64,16 @@ export default function SelectedWorkSection() {
         const featuredSlugs = normalized
           .filter((project) => project.featured || isMhafAccessibility(project))
           .map((project) => project.slug);
-        const rolesResult = await getPublishedProjectRoles(featuredSlugs);
+        // Roles live in the registry; the retired projects table only covers entries not copied yet.
+        const withoutRoles = normalized
+          .filter((project) => featuredSlugs.includes(project.slug) && project.roles.length === 0)
+          .map((project) => project.slug);
+        const rolesResult = await getPublishedProjectRoles(withoutRoles);
         if (!isMounted) return;
         setEntries(normalized.map((project) => ({
           ...project,
           featured: Boolean(project.featured || isMhafAccessibility(project)),
-          roles: rolesResult.data?.[project.slug] || project.roles || [],
+          roles: project.roles.length > 0 ? project.roles : rolesResult.data?.[project.slug] || [],
         })));
         if (normalized.length === 0) {
           setEmpty(true);

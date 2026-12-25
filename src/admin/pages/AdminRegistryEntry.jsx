@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   getContentRegistryEntryById,
@@ -317,6 +317,10 @@ function PublishingReadinessCard({ readiness, isAlreadyLive, onPublish, publishi
 export default function AdminRegistryEntry() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromCaseStudies = searchParams.get('from') === 'case-studies';
+  const listPath = fromCaseStudies ? '/admin/case-studies' : '/admin/registry';
+  const listName = fromCaseStudies ? 'Case Studies' : 'Content Registry';
 
   // Server state
   const [entry, setEntry] = useState(null);
@@ -338,6 +342,7 @@ export default function AdminRegistryEntry() {
   const [description, setDescription] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [tags, setTags] = useState('');
+  const [roles, setRoles] = useState('');
   const [category, setCategory] = useState('');
   const [year, setYear] = useState('');
 
@@ -404,6 +409,7 @@ export default function AdminRegistryEntry() {
     setDescription(meta.description || '');
     setSubtitle(meta.subtitle || '');
     setTags(Array.isArray(meta.tags) ? meta.tags.join(', ') : '');
+    setRoles(Array.isArray(meta.roles) ? meta.roles.join(', ') : '');
     setCategory(meta.category || '');
     setYear(meta.year ? String(meta.year) : '');
     setHeroImage(meta.heroImage || '');
@@ -446,6 +452,7 @@ export default function AdminRegistryEntry() {
       badge: meta.badge || '', kicker: meta.kicker || '',
       description: meta.description || '', subtitle: meta.subtitle || '',
       tags: Array.isArray(meta.tags) ? meta.tags.join(', ') : '',
+      roles: Array.isArray(meta.roles) ? meta.roles.join(', ') : '',
       category: meta.category || '', year: meta.year ? String(meta.year) : '',
       heroImage: meta.heroImage || '', heroImageAlt: meta.heroImageAlt || '',
       logoLetter: meta.logoMark?.letter || '', logoClass: meta.logoMark?.className || '',
@@ -462,19 +469,19 @@ export default function AdminRegistryEntry() {
       status !== o.status || visibility !== o.visibility || featured !== o.featured ||
       String(sortOrder) !== o.sortOrder || publicRoute !== o.publicRoute ||
       badge !== o.badge || kicker !== o.kicker || description !== o.description ||
-      subtitle !== o.subtitle || tags !== o.tags || category !== o.category ||
+      subtitle !== o.subtitle || tags !== o.tags || roles !== o.roles || category !== o.category ||
       year !== o.year || heroImage !== o.heroImage || heroImageAlt !== o.heroImageAlt ||
       logoLetter !== o.logoLetter || logoClass !== o.logoClass ||
       JSON.stringify(caseStudy || null) !== o.caseStudyStr
     );
     setIsDirty(changed);
-  }, [title, slug, contentType, status, visibility, featured, sortOrder, publicRoute, badge, kicker, description, subtitle, tags, category, year, heroImage, heroImageAlt, logoLetter, logoClass, caseStudy]);
+  }, [title, slug, contentType, status, visibility, featured, sortOrder, publicRoute, badge, kicker, description, subtitle, tags, roles, category, year, heroImage, heroImageAlt, logoLetter, logoClass, caseStudy]);
 
   // ── Navigation guard ──────────────────────────────────────────────────────
   const handleBack = useCallback(() => {
     if (isDirty && !window.confirm('You have unsaved changes.\n\nDiscard them and leave?')) return;
-    navigate('/admin/registry');
-  }, [isDirty, navigate]);
+    navigate(listPath);
+  }, [isDirty, navigate, listPath]);
 
   // ── Browser-level unsaved changes protection (Phase 15.1) ────────────────
   useEffect(() => {
@@ -551,6 +558,8 @@ export default function AdminRegistryEntry() {
     if (subtitle.trim()) metadata.subtitle = subtitle.trim(); else delete metadata.subtitle;
     const tagsArr = tags.split(',').map((t) => t.trim()).filter(Boolean);
     if (tagsArr.length) metadata.tags = tagsArr; else delete metadata.tags;
+    const rolesArr = roles.split(',').map((r) => r.trim()).filter(Boolean);
+    if (rolesArr.length) metadata.roles = rolesArr; else delete metadata.roles;
     if (category.trim()) metadata.category = category.trim(); else delete metadata.category;
     if (year.trim() && !isNaN(Number(year))) metadata.year = Number(year); else delete metadata.year;
     if (heroImage.trim()) metadata.heroImage = heroImage.trim(); else delete metadata.heroImage;
@@ -790,13 +799,14 @@ export default function AdminRegistryEntry() {
       badge: badge || undefined, kicker: kicker || undefined,
       description: description || undefined, subtitle: subtitle || undefined,
       tags: tags ? tags.split(',').map((t) => t.trim()).filter(Boolean) : undefined,
+      roles: roles ? roles.split(',').map((r) => r.trim()).filter(Boolean) : undefined,
       category: category || undefined,
       year: year && !isNaN(Number(year)) ? Number(year) : undefined,
       heroImage: heroImage || undefined, heroImageAlt: heroImageAlt || undefined,
       logoMark: (logoLetter || logoClass) ? { letter: logoLetter, className: logoClass } : (entry?.metadata?.logoMark),
       caseStudy: contentType === 'case-study' ? caseStudy : undefined,
     },
-  }), [entry, title, slug, contentType, status, visibility, featured, sortOrder, publicRoute, badge, kicker, description, subtitle, tags, category, year, heroImage, heroImageAlt, logoLetter, logoClass, caseStudy]);
+  }), [entry, title, slug, contentType, status, visibility, featured, sortOrder, publicRoute, badge, kicker, description, subtitle, tags, roles, category, year, heroImage, heroImageAlt, logoLetter, logoClass, caseStudy]);
 
   const liveHealth = useMemo(() => {
     if (!entry) return null;
@@ -828,8 +838,8 @@ export default function AdminRegistryEntry() {
           <i className="bi bi-exclamation-octagon-fill text-danger" />
           <div>{fetchError}</div>
         </div>
-        <Link to="/admin/registry" className="admin-btn admin-btn-secondary">
-          <i className="bi bi-arrow-left me-1" /> Back to Registry
+        <Link to={listPath} className="admin-btn admin-btn-secondary">
+          <i className="bi bi-arrow-left me-1" /> Back to {listName}
         </Link>
       </div>
     );
@@ -850,7 +860,7 @@ export default function AdminRegistryEntry() {
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
           <button type="button" className="admin-btn admin-btn-secondary mb-2" onClick={handleBack} style={{ fontSize: '0.8rem' }}>
-            <i className="bi bi-arrow-left me-1" /> Content Registry
+            <i className="bi bi-arrow-left me-1" /> {listName}
           </button>
           <h2 className="fs-4 fw-bold mb-1" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
             {entry?.title || 'Registry Entry'}
@@ -1043,6 +1053,12 @@ export default function AdminRegistryEntry() {
                     <FormField label="Tags" hint="Comma-separated. e.g. Product Design, UX/UI, AI">
                       <input type="text" className="form-control form-control-sm" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Product Design, UX/UI, AI" disabled={saving} />
                     </FormField>
+
+                    {contentType === 'case-study' && (
+                      <FormField label="Roles" hint="Comma-separated. Your roles on the project, shown on the home page.">
+                        <input type="text" className="form-control form-control-sm" value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="Product Designer, UX/UI" disabled={saving} />
+                      </FormField>
+                    )}
 
                     <div className="row g-3">
                       <div className="col-md-6">

@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState, useEffect } from 'react';
-import { getAdminProjects } from '../../services/projects';
 import { getAdminAgents } from '../../services/agents';
+import { getPublishedPublicContentByType, normalizeRegistryEntry } from '../../services/contentRegistry';
 import StoryPresentationSection from './StoryPresentationSection';
 import LearningModuleSection from './LearningModuleSection';
 
@@ -157,6 +157,12 @@ function TextSection({ config = {} }) {
   );
 }
 
+// Published case studies, shaped for the project grid
+async function loadCaseStudyCards() {
+  const { data } = await getPublishedPublicContentByType('case-study');
+  return (data || []).map((entry) => normalizeRegistryEntry(entry)).map((project) => ({ ...project, image: project.heroImage }));
+}
+
 // 3. Project Grid Section
 function ProjectGridSection({ config = {} }) {
   const eyebrow = config.eyebrow || '';
@@ -171,15 +177,13 @@ function ProjectGridSection({ config = {} }) {
   useEffect(() => {
     async function loadTargetProjects() {
       if (Array.isArray(projectIds) && projectIds.length > 0) {
-        const res = await getAdminProjects();
-        const all = res.data || [];
+        const all = await loadCaseStudyCards();
         const filtered = projectIds.map((id) => all.find((p) => String(p.id) === String(id))).filter(Boolean);
         setResolvedProjects(filtered);
       } else if (config.projects) {
         setResolvedProjects(config.projects);
       } else {
-        const res = await getAdminProjects();
-        setResolvedProjects((res.data || []).slice(0, 6));
+        setResolvedProjects((await loadCaseStudyCards()).slice(0, 6));
       }
     }
     loadTargetProjects();

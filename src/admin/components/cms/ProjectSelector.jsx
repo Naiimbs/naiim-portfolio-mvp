@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAdminProjects } from '../../../services/projects';
+import { getAdminContentRegistry } from '../../../services/contentRegistry';
 
 export default function ProjectSelector({ selectedIds = [], onChange }) {
   const [allProjects, setAllProjects] = useState([]);
@@ -12,7 +12,7 @@ export default function ProjectSelector({ selectedIds = [], onChange }) {
 
   async function loadProjects() {
     setLoading(true);
-    const res = await getAdminProjects();
+    const res = await getAdminContentRegistry({ contentType: 'case-study' });
     setAllProjects(res.data || []);
     setLoading(false);
   }
@@ -23,7 +23,7 @@ export default function ProjectSelector({ selectedIds = [], onChange }) {
 
   const availableProjects = allProjects.filter((p) => {
     const isSelected = selectedIds.some((id) => String(id) === String(p.id));
-    const matchesSearch = (p.title || '').toLowerCase().includes(search.toLowerCase()) || (p.category || '').toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = (p.title || '').toLowerCase().includes(search.toLowerCase()) || (p.metadata?.category || '').toLowerCase().includes(search.toLowerCase());
     return !isSelected && matchesSearch;
   });
 

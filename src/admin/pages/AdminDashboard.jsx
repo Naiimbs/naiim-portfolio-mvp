@@ -2,10 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdminContentRegistry } from '../../services/contentRegistry';
 import { getAdminPages, getAllAdminPageSections, getAdminNavigationItems, getAdminSiteSettings } from '../../services/siteCms';
-import { getAdminProjects } from '../../services/projects';
-import { getAdminCaseStudies } from '../../services/caseStudies';
-import { getAdminAgents } from '../../services/agents';
-import { getAdminMedia } from '../../services/media';
 import { computeRegistryHealthSummary } from '../../utils/registryHealth';
 import { isSupabaseConfigured } from '../../lib/supabase';
 
@@ -15,6 +11,7 @@ export default function AdminDashboard() {
     registryPublished: 0,
     registryDrafts: 0,
     registryCaseStudies: 0,
+    registryCaseStudiesPublished: 0,
     registryPages: 0,
     pagesCount: 0,
     pagesPublished: 0,
@@ -24,10 +21,6 @@ export default function AdminDashboard() {
     navTotal: 0,
     siteSettingsConfigured: false,
     siteName: '',
-    projectsCount: 0,
-    caseStudiesCount: 0,
-    agentsCount: 0,
-    mediaCount: 0,
     registryHealth: { avgScore: 100, totalErrors: 0, totalWarnings: 0, level: 'ok' },
   });
   const [loading, setLoading] = useState(true);
@@ -42,20 +35,12 @@ export default function AdminDashboard() {
           sectionsRes,
           navRes,
           settingsRes,
-          projRes,
-          csRes,
-          agentRes,
-          mediaRes,
         ] = await Promise.all([
           getAdminContentRegistry(),
           getAdminPages(),
           getAllAdminPageSections(),
           getAdminNavigationItems(),
           getAdminSiteSettings(),
-          getAdminProjects(),
-          getAdminCaseStudies(),
-          getAdminAgents(),
-          getAdminMedia(),
         ]);
 
         const entries = regRes.data || [];
@@ -68,6 +53,7 @@ export default function AdminDashboard() {
         const regPublished = entries.filter((e) => e.status === 'published').length;
         const regDrafts = entries.filter((e) => e.status === 'draft').length;
         const regCaseStudies = entries.filter((e) => e.content_type === 'case-study').length;
+        const regCaseStudiesPublished = entries.filter((e) => e.content_type === 'case-study' && e.status === 'published').length;
         const regPages = entries.filter((e) => e.content_type === 'page').length;
 
         const pagesPub = pages.filter((p) => p.status === 'published').length;
@@ -85,6 +71,7 @@ export default function AdminDashboard() {
           registryPublished: regPublished,
           registryDrafts: regDrafts,
           registryCaseStudies: regCaseStudies,
+          registryCaseStudiesPublished: regCaseStudiesPublished,
           registryPages: regPages,
           pagesCount: pages.length,
           pagesPublished: pagesPub,
@@ -94,10 +81,6 @@ export default function AdminDashboard() {
           navTotal: navItems.length,
           siteSettingsConfigured: hasCoreSettings,
           siteName: settings.site_name || 'Naïm Bsili',
-          projectsCount: (projRes.data || []).length,
-          caseStudiesCount: (csRes.data || []).length,
-          agentsCount: (agentRes.data || []).length,
-          mediaCount: (mediaRes.data || []).length,
           registryHealth: healthSummary,
         });
       } catch (err) {
@@ -165,7 +148,7 @@ export default function AdminDashboard() {
             </div>
             <div className="h3 fw-bold mb-1">{loading ? '—' : stats.registryCaseStudies}</div>
             <div className="text-muted small">
-              All 9 canonical cases synchronized
+              {stats.registryCaseStudiesPublished} published
             </div>
           </div>
         </div>

@@ -72,6 +72,9 @@ jobs:
       - name: Test that the admin reports only confirmed saves
         run: npm run test:admin-honest-saves
 
+      - name: Validate the admin menu
+        run: npm run test:admin-menu
+
       - name: Run regression suite
         run: npm run test:regressions
 

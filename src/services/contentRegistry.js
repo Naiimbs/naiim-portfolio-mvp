@@ -469,6 +469,7 @@ export function normalizeRegistryEntry(entry, presentationAsset = null) {
   const description = meta.description || '';
   const subtitle = meta.subtitle || '';
   const tags = Array.isArray(meta.tags) ? meta.tags : [];
+  const roles = Array.isArray(meta.roles) ? meta.roles.filter((role) => typeof role === 'string' && role.trim()) : [];
   const category = meta.category || '';
   const year = meta.year || null;
   const route = entry.public_route || getContentTypeRoute(entry);
@@ -529,6 +530,7 @@ export function normalizeRegistryEntry(entry, presentationAsset = null) {
     description,
     subtitle,
     tags,
+    roles,
     category,
     year,
     heroImage,
