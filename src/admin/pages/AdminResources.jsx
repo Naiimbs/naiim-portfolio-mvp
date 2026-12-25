@@ -240,6 +240,7 @@ export default function AdminResources() {
               <select
                 className="form-select form-select-sm"
                 value={activeStatusFilter}
+                aria-label="Filter by status"
                 onChange={(e) => handleStatusChange(e.target.value)}
               >
                 <option value="all">All Statuses</option>

@@ -113,6 +113,7 @@ export default function AdminMarketingDownloads() {
           <div className="col-12 col-md-4 col-lg-3">
             <select
               className="form-select form-select-sm"
+              aria-label="Filter by resource type"
               value={typeFilter}
               onChange={(e) => {
                 setTypeFilter(e.target.value);

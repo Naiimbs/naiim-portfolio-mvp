@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, useId, isValidElement, cloneElement } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -52,12 +52,16 @@ function SectionTitle({ icon, children }) {
 }
 
 function FormField({ label, required, hint, error, children }) {
+  const id = useId();
+  // Link the label to its field when the field is a plain control.
+  const isControl = isValidElement(children) && ['input', 'select', 'textarea'].includes(children.type);
+  const fieldId = isControl ? children.props.id || id : undefined;
   return (
     <div className="mb-3">
-      <label className="form-label fw-semibold small text-dark mb-1" style={{ fontSize: '0.8rem' }}>
+      <label htmlFor={fieldId} className="form-label fw-semibold small text-dark mb-1" style={{ fontSize: '0.8rem' }}>
         {label}{required && <span className="text-danger ms-1">*</span>}
       </label>
-      {children}
+      {isControl ? cloneElement(children, { id: fieldId }) : children}
       {hint && !error && <div className="form-text text-muted" style={{ fontSize: '0.73rem' }}>{hint}</div>}
       {error && <div className="invalid-feedback d-block" style={{ fontSize: '0.73rem' }}>{error}</div>}
     </div>
@@ -903,7 +907,7 @@ export default function AdminRegistryEntry() {
               </a>
             )
           )}
-          <button type="button" className="admin-btn admin-btn-primary" onClick={handleSave} disabled={saving || !isDirty} style={{ fontSize: '0.8rem', opacity: (!isDirty && !saving) ? 0.6 : 1 }}>
+          <button type="button" className="admin-btn admin-btn-primary admin-save-action" onClick={handleSave} disabled={saving || !isDirty} style={{ fontSize: '0.8rem', opacity: (!isDirty && !saving) ? 0.6 : 1 }}>
             {saving ? (
               <><span className="spinner-border spinner-border-sm me-2" role="status" />Saving…</>
             ) : (

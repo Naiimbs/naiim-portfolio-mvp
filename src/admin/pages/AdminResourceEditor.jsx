@@ -574,7 +574,7 @@ export default function AdminResourceEditor() {
           )}
           <button
             type="button"
-            className="btn btn-success btn-sm px-3 d-flex align-items-center gap-2"
+            className="btn btn-success btn-sm px-3 d-flex align-items-center justify-content-center gap-2 admin-save-action"
             style={{ backgroundColor: 'var(--green, #087f66)' }}
             onClick={handleSave}
             disabled={saving}

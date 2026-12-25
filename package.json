@@ -24,6 +24,7 @@
     "test:admin-unsaved-changes": "node scripts/test-admin-unsaved-changes.mjs",
     "test:admin-menu": "node scripts/test-admin-menu.mjs",
     "test:admin-honest-saves": "node scripts/test-admin-honest-saves.mjs",
+    "test:admin-ux-fixes": "node scripts/test-admin-ux-fixes.mjs",
     "test:meet-booking-widget": "node scripts/test-meet-booking-widget.mjs"
   },
   "dependencies": {

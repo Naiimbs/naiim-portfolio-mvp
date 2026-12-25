@@ -215,7 +215,7 @@ export default function AdminThemeSettings() {
           <button type="button" className="btn btn-outline-danger rounded-pill px-3" onClick={handleResetToDefault} disabled={saving}>
             Reset Defaults
           </button>
-          <button type="button" className="btn btn-primary rounded-pill px-4 shadow-sm" onClick={handleSave} disabled={saving || loading}>
+          <button type="button" className="btn btn-primary rounded-pill px-4 shadow-sm admin-save-action" onClick={handleSave} disabled={saving || loading}>
             {saving ? 'Saving...' : 'Save Theme'}
           </button>
         </div>
@@ -253,6 +253,7 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Brand Primary</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Brand Primary (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.brandPrimary}
@@ -260,6 +261,7 @@ export default function AdminThemeSettings() {
                         title="Choose color"
                       />
                       <input
+                        aria-label="Brand Primary"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.brandPrimary ? 'is-invalid' : ''}`}
                         value={theme.colors.brandPrimary}
@@ -272,6 +274,7 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Brand Primary Hover</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Brand Primary Hover (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.brandPrimaryHover}
@@ -279,6 +282,7 @@ export default function AdminThemeSettings() {
                         title="Choose color"
                       />
                       <input
+                        aria-label="Brand Primary Hover"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.brandPrimaryHover ? 'is-invalid' : ''}`}
                         value={theme.colors.brandPrimaryHover}
@@ -291,12 +295,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Accent (Warm Gold / Highlights)</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Accent (Warm Gold / Highlights) (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.accent}
                         onChange={(e) => handleColorChange('accent', e.target.value)}
                       />
                       <input
+                        aria-label="Accent (Warm Gold / Highlights)"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.accent ? 'is-invalid' : ''}`}
                         value={theme.colors.accent}
@@ -309,12 +315,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Brand Secondary (Dark Charcoal / Ink)</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Brand Secondary (Dark Charcoal / Ink) (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.brandSecondary}
                         onChange={(e) => handleColorChange('brandSecondary', e.target.value)}
                       />
                       <input
+                        aria-label="Brand Secondary (Dark Charcoal / Ink)"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.brandSecondary ? 'is-invalid' : ''}`}
                         value={theme.colors.brandSecondary}
@@ -327,6 +335,7 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Global Body Background</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Global Body Background (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.bodyBg || '#ffffff'}
@@ -334,6 +343,7 @@ export default function AdminThemeSettings() {
                         title="Choose body background color"
                       />
                       <input
+                        aria-label="Global Body Background"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.bodyBg ? 'is-invalid' : ''}`}
                         value={theme.colors.bodyBg || '#ffffff'}
@@ -346,12 +356,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Surface Muted (Cards / Chips)</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Surface Muted (Cards / Chips) (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.surfaceMuted}
                         onChange={(e) => handleColorChange('surfaceMuted', e.target.value)}
                       />
                       <input
+                        aria-label="Surface Muted (Cards / Chips)"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.surfaceMuted ? 'is-invalid' : ''}`}
                         value={theme.colors.surfaceMuted}
@@ -364,12 +376,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Surface Card Color (Elevated)</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Surface Card Color (Elevated) (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.surface}
                         onChange={(e) => handleColorChange('surface', e.target.value)}
                       />
                       <input
+                        aria-label="Surface Card Color (Elevated)"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.surface ? 'is-invalid' : ''}`}
                         value={theme.colors.surface}
@@ -382,12 +396,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Text Primary</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Text Primary (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.textPrimary}
                         onChange={(e) => handleColorChange('textPrimary', e.target.value)}
                       />
                       <input
+                        aria-label="Text Primary"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.textPrimary ? 'is-invalid' : ''}`}
                         value={theme.colors.textPrimary}
@@ -400,12 +416,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Text Secondary</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Text Secondary (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.textSecondary}
                         onChange={(e) => handleColorChange('textSecondary', e.target.value)}
                       />
                       <input
+                        aria-label="Text Secondary"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.textSecondary ? 'is-invalid' : ''}`}
                         value={theme.colors.textSecondary}
@@ -418,12 +436,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Border / Divider</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Border / Divider (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.colors.border}
                         onChange={(e) => handleColorChange('border', e.target.value)}
                       />
                       <input
+                        aria-label="Border / Divider"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.border ? 'is-invalid' : ''}`}
                         value={theme.colors.border}
@@ -546,6 +566,7 @@ export default function AdminThemeSettings() {
                         <i className="bi bi-arrows-expand"></i>
                       </span>
                       <input
+                        aria-label="Container Max-Width"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.layout_containerMaxWidth ? 'is-invalid' : ''}`}
                         value={layout.containerMaxWidth}
@@ -596,6 +617,7 @@ export default function AdminThemeSettings() {
                         <i className="bi bi-layout-three-columns"></i>
                       </span>
                       <input
+                        aria-label="Horizontal Padding"
                         type="text"
                         className={`form-control font-monospace ${validationErrors.layout_containerPaddingX ? 'is-invalid' : ''}`}
                         value={layout.containerPaddingX}
@@ -627,6 +649,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Heading Font Stack</label>
                     <input
+                      aria-label="Heading Font Stack"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.typography.fontHeading}
@@ -636,6 +659,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Body Font Stack</label>
                     <input
+                      aria-label="Body Font Stack"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.typography.fontBody}
@@ -659,6 +683,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Small Radius</label>
                     <input
+                      aria-label="Small Radius"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.radius.sm}
@@ -669,6 +694,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Medium Radius</label>
                     <input
+                      aria-label="Medium Radius"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.radius.md}
@@ -679,6 +705,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Large Radius</label>
                     <input
+                      aria-label="Large Radius"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.radius.lg}
@@ -689,6 +716,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Pill Radius</label>
                     <input
+                      aria-label="Pill Radius"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.radius.pill}
@@ -701,12 +729,14 @@ export default function AdminThemeSettings() {
                     <label className="form-label small fw-semibold">Button Primary BG</label>
                     <div className="input-group input-group-sm">
                       <input
+                        aria-label="Button Primary BG (colour picker)"
                         type="color"
                         className="form-control form-control-color"
                         value={theme.buttons.primaryBg}
                         onChange={(e) => handleButtonChange('primaryBg', e.target.value)}
                       />
                       <input
+                        aria-label="Button Primary BG"
                         type="text"
                         className="form-control font-monospace"
                         value={theme.buttons.primaryBg}
@@ -718,6 +748,7 @@ export default function AdminThemeSettings() {
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Button Border Radius</label>
                     <input
+                      aria-label="Button Border Radius"
                       type="text"
                       className="form-control form-control-sm font-monospace"
                       value={theme.buttons.borderRadius}

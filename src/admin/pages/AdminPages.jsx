@@ -276,7 +276,7 @@ export default function AdminPages() {
         </div>
       ) : filteredPages.length > 0 ? (
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div className="table-responsive">
+          <div className="table-responsive admin-sticky-actions">
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr>
