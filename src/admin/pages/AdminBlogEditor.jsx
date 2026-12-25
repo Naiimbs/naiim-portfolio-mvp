@@ -309,6 +309,9 @@ export default function AdminBlogEditor() {
       }
     }
 
+    // Publish passes the status to store: the state set by the same click isn't visible here yet.
+    const nextStatus = opts.status || status;
+
     setSaving(true);
     setFeedback(null);
 
@@ -322,7 +325,7 @@ export default function AdminBlogEditor() {
     ].join(' ').trim();
     const wordCount = bodyText ? bodyText.split(/\s+/).filter(Boolean).length : 0;
     const readingTime = `${Math.max(1, Math.round(wordCount / 200))} min read`;
-    const nextPublishedAt = status === 'published' ? publishedAt || new Date().toISOString() : publishedAt || undefined;
+    const nextPublishedAt = nextStatus === 'published' ? publishedAt || new Date().toISOString() : publishedAt || undefined;
 
     const isAvailable = await checkSlugAvailable(cleanSlug, isNew ? null : id);
     if (!isAvailable) {
@@ -349,7 +352,7 @@ export default function AdminBlogEditor() {
       title: title.trim(),
       slug: cleanSlug,
       content_type: 'blog',
-      status,
+      status: nextStatus,
       visibility: 'public',
       featured,
       public_route: `/blog/${cleanSlug}`,
@@ -390,7 +393,8 @@ export default function AdminBlogEditor() {
       setFeedback({ type: 'danger', message: `Save error: ${res.error.message}` });
     } else {
       setDirty(false);
-      setInitialStatus(status);
+      if (opts.status) setStatus(nextStatus);
+      setInitialStatus(nextStatus);
       setPublishedAt(nextPublishedAt || null);
       if (opts.silent) {
         setFeedback({ type: 'info', message: 'Autosaved.' });
@@ -420,14 +424,12 @@ export default function AdminBlogEditor() {
     if (!quality.isReady) {
       setFeedback({
         type: 'danger',
-        message: `Cannot publish article. Blocking errors: ${quality.blockingErrors.map((e) => e.message).join(' ')}`,
+        message: `Cannot publish article. Blocking errors: ${quality.blockingErrors.join(' ')}`,
       });
       return;
     }
 
-    setStatus('published');
-    setDirty(true);
-    setTimeout(() => handleSave({ skipTransitionCheck: true }), 100);
+    await handleSave({ skipTransitionCheck: true, status: 'published' });
   };
 
   const mdInputRef = useRef(null);
@@ -1431,7 +1433,7 @@ export default function AdminBlogEditor() {
                 </strong>
                 <ul className="mb-0 small ps-3">
                   {quality.blockingErrors.map((err) => (
-                    <li key={err.code}>{err.message}</li>
+                    <li key={err}>{err}</li>
                   ))}
                 </ul>
               </div>
@@ -1444,7 +1446,7 @@ export default function AdminBlogEditor() {
                 </strong>
                 <ul className="mb-0 small ps-3">
                   {quality.warnings.map((w) => (
-                    <li key={w.code}>{w.message}</li>
+                    <li key={w}>{w}</li>
                   ))}
                 </ul>
               </div>
