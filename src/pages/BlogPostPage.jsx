@@ -6,7 +6,7 @@ import MainLayout from '../layouts/MainLayout';
 import PageRenderer from '../components/cms/PageRenderer';
 import BlogLoadError from '../components/blog/BlogLoadError';
 import AdSlot from '../components/monetization/AdSlot';
-import { getBlogPostBySlug, resolveContentSeo } from '../services/contentOperations';
+import { getBlogPostBySlug, localizeReadingTime, resolveContentSeo } from '../services/contentOperations';
 import { resolveAsset } from '../services/assetRegistry';
 import { recordPostView } from '../services/engagement';
 import ShareButtons from '../components/blog/ShareButtons';
@@ -235,7 +235,7 @@ export default function BlogPostPage() {
                 {views !== null && (
                   <span><i className="bi bi-eye me-1"></i>{t('blog.views', { count: views })}</span>
                 )}
-                <span><i className="bi bi-clock me-1"></i>{meta.readingTime || t('blog.readingFallback')}</span>
+                <span><i className="bi bi-clock me-1"></i>{localizeReadingTime(meta.readingTime, t) || t('blog.readingFallback')}</span>
               </span>
             </div>
 

@@ -41,7 +41,9 @@ export default function Footer() {
   const brandName = i18n.language?.startsWith('ar')
     ? t('about.displayName', 'نعيم بصيلي')
     : (siteSettings?.site_name || t('about.displayName', 'NAÏM BSILI'));
-  const copyrightText = siteSettings?.copyright_text || t('footer.rights');
+  // The CMS holds a single (English) line: translated pages use their own text.
+  const isTranslated = /^(ar|fr)/.test(i18n.language || '');
+  const copyrightText = (!isTranslated && siteSettings?.copyright_text) || t('footer.rights');
   const emailAddr = siteSettings?.contact_email ? `mailto:${siteSettings.contact_email}` : 'mailto:hi@naiimbsili.com';
   const linkedinUrl = siteSettings?.linkedin || 'https://tn.linkedin.com/in/bsili-naiim';
   const githubUrl = siteSettings?.github || 'https://github.com/naiimbsili';
@@ -59,6 +61,7 @@ export default function Footer() {
     '/agents': 'nav.agents',
     '/agents/': 'nav.agents',
     '/resources': 'nav.resources',
+    '/blog': 'nav.blog',
     '/about': 'nav.about',
     '/about/': 'nav.about',
     '/p/my-journey': 'nav.myJourney',

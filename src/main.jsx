@@ -13,6 +13,7 @@ import './motion/experience-motion.css';
 import './ui/theme/theme.css';
 import './styles/winni.css';
 import './styles/assestini.css';
+import './styles/arabic.css';
 
 // Initialize Microsoft Clarity once
 initClarity();

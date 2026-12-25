@@ -22,7 +22,7 @@ function getServicesPageLanguage() {
  * the navbar.
  */
 export default function LanguageSwitcher({ className = '' }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const isServicesPage = /^\/p\/services\/?$/.test(location.pathname);
@@ -87,7 +87,7 @@ export default function LanguageSwitcher({ className = '' }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Language: ${active.name}`}
+        aria-label={`${t('nav.languageLabel', 'Language')}: ${active.name}`}
         title={active.name}
       >
         <i className="bi bi-translate"></i>

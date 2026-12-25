@@ -1,0 +1,50 @@
+/*
+ * Arabic letters are joined: any letter-spacing pulls them apart.
+ * Kept in one place so a new component cannot bring the problem back.
+ * Content marked dir="ltr" (Latin names, code) keeps its own spacing.
+ */
+html[dir="rtl"] body *:not([dir="ltr"], [dir="ltr"] *) {
+  letter-spacing: 0 !important;
+}
+
+/* Small labels sized for Latin capitals are too small to read in Arabic. */
+html[dir="rtl"] :is(
+  .eyebrow,
+  .beta-badge,
+  .badge,
+  .project-kicker,
+  .project-badge,
+  .hero-redesign__intent-prompt,
+  .recommendation-feature-label,
+  .resource-type-pill,
+  .resource-featured-pill,
+  .journey-node__title,
+  .journey-node__subtitle,
+  .journey-node__caption,
+  .journey-node__number,
+  .journey-detail__index,
+  .journey-detail__description,
+  .journey-detail__current,
+  .about-role-scope__label,
+  .footer-links a,
+  .footer-links button,
+  .copyright,
+  .feature-kicker,
+  .hero-redesign__intent-options button,
+  .hero-redesign__proof span,
+  .recommendation-open span,
+  .skill-cloud span,
+  .lab-card p,
+  .plugin-card p,
+  .plugin-card > span,
+  .mini-project-card small,
+  .about-grid small,
+  .about-grid p.small,
+  .resource-refinement-field span
+) {
+  font-size: 0.8rem !important;
+}
+
+html[dir="rtl"] :is(.project-role-label, small.text-uppercase, .plugin-card span, .about-role-scope__list li, .about-grid p) {
+  font-size: max(0.8rem, 12.5px) !important;
+}

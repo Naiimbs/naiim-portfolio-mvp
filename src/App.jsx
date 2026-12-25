@@ -216,7 +216,7 @@ export default function App() {
           </Route>
 
           {/* 404 Route */}
-          <Route path="*" element={<PlaceholderPage title="404 — Page Not Found" description="The page you are looking for does not exist." />} />
+          <Route path="*" element={<PlaceholderPage isNotFound />} />
         </Routes>
       </Suspense>
     </AuthProvider>

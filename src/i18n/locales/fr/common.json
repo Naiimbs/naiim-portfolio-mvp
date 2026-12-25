@@ -1,5 +1,13 @@
 {
+  "notFound": {
+    "title": "404 — Page introuvable",
+    "body": "La page que vous cherchez n’existe pas."
+  },
   "nav": {
+    "services": "Services",
+    "webinaireia": "Webinaire IA",
+    "letsTalk": "Discutons",
+    "languageLabel": "Langue",
     "work": "Projets",
     "copilot": "Copilot",
     "career": "Parcours",
@@ -156,6 +164,7 @@
     "starAria": "Noter {{n}} sur 5"
   },
   "blog": {
+    "readingMinutes": "{{minutes}} min de lecture",
     "loadErrorTitle": "Le blog n’a pas pu se charger",
     "loadErrorBody": "Le problème vient de notre côté et les articles sont toujours là. Réessayez dans un instant.",
     "retry": "Réessayer",
@@ -514,6 +523,9 @@
     ]
   },
   "work": {
+    "roleLabel": "Rôles",
+    "exploreAllTitle": "Voir tous les projets",
+    "viewAllHint": "Parcourez tous les projets et toutes les études de cas.",
     "eyebrow": "PROJETS SÉLECTIONNÉS",
     "title": "Produits, systèmes & expériences numériques",
     "subtitle": "Des produits de startups et systèmes IA aux services numériques saoudiens et à l’intégration front-end.",
@@ -569,6 +581,11 @@
     ]
   },
   "resources": {
+    "visualPreview": "Aperçu : {{title}}",
+    "coverPrevious": "Image de couverture précédente",
+    "coverNext": "Image de couverture suivante",
+    "coverSelector": "Choisir une image de couverture",
+    "coverShow": "Afficher l’image de couverture {{number}}",
     "eyebrow": "BIBLIOTHÈQUE DE RESSOURCES & SKILLS",
     "title": "Compétences, outils & systèmes que j’utilise pour penser, concevoir et construire.",
     "lead": "Playbooks de workflows, guides d’audits heuristiques, templates de design systems et artefacts de référence téléchargeables.",

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
 import BlogLoadError from '../components/blog/BlogLoadError';
 import AdSlot from '../components/monetization/AdSlot';
-import { getPublishedBlogPosts } from '../services/contentOperations';
+import { getPublishedBlogPosts, localizeReadingTime } from '../services/contentOperations';
 import { resolveAsset } from '../services/assetRegistry';
 import { getPageBySlug } from '../services/siteCms';
 
@@ -168,7 +168,7 @@ export default function BlogPage() {
                             {meta.category || t('blog.categoryFallback')}
                           </span>
                           <span className="text-muted small" style={{ fontSize: '0.75rem' }}>
-                            {meta.readingTime || t('blog.readingFallback')}
+                            {localizeReadingTime(meta.readingTime, t) || t('blog.readingFallback')}
                           </span>
                         </div>
 
