@@ -144,6 +144,9 @@
     "bookCallPrompt": "Vous préférez en parler de vive voix ?",
     "bookCallButton": "Réserver un appel vidéo"
   },
+  "demoButton": {
+    "label": "Réserver une démo IA"
+  },
   "share": {
     "on": "Partager sur {{network}}",
     "copy": "Copier le lien",

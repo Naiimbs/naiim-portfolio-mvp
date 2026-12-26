@@ -144,6 +144,9 @@
     "bookCallPrompt": "تفضّل الحديث مباشرة؟",
     "bookCallButton": "احجز مكالمة فيديو"
   },
+  "demoButton": {
+    "label": "احجز ديمو لوكيل ذكي"
+  },
   "share": {
     "on": "المشاركة على {{network}}",
     "copy": "نسخ الرابط",

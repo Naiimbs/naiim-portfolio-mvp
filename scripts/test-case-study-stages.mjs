@@ -43,6 +43,13 @@ const source = [
   { id: 'stage-a', stageType: 'problem-context', step: '01', title: 'Context', desc: 'English context.' },
   { id: 'stage-b', stageType: 'discovery-investigation', step: '02', title: 'Research', desc: 'English discovery.' },
 ];
+// A stage link follows the page language; without a valid translation it stays as authored.
+const linked = [{ ...source[0], links: [{ url: 'https://example.test/en/page', label: 'Try it' }] }];
+const linkFor = (links) => mergeLocalizedProcessStages(linked, [{ id: 'stage-a', links }])[0].links[0];
+assert.deepEqual(linkFor([{ url: 'https://example.test/fr/page', label: 'Essayer' }]), { url: 'https://example.test/fr/page', label: 'Essayer' });
+assert.deepEqual(linkFor([]), linked[0].links[0]);
+assert.equal(linkFor([{ url: 'javascript:alert(1)', label: 'Essayer' }]).url, 'https://example.test/en/page', 'unsafe address is ignored');
+
 const legacyTranslations = {
   fr: { caseStudy: { contribution: { process: [{ title: 'Contexte', desc: 'Contexte français.' }, { title: 'Découverte', desc: 'Description française.' }] } } },
   ar: { caseStudy: { contribution: { process: [{ title: 'السياق', desc: 'وصف السياق.' }, { title: 'الاكتشاف', desc: 'وصف الاكتشاف.' }] } } },

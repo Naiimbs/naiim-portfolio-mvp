@@ -18,12 +18,14 @@ export const siteConfig = {
     tiktok: 'https://www.tiktok.com/@bsilinaiim',
     github: 'https://github.com/naiimbsili',
   },
-  // MHAF Meet booking widget (https://meet.naiimbsili.com/embed/booking.js).
-  // hostId and eventSlug come from the public booking link in the Meet dashboard:
-  // https://meet.naiimbsili.com/book/<hostId>/<eventSlug> (event: Réservez votre diagnostic).
-  // Empty = widget hidden.
+  // Guided "which AI agent fits you?" page with demo booking (i-vioo site, one page per language).
+  // The floating button opens it. Empty = button hidden.
+  demoPageBase: import.meta.env.VITE_DEMO_PAGE_BASE || 'https://ivioo.naiimbsili.com',
+  // MHAF Meet video call, offered on the contact page. hostId and eventSlug come from the public
+  // booking link in the Meet dashboard: https://meet.naiimbsili.com/book/<hostId>/<eventSlug>
+  // (event: Réservez votre diagnostic). Empty = button hidden.
   meetBooking: {
-    scriptUrl: import.meta.env.VITE_MEET_BOOKING_SCRIPT_URL || 'https://meet.naiimbsili.com/embed/booking.js',
+    baseUrl: import.meta.env.VITE_MEET_BOOKING_BASE_URL || 'https://meet.naiimbsili.com',
     hostId: import.meta.env.VITE_MEET_BOOKING_HOST_ID || 'usr_1793098874504_y1m7p',
     eventSlug: import.meta.env.VITE_MEET_BOOKING_EVENT_SLUG || 'r-servez-votre-diagnostic',
   },

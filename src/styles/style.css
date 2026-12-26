@@ -5466,3 +5466,30 @@ html[lang="fr"] .hero .hero-redesign__title { font-size: clamp(2.5rem, 4.1vw, 4r
 }
 /* The Arabic label is longer: sit it at shoulder height so it never covers the face. */
 .hero-redesign[dir="rtl"] .hero-redesign__chip--two { top: 66%; }
+
+/* Floating button: opens the guided page where a visitor books an AI agent demo. */
+.demo-float {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 900; /* below the navbar (1000), dialogs (1200) and popups */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #087f66;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: opacity 0.2s, visibility 0.2s;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(12, 24, 19, 0.28);
+}
+.demo-float.is-waiting { opacity: 0; visibility: hidden; }
+.demo-float:hover, .demo-float:focus-visible { background: #066a55; color: #fff; }
+.demo-float:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #087f66; }
+@media (max-width: 575.98px) { .demo-float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .demo-float { display: none; } }
