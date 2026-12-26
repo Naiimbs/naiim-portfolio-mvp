@@ -594,6 +594,16 @@ export default function AdminBlogEditor() {
     setFeedback({ type: 'success', message: `Applied ${secs.length} translated section(s) for ${txLang.toUpperCase()}.` });
   };
 
+  // Until the article is here the form would be empty, and saving it would overwrite the article.
+  if (loading) {
+    return (
+      <div className="admin-card text-center py-5 text-muted">
+        <div className="spinner-border text-success mb-3" role="status"></div>
+        <div>Loading article...</div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="admin-blog-editor p-4 position-relative"

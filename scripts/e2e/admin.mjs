@@ -118,6 +118,15 @@ await test('an edit is saved from a phone and is still there after a reload', PH
   assert.equal(await headline(page).inputValue(), 'First article, edited');
 });
 
+await test('a slow article never shows an empty form that could be saved over it', PHONE, async (page) => {
+  await page.route(/rest\/v1\/content_registry\?.*id=eq\.a2/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await openArticle(page, 'a2');
+  assert.equal(await headline(page).inputValue(), 'Second article');
+});
+
 await test('Publish in the editor really publishes', DESKTOP, async (page) => {
   await openArticle(page, 'a1');
   await page.getByRole('button', { name: /Publish$/ }).click();
