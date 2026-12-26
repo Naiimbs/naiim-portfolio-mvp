@@ -4,10 +4,11 @@ import MainLayout from '../layouts/MainLayout';
 import SEO from '../components/common/SEO';
 import CmsFormSection from '../components/cms/CmsFormSection';
 import { siteConfig } from '../config/site';
-import { isMeetBookingConfigured } from '../lib/meetBooking';
+import { buildMeetBookingUrl } from '../lib/meetBooking';
 
 export default function ContactPage() {
   const { t } = useTranslation();
+  const callUrl = buildMeetBookingUrl(siteConfig.meetBooking);
 
   const formConfig = {
     variant: 'contact',
@@ -94,12 +95,12 @@ export default function ContactPage() {
             <div className="contact-page__eyebrow eyebrow"><span></span>{t('contact.eyebrow', 'LET’S CONNECT')}</div>
             <h1>{t('contact.formTitle', 'Tell me what you are building.')}</h1>
             <p>{t('contact.formDescription', 'Share a little context and I will get back to you with a useful next step.')}</p>
-            {isMeetBookingConfigured(siteConfig.meetBooking) && (
+            {callUrl && (
               <p className="contact-page__book">
                 {t('contact.bookCallPrompt', 'Prefer to talk directly?')}{' '}
-                <button type="button" className="btn btn-outline-dark btn-sm" data-mhaf-booking-open>
+                <a className="btn btn-outline-dark btn-sm" href={callUrl} target="_blank" rel="noopener noreferrer">
                   {t('contact.bookCallButton', 'Book a video call')}
-                </button>
+                </a>
               </p>
             )}
           </div>

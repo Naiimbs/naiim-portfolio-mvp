@@ -144,6 +144,9 @@
     "bookCallPrompt": "Prefer to talk directly?",
     "bookCallButton": "Book a video call"
   },
+  "demoButton": {
+    "label": "Book an AI demo"
+  },
   "share": {
     "on": "Share on {{network}}",
     "copy": "Copy link",

@@ -4,7 +4,7 @@ import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import CvDownloadModal from '../components/common/CvDownloadModal';
 import AnalyticsConsentBanner from '../components/common/AnalyticsConsentBanner';
-import MeetBookingWidget from '../components/common/MeetBookingWidget';
+import DemoBookingButton from '../components/common/DemoBookingButton';
 import CollaborationDossierPopup from '../components/common/CollaborationDossierPopup';
 import { useEffect, useState } from 'react';
 import '../styles/resources.css';
@@ -28,7 +28,7 @@ export default function MainLayout({ children }) {
       <Footer />
       <CvDownloadModal isOpen={isCvModalOpen} onClose={() => setIsCvModalOpen(false)} />
       <AnalyticsConsentBanner />
-      <MeetBookingWidget />
+      <DemoBookingButton />
       <CollaborationDossierPopup />
     </>
   );

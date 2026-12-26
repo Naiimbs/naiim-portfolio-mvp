@@ -138,7 +138,17 @@ export function getStageTranslationForId(translatedStages, stageId, legacyIndex 
   return {};
 }
 
-/** Only localized copy is merged; visibility, URLs, evidence references and technology facts stay sourced. */
+/** A stage link can carry its own label and address per language (e.g. a page that exists in fr/ar/en). */
+function mergeStageLinks(links, translatedLinks) {
+  if (!Array.isArray(translatedLinks)) return links;
+  return links.map((link, index) => ({
+    ...link,
+    label: clean(translatedLinks[index]?.label) || link.label,
+    url: safeCaseStudyUrl(translatedLinks[index]?.url) || link.url,
+  }));
+}
+
+/** Only localized copy and links are merged; visibility, evidence references and technology facts stay sourced. */
 export function mergeLocalizedProcessStages(processStages, translatedStages) {
   const source = normalizeProcessStages(processStages);
   return source.map((stage, index) => {
@@ -148,6 +158,7 @@ export function mergeLocalizedProcessStages(processStages, translatedStages) {
       title: clean(translation.title) || stage.title || '',
       desc: clean(translation.desc) || stage.desc || '',
       evidence: clean(translation.evidence) || stage.evidence || '',
+      links: mergeStageLinks(stage.links, translation.links),
     };
   });
 }

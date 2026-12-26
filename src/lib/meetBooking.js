@@ -1,29 +1,24 @@
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
+const DEMO_LANGUAGES = ['en', 'fr', 'ar'];
 
-export const MEET_BOOKING_COLOR = '#087f66';
-
-export function isMeetBookingConfigured(config) {
-  if (!config) return false;
-  if (!SLUG.test(config.hostId || '') || !SLUG.test(config.eventSlug || '')) return false;
+const isHttps = (value) => {
   try {
-    return new URL(config.scriptUrl).protocol === 'https:';
+    return new URL(value).protocol === 'https:';
   } catch {
     return false;
   }
+};
+
+/** Public MHAF Meet booking page (video call), or '' while not configured. */
+export function buildMeetBookingUrl(config) {
+  if (!config || !isHttps(config.baseUrl)) return '';
+  if (!SLUG.test(config.hostId || '') || !SLUG.test(config.eventSlug || '')) return '';
+  return new URL(`/book/${config.hostId}/${config.eventSlug}`, config.baseUrl).href;
 }
 
-/**
- * Attributes for the <script> tag that loads the MHAF Meet booking widget.
- * No data-lang: the widget follows <html lang> (set by src/i18n on every
- * language switch), in French, Arabic or English, and switches live.
- */
-export function buildMeetBookingScriptAttributes(config) {
-  if (!isMeetBookingConfigured(config)) return null;
-  return {
-    src: config.scriptUrl,
-    'data-host': config.hostId,
-    'data-event': config.eventSlug,
-    'data-color': MEET_BOOKING_COLOR,
-    'data-position': 'bottom-right',
-  };
+/** Guided "which AI agent?" page with demo booking, in the page language (English otherwise). */
+export function buildDemoUrl(base, language) {
+  if (!isHttps(base)) return '';
+  const lang = String(language || '').slice(0, 2).toLowerCase();
+  return new URL(`/${DEMO_LANGUAGES.includes(lang) ? lang : 'en'}/agent.html`, base).href;
 }
