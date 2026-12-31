@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.cms-form-submit]
 verify_jwt = false
+
+[functions.demo-booking]
+verify_jwt = false
