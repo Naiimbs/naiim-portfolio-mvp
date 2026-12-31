@@ -3,9 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MainLayout from '../layouts/MainLayout';
 import SEO from '../components/common/SEO';
-import { getResourceBySlug, getResourcePreviewAsset, getResourcePreviewImage } from '../services/resources';
+import { getAssetDownloadUrl, getResourceBySlug, getResourceDownloadAsset, getResourcePreviewAsset, getResourcePreviewImage } from '../services/resources';
+import { recordDirectDownload } from '../services/marketing';
 import { RESOURCE_TYPES } from '../config/resourceTypes';
-import ResourceLeadFormModal from '../components/resources/ResourceLeadFormModal';
 import ResourceMarkdownViewerModal from '../components/resources/ResourceMarkdownViewerModal';
 import ResourceTemplateCard from '../components/resources/ResourceTemplateCard';
 import ResourceSupportCard from '../components/resources/ResourceSupportCard';
@@ -53,8 +53,7 @@ export default function ResourceDetailPage() {
   const [error, setError] = useState(null);
 
   // Modals state
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
-  const [selectedDownloadAsset, setSelectedDownloadAsset] = useState(null);
+  const [startedDownload, setStartedDownload] = useState(null);
   const [isMarkdownViewerOpen, setIsMarkdownViewerOpen] = useState(false);
   const [selectedMarkdownAsset, setSelectedMarkdownAsset] = useState(null);
   const [activePreviewAsset, setActivePreviewAsset] = useState(null);
@@ -196,9 +195,23 @@ export default function ResourceDetailPage() {
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  const handleOpenLeadModal = (asset = null) => {
-    setSelectedDownloadAsset(asset);
-    setIsLeadModalOpen(true);
+  // Free files download at once: no form, no e-mail, no phone number.
+  const handleDownload = (asset = null) => {
+    const target = getResourceDownloadAsset(resource, i18n.language, asset);
+    const url = target ? getAssetDownloadUrl(target) : resource.bundle_download_url;
+    if (!url) return;
+    const name = target?.name || `${resource.slug}.zip`;
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setStartedDownload({ slug: resource.slug, url, name });
+    recordDirectDownload({ resourceSlug: resource.slug, assetName: name });
   };
 
   const handleOpenMarkdownViewer = (asset = null) => {
@@ -492,7 +505,7 @@ export default function ResourceDetailPage() {
                 <div className="resource-action-box">
                   <button
                     type="button"
-                    onClick={() => handleOpenLeadModal()}
+                    onClick={() => handleDownload()}
                     className="btn btn-primary-custom rounded-pill py-3 px-4 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-xs"
                     style={{ fontSize: '0.95rem' }}
                   >
@@ -515,6 +528,25 @@ export default function ResourceDetailPage() {
                   <div className="text-muted text-center" style={{ fontSize: '0.75rem' }}>
                     {t('resourceDetail.instantDownload')}
                   </div>
+
+                  <div role="status" aria-live="polite">
+                    {startedDownload?.slug === resource.slug && (
+                      <p className="small text-center mb-0 py-1">
+                        <i className="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                        {t('resourceDetail.downloadStarted')}{' '}
+                        <a href={startedDownload.url} target="_blank" rel="noopener noreferrer">{t('resourceDetail.downloadOpenFile')}</a>
+                      </p>
+                    )}
+                  </div>
+
+                  {startedDownload?.slug === resource.slug && (
+                    <ResourceSupportCard
+                      supportUrl={resource.support_url}
+                      title={tx.support_title || (currentLang === 'en' ? resource.support_title : undefined)}
+                      description={tx.support_description || (currentLang === 'en' ? resource.support_description : undefined)}
+                      label={tx.support_label || (currentLang === 'en' ? resource.support_label : undefined)}
+                    />
+                  )}
 
                   {hasBundle && (
                     <div className="resource-bundle-summary" aria-label={t('resourceDetail.bundleContentsLabel')}>
@@ -865,7 +897,7 @@ export default function ResourceDetailPage() {
                       <ResourceTemplateCard
                         key={idx}
                         template={template}
-                        onDownload={(tpl) => handleOpenLeadModal(tpl)}
+                        onDownload={(tpl) => handleDownload(tpl)}
                       />
                     ))}
                   </div>
@@ -1070,14 +1102,6 @@ export default function ResourceDetailPage() {
           </div>
         </div>
       </div>
-
-      {/* LEAD CAPTURE MODAL (Requirement 4) */}
-      <ResourceLeadFormModal
-        isOpen={isLeadModalOpen}
-        onClose={() => setIsLeadModalOpen(false)}
-        resource={resource}
-        asset={selectedDownloadAsset}
-      />
 
       {/* READ SKILL MARKDOWN VIEWER (Requirement 3) */}
       <ResourceMarkdownViewerModal

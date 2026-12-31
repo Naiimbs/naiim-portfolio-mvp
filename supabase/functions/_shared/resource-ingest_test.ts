@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { normalizePhone, normalizeResourceLeadInput } from "./resource-ingest.ts";
+import { normalizeDirectDownload, normalizePhone, normalizeResourceLeadInput } from "./resource-ingest.ts";
 
 const validLead = {
   email: "  PERSON@example.com ",
@@ -118,4 +118,18 @@ Deno.test("rejects an invalid phone number", () => {
   assertEquals(normalizeResourceLeadInput({ ...validLead, phone: "abc" }, validDownload), { ok: false, error: "invalid_phone" });
   assertEquals(normalizeResourceLeadInput({ ...validLead, phone: 22333444 }, validDownload), { ok: false, error: "invalid_request" });
   assertEquals(normalizeResourceLeadInput({ ...validLead, phone: "1".repeat(41) }, validDownload), { ok: false, error: "payload_too_large" });
+});
+
+Deno.test("accepts an anonymous download and ignores personal fields", () => {
+  assertEquals(
+    normalizeDirectDownload({ resource_slug: " skills-map ", asset_name: "a.pdf", utm_source: "", email: "x@y.com" }),
+    { resourceSlug: "skills-map", assetName: "a.pdf", utmSource: null, utmMedium: null, utmCampaign: null },
+  );
+});
+
+Deno.test("rejects malformed anonymous downloads", () => {
+  assertEquals(normalizeDirectDownload(null), null);
+  assertEquals(normalizeDirectDownload({ asset_name: "a.pdf" }), null);
+  assertEquals(normalizeDirectDownload({ resource_slug: "x", asset_name: 3 }), null);
+  assertEquals(normalizeDirectDownload({ resource_slug: "x", utm_source: "a".repeat(256) }), null);
 });

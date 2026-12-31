@@ -236,151 +236,29 @@ function getLocalDonations() {
 }
 
 /**
- * Capture Lead & Record Download Event
+ * Count a free download. Sends the file and campaign names only, never who downloaded it,
+ * and never blocks or fails the download itself.
  */
-export async function captureLeadAndDownload({
-  email,
-  name,
-  firstName = '',
-  lastName = '',
-  role = '',
-  company = '',
-  phone = '',
-  marketingConsent = false,
-  resourceId,
-  resourceSlug,
-  resourceType = 'resource',
-  assetName = '',
-  utmSource = '',
-  utmMedium = '',
-  utmCampaign = '',
-}) {
-  const emailValidation = validateResourceEmail(email);
-  const cleanEmail = emailValidation.email || normalizeEmail(email);
-  const cleanName = (name || `${firstName} ${lastName}`).trim();
-
-  if (!emailValidation.valid) {
-    throw new Error(emailValidation.reason === 'disposable'
-      ? 'Disposable email addresses are not accepted.'
-      : 'Please provide a valid email address.');
-  }
-  if (!cleanName) {
-    throw new Error('Please provide your name.');
-  }
-
-  const now = new Date().toISOString();
-  let leadId = `lead-${Date.now()}`;
-  let leadRecord = null;
-
-  // 1. Database Operations (if Supabase configured)
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const payload = {
-        action: 'lead_and_download',
-        lead: {
-          email: cleanEmail,
-          name: cleanName,
-          first_name: firstName,
-          last_name: lastName,
-          role: role,
-          company: company,
-          phone: phone || undefined,
-          marketing_consent: Boolean(marketingConsent),
-          source: 'resource_download',
-        },
+export async function recordDirectDownload({ resourceSlug, assetName = '' }) {
+  if (!isSupabaseConfigured || !supabase || !resourceSlug) return;
+  const params = new URLSearchParams(window.location.search);
+  try {
+    await supabase.functions.invoke('resource-ingest', {
+      body: {
+        action: 'direct_download',
         download: {
-          resource_id: resourceId || resourceSlug,
           resource_slug: resourceSlug,
-          resource_type: resourceType,
           asset_name: assetName,
-          source: 'web',
-          utm_source: utmSource,
-          utm_medium: utmMedium,
-          utm_campaign: utmCampaign,
-        }
-      };
-
-      const { data, error } = await supabase.functions.invoke('resource-ingest', {
-        body: payload
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Server error during lead capture');
-      }
-      if (data && data.error === 'rate_limited') {
-        throw new Error('Too many requests. Please try again later.');
-      }
-      if (data && data.error === 'rate_limit_unavailable') {
-        throw new Error('Verification service temporarily unavailable. Please try again later.');
-      }
-      if (data && data.error) {
-        throw new Error(data.message || 'Failed to record download.');
-      }
-
-      return { success: true, lead: { id: leadId, email: cleanEmail, name: cleanName } };
-    } catch (err) {
-      console.error('[marketing] Supabase lead capture error:', err);
-      // In production / live configured environment, propagate server persistence errors to the UI
-      throw err;
-    }
+          utm_source: params.get('utm_source') || '',
+          utm_medium: params.get('utm_medium') || '',
+          utm_campaign: params.get('utm_campaign') || '',
+        },
+      },
+    });
+  } catch (err) {
+    console.warn('[marketing] Download not counted:', err);
   }
-
-  // 2. Offline / LocalStorage Sync
-  const leads = getLocalLeads();
-  const existingIdx = leads.findIndex((l) => l.email === cleanEmail);
-  if (existingIdx >= 0) {
-    leadId = leads[existingIdx].id;
-    leads[existingIdx] = {
-      ...leads[existingIdx],
-      name: cleanName || leads[existingIdx].name,
-      role: role || leads[existingIdx].role,
-      company: company || leads[existingIdx].company,
-      last_seen_at: now,
-      marketing_consent: marketingConsent || leads[existingIdx].marketing_consent,
-      consent_at: marketingConsent ? now : leads[existingIdx].consent_at,
-      downloads_count: (leads[existingIdx].downloads_count || 1) + 1,
-    };
-    leadRecord = leads[existingIdx];
-  } else {
-    leadRecord = {
-      id: leadId,
-      email: cleanEmail,
-      name: cleanName,
-      role,
-      company,
-      marketing_consent: Boolean(marketingConsent),
-      consent_at: marketingConsent ? now : null,
-      source: 'resource_download',
-      first_seen_at: now,
-      last_seen_at: now,
-      downloads_count: 1,
-      created_at: now,
-    };
-    leads.unshift(leadRecord);
-  }
-  saveLocalLeads(leads);
-
-  const downloads = getLocalDownloads();
-  downloads.unshift({
-    id: `dl-${Date.now()}`,
-    lead_id: leadId,
-    lead_email: cleanEmail,
-    lead_name: cleanName,
-    resource_id: resourceId || resourceSlug,
-    resource_slug: resourceSlug,
-    resource_type: resourceType,
-    asset_name: assetName,
-    source: 'web',
-    utm_source: utmSource,
-    utm_medium: utmMedium,
-    utm_campaign: utmCampaign,
-    downloaded_at: now,
-  });
-  saveLocalDownloads(downloads);
-
-  return { success: true, lead: leadRecord };
 }
-
 
 /** Capture an email-gated CV download without requiring a full resource profile. */
 export async function captureCvDownload({ email, marketingConsent = false, assetName: requestedAssetName } = {}) {

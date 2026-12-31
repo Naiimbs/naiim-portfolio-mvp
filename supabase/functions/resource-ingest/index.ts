@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { getTrustedClientIp, hashRateLimitIdentifier } from "../_shared/rate-limit.ts";
-import { normalizeResourceLeadInput } from "../_shared/resource-ingest.ts";
+import { normalizeDirectDownload, normalizeResourceLeadInput } from "../_shared/resource-ingest.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://naiimbsili.com",
@@ -277,6 +277,57 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Free files are downloaded without any form. Count the file only: no lead, no IP, no browser.
+    if (action === "direct_download") {
+      const event = normalizeDirectDownload(download);
+      if (!event) {
+        return new Response(JSON.stringify({ error: "invalid_request" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+        });
+      }
+      const rateLimit = await checkPublicActionRateLimit(req, action);
+      if (!rateLimit.allowed) {
+        return new Response(JSON.stringify({ error: rateLimit.unavailable ? "rate_limit_unavailable" : "rate_limited" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: rateLimit.unavailable ? 503 : 429,
+        });
+      }
+      const supabaseAdmin = createClient(
+        Deno.env.get("SUPABASE_URL") || "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "",
+        { auth: { autoRefreshToken: false, persistSession: false } },
+      );
+      const { data: resource, error: resourceError } = await supabaseAdmin
+        .from("content_registry")
+        .select("id, slug, metadata")
+        .eq("slug", event.resourceSlug)
+        .eq("content_type", "resource")
+        .eq("status", "published")
+        .eq("visibility", "public")
+        .maybeSingle();
+      if (resourceError) throw resourceError;
+      if (!resource) {
+        return new Response(JSON.stringify({ error: "resource_not_found" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 404,
+        });
+      }
+      const { error: insertError } = await supabaseAdmin.from("resource_downloads").insert({
+        lead_id: null,
+        resource_id: resource.id,
+        resource_slug: resource.slug,
+        resource_type: resource.metadata?.resource_type || "resource",
+        asset_name: event.assetName,
+        source: "web_direct",
+        utm_source: event.utmSource,
+        utm_medium: event.utmMedium,
+        utm_campaign: event.utmCampaign,
+        downloaded_at: new Date().toISOString(),
+      });
+      if (insertError) throw insertError;
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+
     if (action !== "lead_and_download") {
       return new Response(
         JSON.stringify({
@@ -438,14 +489,6 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "resource_not_found" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 404,
-      });
-    }
-
-    // Files promised in a video ask for a phone number (metadata.phone_required).
-    if (resource.metadata?.phone_required === true && !phone) {
-      return new Response(JSON.stringify({ error: "missing_phone", message: "A phone number is required for this file." }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 422,
       });
     }
 
