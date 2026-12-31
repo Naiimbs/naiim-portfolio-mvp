@@ -389,7 +389,8 @@ export function resolveContentSeo(item, siteSettings = {}, locale = 'en') {
     siteSettings.description ||
     'Portfolio of Naïm Bsili — Product Designer & AI Systems Builder.';
 
-  const storedCanonical = typeof explicitSeo.canonical === 'string' && /^\/(blog|resources)\/[^/]+$/.test(explicitSeo.canonical)
+  // A real article address has no dot: one article had an image file name stored here by mistake.
+  const storedCanonical = typeof explicitSeo.canonical === 'string' && /^\/(blog|resources)\/[^/.]+$/.test(explicitSeo.canonical)
     ? explicitSeo.canonical
     : '';
   const canonical =
