@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { escapeHtml, pageSnapshotToHtml, registryEntryToHtml } from './seo/cms-text.mjs';
+import { articleJsonLd, entryLocales, entryRoute, listLinksHtml } from './seo/entries.mjs';
 
 const DIST_DIR = join(process.cwd(), 'dist');
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://naiimbsili.com').replace(/\/$/, '');
@@ -164,7 +165,7 @@ function prerenderBody(title, description, contentHtml = '') {
 function buildRouteHtml(template, entry, locale = 'en') {
   const meta = entry.metadata && typeof entry.metadata === 'object' ? entry.metadata : {};
   const seo = meta.seo && typeof meta.seo === 'object' ? meta.seo : {};
-  const route = entry.public_route || `/${entry.content_type === 'blog' ? 'blog' : 'resources'}/${entry.slug}`;
+  const route = entryRoute(entry);
   const localized = locale !== 'en' && meta.i18n?.[locale] && typeof meta.i18n[locale] === 'object' ? meta.i18n[locale] : {};
   const localizedRoute = locale === 'en' ? route : `/${locale}${route.startsWith('/') ? route : `/${route}`}`;
   const canonical = `${SITE_URL}${localizedRoute}`;
@@ -180,7 +181,8 @@ function buildRouteHtml(template, entry, locale = 'en') {
   );
   const image = resolveImage(meta);
   const type = entry.content_type === 'blog' ? 'article' : 'website';
-  const alternateLocales = ['en', 'fr', 'ar'];
+  // Only point search engines at translations that really exist.
+  const alternateLocales = entryLocales(entry);
   let html = template
     .replace(/<html lang="[^"]*" dir="[^"]*">/, `<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)} · Naïm Bsili</title>`)
@@ -205,7 +207,7 @@ function buildRouteHtml(template, entry, locale = 'en') {
     .map((alternateLocale) => `    <meta data-rh="true" property="og:locale:alternate" content="${localeCode(alternateLocale)}" />`)
     .join('\n');
   const xDefault = `    <link data-rh="true" rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_URL}${routeForLocale(route, 'en')}`)}" />`;
-  html = html.replace('</head>', `${alternateOgLocales}\n    <link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />\n${alternateLinks}\n${xDefault}\n  </head>`);
+  html = html.replace('</head>', `${alternateOgLocales}\n    <link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />\n${alternateLinks}\n${xDefault}\n${articleJsonLd(entry, { title: localized.title || entry.title || title, description, image, canonical, locale, siteUrl: SITE_URL })}  </head>`);
   return html;
 }
 
@@ -266,6 +268,18 @@ function buildSitemap(urls) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
+// Links from the catalog pages to every article, resource or case study, for readers without JavaScript.
+function listHtmlFor(route, locale, entries, registryI18nByRoute) {
+  if (route === '/blog') return listLinksHtml(entries.filter((entry) => entry.content_type === 'blog'), locale);
+  if (route === '/resources') return listLinksHtml(entries.filter((entry) => entry.content_type === 'resource'), locale);
+  if (route !== '/work') return '';
+  const cases = STATIC_ROUTES.filter((item) => item.route.startsWith('/work/')).map((item) => {
+    const i18n = registryI18nByRoute.get(normalizeRoute(item.route)) || {};
+    return { public_route: item.route, slug: item.route, title: item.title, metadata: { i18n, excerpt: item.description } };
+  });
+  return listLinksHtml(cases, locale);
+}
+
 async function loadCms() {
   // SEO_CMS_FIXTURE lets the generator run offline against a JSON export ({ registry, pages }).
   if (process.env.SEO_CMS_FIXTURE) {
@@ -285,6 +299,7 @@ try {
   const pagesBySlug = new Map(pages.map((page) => [page.slug, page]));
   const entriesByRoute = new Map(entries.filter((entry) => entry?.public_route).map((entry) => [normalizeRoute(entry.public_route), entry]));
   const sitemapUrls = [];
+  const registryI18nByRoute = new Map([...entriesByRoute].map(([route, entry]) => [route, entry.metadata?.i18n || {}]));
 
   for (const baseEntry of STATIC_ROUTES) {
     const page = baseEntry.page ? pagesBySlug.get(baseEntry.page) : null;
@@ -301,13 +316,14 @@ try {
       const contentHtml = page
         ? pageSnapshotToHtml(page.published_snapshot, locale)
         : registryEntry ? registryEntryToHtml(registryEntry, locale) : '';
+      const listHtml = listHtmlFor(baseEntry.route, locale, entries, registryI18nByRoute);
       const translated = STATIC_I18N[routeEntry.route]?.[locale];
       const registryCopy = registryI18n[locale] || {};
       const copy = locale === 'en' ? routeEntry : {
         title: translated?.title || registryCopy.title || routeEntry.title,
         description: translated?.description || registryCopy.description || routeEntry.description,
       };
-      await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, contentHtml, locale, copy));
+      await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, [contentHtml, listHtml].filter(Boolean).join('\n'), locale, copy));
       sitemapUrls.push({
         route: localizedRoute,
         lastmod: isoDate(page?.published_at || page?.updated_at || registryEntry?.updated_at),
@@ -319,9 +335,9 @@ try {
   let cmsRoutes = 0;
   for (const entry of entries) {
     if (!entry?.slug || !entry?.content_type) continue;
-    const route = entry.public_route || `/${entry.content_type === 'blog' ? 'blog' : 'resources'}/${entry.slug}`;
+    const route = entryRoute(entry);
     if (!/^\/(blog|resources)\/[^/?#]+$/.test(route)) continue;
-    const locales = ['en', ...(Object.keys(entry.metadata?.i18n || {}).filter((locale) => ['ar', 'fr'].includes(locale)))];
+    const locales = entryLocales(entry);
     for (const locale of locales) {
       const localizedRoute = locale === 'en' ? route : `/${locale}${route}`;
       const outputPath = join(DIST_DIR, localizedRoute, 'index.html');

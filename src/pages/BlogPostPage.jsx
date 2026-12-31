@@ -144,6 +144,8 @@ export default function BlogPostPage() {
 
   const meta = post.metadata || {};
   const seo = resolveContentSeo(post, {}, currentLocale);
+  // Only announce translations that exist; a missing one shows the English text.
+  const articleLocales = SEO_LOCALES.filter((locale) => locale === 'en' || meta.i18n?.[locale]);
   const cover = meta.featuredImage ? resolveAsset(meta.featuredImage) : null;
   const relationships = Array.isArray(meta.relationships) ? meta.relationships : [];
 
@@ -166,7 +168,7 @@ export default function BlogPostPage() {
         <meta name="description" content={seo.description} />
         <meta name="robots" content={seo.robots} />
         <link rel="canonical" href={`${SITE_URL}${seo.canonical}`} />
-        {SEO_LOCALES.map((alternateLocale) => (
+        {articleLocales.map((alternateLocale) => (
           <link
             key={alternateLocale}
             rel="alternate"
@@ -184,7 +186,7 @@ export default function BlogPostPage() {
         <meta property="og:description" content={seo.ogDescription} />
         <meta property="og:url" content={`${SITE_URL}${seo.canonical}`} />
         <meta property="og:locale" content={currentLocale === 'fr' ? 'fr_FR' : currentLocale === 'ar' ? 'ar_AR' : 'en_US'} />
-        {SEO_LOCALES.filter((alternateLocale) => alternateLocale !== currentLocale).map((alternateLocale) => (
+        {articleLocales.filter((alternateLocale) => alternateLocale !== currentLocale).map((alternateLocale) => (
           <meta
             key={alternateLocale}
             property="og:locale:alternate"
@@ -208,6 +210,7 @@ export default function BlogPostPage() {
             image: seo.ogImage ? [seo.ogImage] : undefined,
             author: { '@type': 'Person', name: meta.author || 'Naïm Bsili' },
             datePublished: meta.publishedAt || undefined,
+            dateModified: post.updated_at || undefined,
           })}
         </script>
       </Helmet>
