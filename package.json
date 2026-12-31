@@ -26,6 +26,7 @@
     "test:admin-honest-saves": "node scripts/test-admin-honest-saves.mjs",
     "test:admin-ux-fixes": "node scripts/test-admin-ux-fixes.mjs",
     "test:admin-e2e": "node scripts/e2e/admin.mjs",
+    "test:seo-pages": "node scripts/test-seo-pages.mjs",
     "test:booking-links": "node scripts/test-booking-links.mjs"
   },
   "dependencies": {

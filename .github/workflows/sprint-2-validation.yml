@@ -59,6 +59,9 @@ jobs:
       - name: Run privacy and consent tests
         run: npm run test:privacy-consent
 
+      - name: Run SEO page tests
+        run: npm run test:seo-pages
+
       - name: Run admin tests
         run: |
           npm run test:admin-menu
