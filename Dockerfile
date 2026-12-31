@@ -20,7 +20,11 @@ ARG VITE_SUPABASE_ANON_KEY
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
 ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 
-RUN npm run build
+# The build reads published articles from the CMS to write their share previews.
+# A new value on each deploy stops Docker from reusing an older build when only
+# the content changed.
+ARG CONTENT_BUILD_ID=local
+RUN echo "Content build ${CONTENT_BUILD_ID}" && npm run build
 
 
 # =========================

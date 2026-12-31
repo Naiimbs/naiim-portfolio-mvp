@@ -169,6 +169,7 @@ jobs:
           "${DOCKER[@]}" build \
             --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
             --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
+            --build-arg "CONTENT_BUILD_ID=$(date -u +%Y%m%dT%H%M%SZ)" \
             -t "$IMAGE_TAG" \
             "$BUILD_DIR"
 
