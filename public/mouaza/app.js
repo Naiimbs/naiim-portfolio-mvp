@@ -99,261 +99,109 @@ ar: {
     q0: 'شنوّة يسألو الڨروسيستية قبل ما يقولو إيه', ft: 'الوكيل الذكي متاع الڨروسيستية. الأسامي والأسوام والكوموندات في الصفحة هاذي أمثلة.'
   }
 }};
-const FR0 = {}; $$('[data-t]').forEach(e => FR0[e.dataset.t] = e.innerHTML);
+const FR0 = { ...T.fr.t }; $$('[data-t]').forEach(e => FR0[e.dataset.t] = e.innerHTML);
 T.fr.t = FR0;
 
-const S = { lang: 'fr', o: 30, m: 3, oSet: 0, step: 0, a: {}, sent: 0, card: 0, seen: 0, sec: 0 };
-let L = T[S.lang], rtl = S.lang === 'ar';
+const S = { lang: 'fr', o: 30, oSet: 0, step: 0, a: {}, sent: 0, sec: 0, k: 0, alt: 0 };
+let L = T[S.lang], rtl = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = v => v.toFixed(3).replace('.', ',').replace(/(\d)(\d{3}),/, '$1\u00a0$2,'), money = v => `${num(v)} ${L.dt}`;
-
-/* ---------- the order's journey ---------- */
+const fill = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
 const QTY = [4, 5, 4];
 // per sector: unit prices before tax, tax rates (examples)
 const NUM = [[[3.6, 6.9, 15], [.07, .19, .07]], [[28.8, 33, 46], [.19, .19, .19]], [[38, 9.5, 92], [.19, .19, .19]], [[65, 42, 148], [.19, .19, .19]]];
 const sums = () => { const [u, t] = NUM[S.sec], ht = u.reduce((a, x, i) => a + x * QTY[i], 0), tva = u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0); return { u, ht, tva, ttc: ht + tva, sub: Math.round(u[1] * 9.565) / 10, rate: 1 + t[1] }; };
-const GC = [C.tq, C.gr, C.ci], GH = ['#5FD9C4', '#7ADB97', '#B5EA7A'];
-const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), pin = $('.pin');
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
-const mixC = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
-
-const rnd = i => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1;
-// WORDS = when each part of the message appears, 0 to 1
-const WORDS = [0, .1, .36, .4, .68, .74];
-let boxes = [], cell = 30, ground = 0, born = 0, popped = 0;
-// the depot: stacks standing on the ground, as high as the room left under the hero text
-function stack() {
-  const hero = $('#hero');
-  cell = clamp(W / 30, 25, 46); ground = H - 104; boxes = [];
-  const cols = Math.ceil(W / cell), rows = Math.max(3, Math.floor((ground - hero.offsetTop - hero.offsetHeight - 26) / cell)), top = [];
-  for (let c = 0, k = 0; c < cols; k++) { const w = 2 + Math.floor(rnd(k) * 3), h = Math.max(2, Math.round(rows * (.38 + .62 * rnd(k + 40)))); for (let i = 0; i < w && c < cols; i++) top[c++] = h; }
-  for (let y = 0; y < rows; y++) for (let c = 0; c < cols; c++) {
-    if (y >= top[c]) continue;
-    const q = rnd(c * 7 + y * 31), wide = q > .66 && top[c + 1] > y ? 2 : 1;
-    boxes.push({ c, y, w: wide, up: top[c] - y, d: q, col: WALL[Math.floor(rnd(c * 3 + y * 17) * 4)], grp: -1 });
-    c += wide - 1;
-  }
-  QTY.forEach((n, k) => {
-    const a = cols * (k + .06) / 3, b = cols * (k + .94) / 3;
-    boxes.filter(x => x.w === 1 && x.c >= a && x.c < b - .5).sort((x, y) => (x.up + x.d * 2.5) - (y.up + y.d * 2.5)).slice(0, n)
-      .sort((x, y) => x.c - y.c).forEach((x, i) => { x.grp = k; x.box = i; });
-  });
-}
-let W, H, slots = [], cargo = [], dirty = true, p = 0;
-
-function build() {
-  const X = L.sec[S.sec];
-  $('#said').innerHTML = X.said.map((w, i) => [w, i % 2 ? (i - 1) / 2 : -1]).map(([w, k]) => k < 0 ? `<span>${w}</span>` : `<span style="--g:${GH[k]}"><b>${w}</b></span>`).join(' ').replace(/ (<span>[,،])/g, '$1');
-  $('#rows').innerHTML = X.rows.map(([n, f], i) => `<div class="row"><div class="sl">${'<i></i>'.repeat(QTY[i])}</div><div><b>${n}</b><small>${f}</small></div><em></em></div>`).join('');
-  slots = $$('.sl').map(s => [...s.children]);
-  $('#picks').innerHTML = L.sec.map((x, i) => `<button type="button" aria-pressed="${i === S.sec}" data-s="${i}">${x.chip}</button>`).join('');
-  popped = performance.now(); dirty = true;
-}
-$('#cargo').innerHTML = '<i></i>'.repeat(14);
-{ const c = [...$('#cargo').children]; let n = 0; cargo = QTY.map(q => Array.from({ length: q }, () => c[(n % 2 ? 7 : 0) + Math.floor(n++ / 2)])); }
-$('.mark').innerHTML = petals();
-
-function size() {
-  const r = pin.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-  W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); stack(); dirty = true;
-}
-const caps = $$('.cap'), capAt = [[.075, .27], [.30, .455], [.47, .605], [.62, .765], [.81, 1.2]];
-const show = (e, o, y = 0) => { e.style.opacity = o; e.style.visibility = o > .01 ? 'visible' : 'hidden'; e.style.transform = `translateY(${y}px)`; };
-const STOPS = [0, .24, .42, .58, .735, .93];
-
-function render(now) {
-  const top = stage.getBoundingClientRect().top, len = stage.offsetHeight - H;
-  p = clamp(-top / len);
-  if (calm.matches) p = STOPS.reduce((a, b) => Math.abs(b - p) < Math.abs(a - p) ? b : a);
-  const pr = pin.getBoundingClientRect();
-  g.clearRect(0, 0, W, H);
-
-  const out = seg(p, .03, .075);
-  show($('#hero'), 1 - out, -40 * out);
-  caps.forEach((c, i) => {
-    const [a, b] = capAt[i], t = seg(p, a, a + .025), u = seg(p, b - .02, b);
-    show(c, t * (1 - u), 30 * (1 - t) - 24 * u);
-  });
-
-  const head = clamp((p - .085) / .15);
-  $$('#said span').forEach((s, i) => s.classList.toggle('on', p > .085 && head >= WORDS[i]));
-
-  const wide = W > 860, sheet = $('#sheet'), sin = seg(p, .27, .33), sout = seg(p, .775, .825);
-  sheet.style.opacity = sin * (1 - sout); sheet.style.visibility = sin * (1 - sout) > .01 ? 'visible' : 'hidden';
-  sheet.style.transform = `translateY(calc(-50% + ${(1 - sin) * 120 - sout * 90}px))`;
-  const N = sums();
-  $$('.row').forEach((r, i) => {
-    const t = seg(p, .36 + i * .02, .40 + i * .02), k = seg(p, .48 + i * .02, .53 + i * .02);
-    r.children[1].style.opacity = t;
-    r.children[2].style.opacity = k ? 1 : 0; r.children[2].textContent = money(QTY[i] * N.u[i] * k);
-    r.querySelector('small').textContent = wide ? `${L.sec[S.sec].rows[i][1]} · ${QTY[i]} × ${num(N.u[i])}` : L.sec[S.sec].rows[i][1];
-  });
-  const k = seg(p, .53, .575);
-  $('#ht').textContent = money(N.ht * k); $('#tva').textContent = money(N.tva * k); $('#ttc').textContent = money(N.ttc * k);
-  $('#ok1').classList.toggle('on', p > .665); $('#ok2').classList.toggle('on', p > .71);
-
-  $$('#track li').forEach((e, i) => e.classList.toggle('on', p > [.8, .88, .925, .97][i]));
-
-  const rd = seg(p, .77, .82), tin = seg(p, .775, .835), go = Math.pow(clamp((p - .925) / .075), 2.2), dir = rtl ? -1 : 1;
-  $('#road').style.transform = `translateY(${(1 - rd) * 100}%)`;
-  const tk = $('#truck'), x = dir * ((tin - 1) * W + go * W * 1.05);
-  tk.style.visibility = tin > 0 && go < 1 ? 'visible' : 'hidden';
-  tk.style.transform = `translateX(${x}px) scaleX(${dir})`;
-  $$('.wh').forEach(w => w.style.transform = `rotate(${dir * x / (tk.offsetWidth * .055)}rad)`);
-  $('.mark').style.transform = `scaleX(${dir})`;
-
-  // depot -> order -> truck
-  const bx = el => { const r = el.getBoundingClientRect(); return [r.left - pr.left, r.top - pr.top, r.width, r.height]; };
-  const S1 = p > .26 ? slots.map(s => s.map(bx)) : null, S2 = p > .78 ? cargo.map(s => s.map(bx)) : null;
-  const gone = seg(p, .25, .32);
-  if (gone < 1) { g.globalAlpha = 1 - gone; g.fillStyle = '#0B3242'; g.fillRect(0, ground, W, 2.5); }
-  for (const b of boxes) {
-    const w0 = b.w * cell - 3, mine = b.grp >= 0;
-    let X = b.c * cell + 1.5, Y = ground - (b.y + 1) * cell + 3, ww = w0, h = cell - 3, al = 1, r = 4;
-    if (rtl) X = W - X - ww;
-    if (!calm.matches) {
-      const fall = clamp((now - born - 40 * b.y - 320 * (X / W)) / 420), pop = mine ? clamp((now - popped - 60 * b.box - 90 * b.grp) / 380) : 1;
-      const e = Math.min(1 - (1 - fall) ** 3, 1 - (1 - pop) ** 3);
-      Y -= (1 - e) * cell * 2.2; al = clamp(e * 1.4);
-      if (mine) Y -= Math.sin(Math.PI * clamp((head - WORDS[b.grp * 2 + 1]) / .2 - b.box * .1)) * cell * .8;
-    }
-    if (!mine) { if (gone >= 1) continue; Y += gone * cell * (3 + b.d * 5); al *= 1 - gone; }
-    else if (S1) {
-      const t = seg(p, .285 + b.d * .02 + b.grp * .018, .355 + b.d * .02 + b.grp * .018), A = S1[b.grp][b.box];
-      X = mix(X, A[0], t); Y = mix(Y, A[1], t) - Math.sin(Math.PI * t) * H * .1; ww = mix(ww, A[2], t); h = mix(h, A[3], t);
-      if (S2) {
-        const t2 = seg(p, .825 + b.grp * .018 + b.box * .006, .872 + b.grp * .018 + b.box * .006), B = S2[b.grp][b.box];
-        X = mix(X, B[0], t2); Y = mix(Y, B[1], t2) - Math.sin(Math.PI * t2) * H * .12; ww = mix(ww, B[2], t2); h = mix(h, B[3], t2);
-      }
-    }
-    if (al < .01 || go >= 1) continue;
-    const c = mine ? GC[b.grp] : b.col;
-    g.globalAlpha = al; g.fillStyle = `rgb(${c})`;
-    g.beginPath(); g.roundRect(X, Y, ww, h, r); g.fill();
-    g.fillStyle = c[0] < 40 && !mine ? 'rgba(255,255,255,.2)' : 'rgba(12,16,20,.28)';
-    const tw = Math.min(ww, h) * .16; g.fillRect(X + ww / 2 - tw / 2, Y, tw, h * .42);
-  }
-  g.globalAlpha = 1;
-}
-function loop(now) {
-  const vis = stage.getBoundingClientRect().bottom > 0;
-  if (vis && (dirty || !calm.matches)) { render(now); dirty = false; }
-  requestAnimationFrame(loop);
-}
-
-/* ---------- the guide ---------- */
-const dock = $('#dock'), secs = ['heures', 'matin', 'pilote', 'faq'].map(i => $('#' + i));
-let film = 0, mode = 'go';
-const yOf = e => e.getBoundingClientRect().top + scrollY;
-const pY = v => stage.offsetTop + (stage.offsetHeight - H) * v;
-function roll() { const end = yOf(secs[0]) - 63; travel(end, 11500 * clamp((end - scrollY) / (end - pY(.25)), .06), true); }
-function stop() { if (film) { cancelAnimationFrame(film); film = 0; guide(); } }
-function travel(to, ms, linear, then) {
-  stop();
-  if (calm.matches) { scrollTo(0, to); return; }
-  const from = scrollY, t0 = performance.now();
-  const f = t => {
-    const k = clamp((t - t0) / ms), e = linear ? k : k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
-    scrollTo(0, from + (to - from) * e);
-    film = k < 1 ? requestAnimationFrame(f) : 0;
-    if (!film) { guide(); then?.(); }
-  };
-  film = requestAnimationFrame(f); guide();
-}
-['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, ev => { if (e === 'wheel' || !ev.target.closest?.('#dock')) stop(); }, { passive: true }));
-function play() {
-  stop();
-  if (calm.matches) {
-    const len = stage.offsetHeight - H, nx = STOPS.find(s => s > p + .01);
-    scrollTo(0, nx === undefined ? yOf(secs[0]) - 63 : stage.offsetTop + len * (nx + .005)); return;
-  }
-  // the message is given time to be read, then the order moves on
-  if (p < .245) travel(pY(.25), 4800 * clamp((.25 - p) / .25, .1), true, roll); else roll();
-}
-const toForm = () => { travel(yOf($('#pilote')) - 63, 1100); };
-dock.onclick = () => {
-  if (mode === 'film') travel(yOf(secs[0]) - 63, 700);
-  else if (mode === 'go' || mode === 'cont') play();
-  else if (mode === 'cards') travel(yOf(secs[1]) - 63, 1000);
-  else toForm();
+// the word the agent has to ask about: [name, price] for each answer (examples)
+const ASK = {
+  fr: [['Gazouz : quelle taille ?', ['1 L', '1,5 L'], ['Gazeuse 1 L', 'Gazeuse 1,5 L']], ['Shampoing : quelle taille ?', ['400 ml', '750 ml'], ['Shampooing 400 ml', 'Shampooing 750 ml']],
+    ['Vis 40 : quel diamètre ?', ['4 mm', '5 mm'], ['Vis 4 × 40', 'Vis 5 × 40']], ['Plaquettes : avant ou arrière ?', ['Avant', 'Arrière'], ['Plaquettes avant', 'Plaquettes arrière']]],
+  ar: [['القازوز: أنا حجم؟', ['1 ل', '1,5 ل'], ['قازوز 1 ل', 'قازوز 1,5 ل']], ['الشامبو: أنا حجم؟', ['400 مل', '750 مل'], ['شامبو 400 مل', 'شامبو 750 مل']],
+    ['البراغي: أنا قطر؟', ['4 مم', '5 مم'], ['براغي 4 × 40', 'براغي 5 × 40']], ['البلاكات: قدّام ولا تالي؟', ['قدّام', 'تالي'], ['بلاكات قدّام', 'بلاكات تالي']]]
 };
-/* ---------- the trade: shown in turn once, then the visitor's choice ---------- */
-function trade(i) { S.sec = i; build(); if (!S.card) deck(); }
-let turns = 0;
-const turn = setInterval(() => {
-  if (S.secSet || turns > 3) return clearInterval(turn);
-  if (p > .01 || film || calm.matches || document.hidden || $('#picks').contains(document.activeElement)) return;
-  turns++; trade((S.sec + 1) % 4);
-}, 3400);
-$('#picks').onclick = e => {
+const ALT = [8.4, 46, 11.2, 39];
+const W = {
+  fr: { h: 'Votre agent IA prend les commandes et les suit jusqu’à la livraison.', p: 'Pour tous les grossistes, quel que soit votre domaine. Choisissez le vôtre et passez une commande, maintenant.', go: 'Essayer l’agent',
+    tasks: ['Reçoit', 'Comprend', 'Calcule', 'Vérifie', 'Suit', 'Livre'], pick: 'Vous vendez :', you: 'Votre client', ag: 'L’agent',
+    s: [['Votre client commande avec ses mots.', 'Jouez le client : envoyez ce message.', 'Envoyer la commande'],
+      ['L’agent demande, il ne devine pas.', 'Répondez-lui, toujours à la place du client.'],
+      ['Il calcule avec vos prix.', 'Votre catalogue et votre TVA. Aucun chiffre inventé.', 'Confirmer la commande'],
+      ['Maintenant, c’est vous qui décidez.', 'Vous êtes le grossiste. L’agent a tout vérifié, il attend votre accord.', 'Valider la commande'],
+      ['Il suit la livraison.', 'Vous et votre client voyez où elle en est.', 'Remettre la commande'],
+      ['Livrée. Vous n’avez décidé qu’une fois.', 'L’agent a fait le reste, du premier message à la remise.', 'Réserver mon pilote']],
+    ok: ['Les 13 colis sont en stock', 'Le plafond du client est respecté', t => `Total à encaisser : ${t}`], road: ['Validée', 'Préparée', 'En route', 'Arrivée'], wait: 'En route', code: 'Code du client', again: 'Essayer un autre domaine' },
+  ar: { h: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', p: 'لكل الڨروسيستية، في أي قطاع. اختار متاعك وعدّي كوموند توّا.', go: 'جرّب الوكيل',
+    tasks: ['يستقبل', 'يفهم', 'يحسب', 'يثبّت', 'يتبّع', 'يوصّل'], pick: 'إنت تبيع:', you: 'حريفك', ag: 'الوكيل',
+    s: [['حريفك يطلب بكلامو.', 'العب دور الحريف: ابعث الميساج هذا.', 'ابعث الكوموند'],
+      ['الوكيل يسأل، ما يخمّنش.', 'جاوبو، مازلت في بلاصة الحريف.'],
+      ['يحسب بأسوامك إنت.', 'الكاتالوڨ والأداء متاعك. حتى رقم موش مخترع.', 'أكّد الكوموند'],
+      ['توّا القرار عندك إنت.', 'إنت الڨروسيست. الوكيل ثبّت كل شي ويستنّى في موافقتك.', 'وافق على الكوموند'],
+      ['يتبّع التوصيل.', 'إنت وحريفك تشوفو وين وصلت.', 'سلّم الكوموند'],
+      ['وصلت. وإنت قرّرت مرّة برك.', 'الوكيل عمل الباقي، من أول ميساج حتى للتسليم.', 'احجز البيلوت متاعي']],
+    ok: ['الـ13 كرذونة موجودين في الستوك', 'الحريف ما فاتش السقف متاعو', t => `المجموع: ${t}`], road: ['موافق عليها', 'محضّرة', 'في الثنية', 'وصلت'], wait: 'في الثنية', code: 'كود الحريف', again: 'جرّب قطاع آخر' }
+};
+let w = W.fr, timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, calm.matches ? 0 : ms));
+const yOf = e => e.getBoundingClientRect().top + scrollY;
+const travel = to => scrollTo({ top: to, behavior: calm.matches ? 'auto' : 'smooth' });
+const guide = () => {}, hours = () => {};
+function trade(i) { S.sec = i; S.alt = 0; if (S.k) { S.k = 0; step(); } else { picks(); } }
+function toForm() { if (S.step === 0 && S.a.sector !== undefined) { S.step = 1; form(); fiche(); } travel(yOf($('#pilote')) - 63); }
+
+/* ---------- the symbol: one petal for each thing the agent does ---------- */
+function wheel() {
+  $('#mk').innerHTML = petals();
+  $('#wheelA').innerHTML = HEX.map((c, i) => {
+    const a = (-112 + i * 60) * Math.PI / 180, x = Math.cos(a) * 93, y = Math.sin(a) * 93;
+    return `<g class="pt" data-i="${i}" style="--c:${c}"><use href="#petal" transform="rotate(${i * 60})"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${Math.abs(x) < 20 ? 'middle' : (x > 0) !== rtl ? 'start' : 'end'}">${w.tasks[i]}</text></g>`;
+  }).join('');
+  lit();
+}
+function lit() { $$('.pt').forEach((e, i) => { e.classList.toggle('on', i < S.k); e.classList.toggle('now', i === S.k - 1); }); $('#stage').dataset.k = S.k; }
+
+/* ---------- the trial: one screen, one action ---------- */
+const X = () => L.sec[S.sec], ask = () => ASK[S.lang][S.sec];
+const order = () => {
+  const [u0, t] = NUM[S.sec], u = [u0[0], S.alt ? ALT[S.sec] : u0[1], u0[2]];
+  return { u, ht: u.reduce((a, x, i) => a + x * QTY[i], 0), tva: u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0) };
+};
+const picksH = () => L.sec.map((x, i) => `<button type="button" aria-pressed="${i === S.sec}" data-s="${i}">${x.chip}</button>`).join('');
+const picks = () => { $('#picks').innerHTML = picksH(); };
+const COL = ['#5FD9C4', '#7ADB97', '#B5EA7A'];
+const said = () => X().said.map((t, i) => i % 2 ? `<b style="--g:${COL[(i - 1) / 2]}">${t}</b>` : t).join(' ').replace(/ ([,،])/g, '$1');
+const body = [
+  () => `<div class="pick"><span id="pickL">${w.pick}</span><div id="picks" role="group" aria-labelledby="pickL">${picksH()}</div></div>`,
+  () => `<p class="bub me">${said()}</p>`,
+  () => `<p class="bub me mini">${said()}</p><p class="bub ag">${ask()[0]}</p>`,
+  () => { const o = order(), n = X().rows.map(r => r[0]); n[1] = ask()[2][S.alt];
+    return `<div class="sheet">${n.map((t, i) => `<div class="ln" style="--d:${i}"><i style="background:${['#0FB89B', '#1FB04C', '#7CCF2A'][i]}"></i><b>${t}</b><span dir="ltr">${QTY[i]} × ${num(o.u[i])}</span><em>${money(o.u[i] * QTY[i])}</em></div>`).join('')}<div class="ln sum" style="--d:3"><b>${L.t.ttc}</b><span>${L.t.tva} ${num(o.tva)}</span><strong>${money(o.ht + o.tva)}</strong></div></div>`; },
+  () => { const o = order(); return `<ul class="chk">${w.ok.map((t, i) => `<li style="--d:${i}">${i < 2 ? t : t(money(o.ht + o.tva))}</li>`).join('')}</ul>`; },
+  () => `<div class="way"><svg class="lorry" viewBox="0 0 206 80" aria-hidden="true"><use href="#lorry"/></svg><ol>${w.road.map((t, i) => `<li class="${i ? '' : 'on'}">${t}</li>`).join('')}</ol></div>`,
+  () => ''
+];
+function step(focus) {
+  timers.forEach(clearTimeout); timers = [];
+  const k = S.k, t = k ? w.s[k - 1] : [w.h, w.p, w.go], H = k ? 'h2' : 'h1';
+  $('#step').innerHTML = `<div class="in"><${H} tabindex="-1">${t[0]}</${H}><p class="sub">${t[1]}</p>${body[k]()}<div class="act">${k === 2 ? ask()[1].map((a, i) => `<button type="button" class="btn" data-a="${i}">${a}</button>`).join('') : `<button type="button" class="btn" data-go ${k === 5 ? 'disabled' : ''}>${k === 5 ? w.wait : t[2]}</button>`}${k === 6 ? `<button type="button" class="txt" data-r>${w.again}</button>` : ''}</div></div>`;
+  lit();
+  if (focus) { $('#step').querySelector(H).focus({ preventScroll: true }); if (scrollY > 40) travel(0); }
+  if (k === 5) {
+    const way = $('.way'), li = [...way.querySelectorAll('li')], b = $('[data-go]');
+    later(() => way.classList.add('run'), 60);
+    [1, 2, 3].forEach(i => later(() => li[i].classList.add('on'), 700 + i * 850));
+    later(() => { b.disabled = false; b.textContent = t[2]; }, 3500);
+  }
+}
+$('#step').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  S.secSet = 1; S.a.sector = +b.dataset.s; trade(S.a.sector); fiche(); if (S.step === 0) form();
-  $(`#picks [data-s="${S.sec}"]`).focus({ preventScroll: true }); nudge();
+  if (b.dataset.s) { S.secSet = 1; S.a.sector = +b.dataset.s; S.sec = S.a.sector; S.alt = 0; picks(); $(`#picks [data-s="${S.sec}"]`).focus({ preventScroll: true }); fiche(); if (!S.step) form(); return; }
+  if ('r' in b.dataset) { S.sec = (S.sec + 1) % 4; S.a.sector = undefined; S.k = 0; S.alt = 0; return step(true); }
+  if (b.dataset.a) S.alt = +b.dataset.a;
+  if (S.k === 6) return toForm();
+  if (!S.k && S.a.sector === undefined && S.secSet) S.a.sector = S.sec;
+  S.k++; step(true);
 };
 $('.hcta').onclick = e => { e.preventDefault(); toForm(); };
-$('#home').onclick = e => { e.preventDefault(); travel(0, 900); };
-function guide() {
-  const m = innerHeight * .55, t = secs.map(s => s.getBoundingClientRect().top < m), i = t.lastIndexOf(true);
-  const inStage = i < 0, was = mode;
-  mode = inStage ? (film && scrollY < yOf(secs[0]) - 70 ? 'film' : scrollY < innerHeight * .25 ? 'go' : 'cont') : ['cards', 'form', 'form', 'back'][i];
-  dock.classList.toggle('hide', i === 2 || (i === 3 && !!S.sent) || (i === 1 && (S.card > 2 || innerWidth <= 860)));
-  dock.classList.toggle('up', i === 3);
-  dock.classList.toggle('film', inStage && !!film);
-  const reach = inStage ? (scrollY > innerHeight * .25 ? 1 : 0) : Math.min(i + 2, 4);
-  S.seen = Math.max(S.seen, reach);
-  const n = S.sent ? 6 : Math.max(S.seen, S.step >= 4 ? 5 : 0);
-  if (dock.dataset.n != n) { dock.dataset.n = n; $('#sym').innerHTML = petals(n); }
-  if (was !== mode || !dock.dataset.l || dock.dataset.l !== S.lang) { $('#dockT').textContent = L.dock[mode]; dock.dataset.l = S.lang; }
-}
-const nudge = () => { dock.classList.remove('nudge'); void dock.offsetWidth; dock.classList.add('nudge'); };
-
-/* ---------- hours ---------- */
-let nTally = 0, nudged = 0;
-const fill = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
-function hours() {
-  const h = Math.round(S.o * S.m * 26 / 60), dec = v => String(v).replace('.', ',');
-  $('#oO').textContent = S.o; $('#oM').textContent = dec(S.m); $('#hrs').textContent = h;
-  $('#rO').value = S.o; $('#rM').value = S.m; fill($('#rO')); fill($('#rM'));
-  $('#days').textContent = L.days(dec((h / 8).toFixed(1)));
-  const box = $('#tally'), ln = (i, j) => { const w = Math.sin(i * 7.3 + j * 3.1) * 2; return j < 4 ? `M${5 + j * 11 + w} 3L${5 + j * 11 - w} 43` : `M-2 ${34 + w}L47 ${11 - w}`; };
-  while (nTally > h) { nTally--; const s = box.lastChild; s.lastChild.remove(); if (!s.childNodes.length) s.remove(); }
-  while (nTally < h) {
-    const i = Math.floor(nTally / 5), j = nTally % 5; let s = box.children[i];
-    if (!s) { s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 46 46'); box.append(s); }
-    const q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); q.setAttribute('d', ln(i, j)); s.append(q); nTally++;
-  }
-}
-$('#rO').oninput = e => { S.o = +e.target.value; S.oSet = 1; hours(); fiche(); if (S.step === 2) form(); };
-$('#rM').oninput = e => { S.m = +e.target.value; hours(); };
-['#rO', '#rM'].forEach(s => $(s).addEventListener('change', () => { if (!nudged++) nudge(); }));
-
-/* ---------- three cards ---------- */
-function deck() {
-  const d = $('#deck');
-  const X = L.sec[S.sec], N = sums(), f = num;
-  const alt = [N.ttc - 2 * N.u[1] * N.rate, N.ttc - 2 * (N.u[1] - N.sub) * N.rate].map(f);
-  d.innerHTML = L.cards.map((c, i) => i < S.card ? '' : `<div class="card" data-i="${i}" data-d="${i - S.card}"><div class="top"><h3>${X.who[i]}</h3><span class="amt"><span class="v">${c.a || f(N.ttc)}</span> ${L.dt}</span></div>
-  <span class="tag ${c.c}">${c.tag}</span><p class="why">${c.o ? c.why(X.rows[1][0]) : c.why}</p>
-  ${c.bar ? '<div class="bar"><i style="width:72.4%"></i><i style="inset-inline-start:72.4%;width:27.6%"></i></div>' : ''}
-  ${c.o ? `<div class="opts">${c.o.map((t, j) => `<label><input type="radio" name="opt" value="${alt[j]}" id="opt${j}">${t}</label>`).join('')}</div>` : ''}
-  ${c.b.length > 1 ? `<div class="btns">${c.b.map((b, j) => `<button type="button" class="btn ${j ? 'alt' : ''}">${b}</button>`).join('')}</div>` : `<button type="button" class="btn" ${c.o ? 'disabled' : ''}>${c.b[0]}</button>`}</div>`).join('')
-  + `<div class="card end" data-i="3" data-d="${3 - S.card}"><svg viewBox="-80 -80 160 160" aria-hidden="true">${petals()}</svg><h3 tabindex="-1">${L.end}</h3><button type="button" class="btn" data-f>${L.endb}</button></div>`;
-  count();
-}
-function count() { const n = Math.max(0, 3 - S.card); $('#left').textContent = n; $('#leftT').textContent = L.left(n); $$('.card').forEach(c => c.inert = +c.dataset.i !== S.card); }
-$('#deck').onchange = e => { const c = e.target.closest('.card'); c.querySelector('.v').textContent = e.target.value; c.querySelector('.btn').disabled = false; };
-$('#deck').onclick = e => {
-  const b = e.target.closest('.btn'); if (!b) return;
-  if ('f' in b.dataset) return toForm();
-  const c = b.closest('.card'); c.classList.add('out'); S.card++;
-  $$('.card:not(.out)').forEach(x => x.dataset.d = +x.dataset.i - S.card);
-  count(); setTimeout(() => c.remove(), 600);
-  const nx = $(`.card[data-i="${S.card}"]`);
-  if (S.card > 2) { nx.querySelector('svg').classList.add('spin'); guide(); }
-  nx.querySelector('button:not(:disabled),input')?.focus({ preventScroll: true });
-};
+$('#home').onclick = e => { e.preventDefault(); travel(0); };
 
 /* ---------- pilot form ---------- */
 const chips = (key, list, type) => `<div class="chips" role="group" aria-labelledby="fq">${list.map((t, i) => `<label><input type="${type}" name="${key}" id="${key}${i}" value="${i}" ${[].concat(S.a[key] ?? []).includes(i) ? 'checked' : ''}>${t}</label>`).join('')}</div>`;
@@ -418,17 +266,16 @@ F.onsubmit = e => {
 
 /* ---------- language ---------- */
 function lang() {
-  L = T[S.lang]; rtl = S.lang === 'ar';
+  L = T[S.lang]; w = W[S.lang]; rtl = S.lang === 'ar';
   const h = document.documentElement; h.lang = rtl ? 'ar-TN' : 'fr'; h.dir = rtl ? 'rtl' : 'ltr';
   $$('[data-t]').forEach(e => e.innerHTML = L.t[e.dataset.t]);
   const b = $('#lang'); b.textContent = rtl ? 'Français' : 'عربي'; b.lang = rtl ? 'fr' : 'ar';
   $('#faqs').innerHTML = L.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-  build(); stack(); hours(); deck(); last = []; fiche(); form(); guide(); dirty = true;
+  wheel(); step(); last = []; fiche(); form();
 }
-$('#lang').onclick = () => { stop(); S.lang = rtl ? 'fr' : 'ar'; lang(); };
-
-addEventListener('scroll', () => { dirty = true; guide(); }, { passive: true });
-addEventListener('resize', () => { size(); guide(); });
-lang(); size(); born = popped = performance.now(); requestAnimationFrame(loop);
-document.fonts?.ready.then(size);
+T.fr.t = { ...T.fr.t, ttc: 'Total TTC', tva: 'dont TVA' }; T.ar.t.tva = 'فيه الأداء';
+$('#lang').onclick = () => { S.lang = rtl ? 'fr' : 'ar'; lang(); };
+lang();
+// the petals light up once, to say what the agent does
+if (!calm.matches) [0, 1, 2, 3, 4, 5].forEach(i => { setTimeout(() => S.k || $$('.pt')[i].classList.add('on'), 500 + i * 230); setTimeout(() => S.k || $$('.pt')[i].classList.remove('on'), 3000 + i * 120); });
 }
