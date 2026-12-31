@@ -1,23 +1,31 @@
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const C = { ink: [11, 50, 66], tq: [15, 184, 155], gr: [31, 176, 76], ci: [124, 207, 42], mute: [176, 193, 198] };
+const C = { ink: [11, 50, 66], tq: [15, 184, 155], gr: [31, 176, 76], ci: [124, 207, 42] };
+const WALL = [[11, 50, 66], [11, 50, 66], [30, 72, 88], [206, 219, 222]];
 const HEX = ['#0FB89B', '#7CCF2A', '#7CCF2A', '#1FB04C', '#1FB04C', '#0FB89B'];
 const petals = (n = 6) => HEX.map((c, i) => `<use href="#petal" transform="rotate(${i * 60})" fill="${i < n ? c : '#3A4850'}"/>`).join('');
 
 /* ---------- words ---------- */
 const T = {
 fr: {
-  dt: 'DT', rows: [['Eau 1,5 L', 'Pack × 6'], ['Gazeuse 1 L', 'Pack × 6'], ['Spaghetti 500 g', 'Carton × 20']],
-  said: [['3aslema,', -1], ['4 paquets ma', 0], [',', -1], ['5 paquets gazouz litre', 1], [', w zid', -1], ['4 cartouns spaghetti', 2]],
+  dt: 'DT',
+  sec: [
+    { chip: 'Alimentation', rows: [['Eau 1,5 L', 'Pack × 6'], ['Gazeuse 1 L', 'Pack × 6'], ['Spaghetti 500 g', 'Carton × 20']],
+      said: ['3aslema,', '4 paquets ma', ',', '5 paquets gazouz', ', w zid', '4 cartouns spaghetti'], who: ['Alimentation Ben Salah', 'Épicerie Démo', 'Supérette Yasmine'] },
+    { chip: 'Cosmétique', rows: [['Savon 500 ml', 'Pack × 12'], ['Shampooing', 'Carton × 6'], ['Lessive 3 kg', 'Carton × 4']],
+      said: ['3aslema,', '4 paquets saboun', ',', '5 cartouns shampoing', ', w zid', '4 cartouns lessive'], who: ['Parfumerie Ben Salah', 'Droguerie Démo', 'Beauté Yasmine'] },
+    { chip: 'Quincaillerie', rows: [['Peinture 5 L', 'Pot'], ['Vis 4 × 40', 'Boîte × 200'], ['Câble 2,5 mm²', 'Rouleau']],
+      said: ['3aslema,', '4 pots dhen abyedh', ',', '5 boites vis 40', ', w zid', '4 rouleaux câble'], who: ['Matériaux Ben Salah', 'Quincaillerie Démo', 'Bricolage Yasmine'] },
+    { chip: 'Pièces auto', rows: [['Filtre à huile', 'Carton × 10'], ['Plaquettes', 'Jeu × 4'], ['Huile 5W-40', 'Carton × 4']],
+      said: ['3aslema,', '4 cartouns filtres', ',', '5 jeux plaquettes', ', w zid', '4 cartouns zit moteur'], who: ['Auto Ben Salah', 'Garage Démo', 'Pièces Yasmine'] }],
   dock: { go: 'Suivre la commande', film: 'Passer', cont: 'Continuer', cards: 'Voir ma matinée', form: 'Réserver mon pilote', back: 'Revenir au formulaire' },
-  snd: 'Son',
   days: d => `Soit ${d} journées de 8 heures.`,
   left: n => n > 1 ? 'décisions à prendre' : n ? 'décision à prendre' : 'décision en attente. Le reste est déjà fait.',
   cards: [
-    { n: 'Alimentation Ben Salah', a: '54,900', tag: 'Comme d’habitude', c: '', why: '4 articles, tous en stock. Même commande que la semaine dernière, livraison demain matin.', b: ['Valider'] },
-    { n: 'Épicerie Démo', a: '120,663', tag: 'Il manque 2 packs', c: 'w', why: 'Boisson gazeuse 1 L : 5 demandés, 3 en stock. Que proposez-vous ?', o: [['Livrer 3 packs', '104,241'], ['Compléter avec une autre marque', '119,949']], b: ['Valider'] },
-    { n: 'Supérette Yasmine', a: '312,480', tag: 'Dépasse son plafond', c: 'r', why: 'Elle vous doit déjà 820 DT sur 1 000. Avec cette commande, elle passe à 1 132,480 DT.', bar: 1, b: ['Accepter', 'Attendre un paiement'] }],
+    { a: '54,900', tag: 'Comme d’habitude', c: '', why: '4 articles, tous en stock. Même commande que la semaine dernière, livraison demain matin.', b: ['Valider'] },
+    { tag: 'Il en manque 2', c: 'w', why: n => `${n} : 5 demandés, 3 en stock. Que proposez-vous ?`, o: ['Livrer les 3 disponibles', 'Compléter avec une autre marque'], b: ['Valider'] },
+    { a: '312,480', tag: 'Dépasse son plafond', c: 'r', why: 'Elle vous doit déjà 820 DT sur 1 000. Avec cette commande, elle passe à 1 132,480 DT.', bar: 1, b: ['Accepter', 'Attendre un paiement'] }],
   end: 'Matinée finie. L’agent prévient vos clients, le dépôt prépare.', endb: 'Réserver mon pilote',
   fiche: 'Fiche pilote', fk: ['Secteur', 'Commandes par', 'Volume', 'Ville', 'Contact'], perday: n => `${n} commandes par jour`,
   step: (a, b) => `Question ${a} sur ${b}`, prev: 'Retour', next: 'Continuer',
@@ -30,25 +38,33 @@ fr: {
   send: 'Envoyer ma demande', fine: 'Votre numéro sert à vous rappeler pour le pilote, rien d’autre.',
   okT: n => `Merci ${n}, votre fiche est prête.`, okP: 'L’équipe Mouaza vous rappelle pour fixer le démarrage. Gardez sous la main votre liste de prix : une photo suffit.', okM: 'Version de démonstration : rien n’a été envoyé.',
   faq: [
-    ['Mes clients doivent-ils installer une application ?', 'Non. Ils envoient un vocal ou un message WhatsApp, en derja ou en français, comme ils le font déjà.'],
+    ['C’est pour quels domaines ?', 'Tous les grossistes qui vendent à la pièce, au pack ou au carton : alimentation, cosmétique, quincaillerie, pièces auto et les autres. L’agent apprend votre catalogue et les mots de vos clients.'],
+    ['Mes clients doivent-ils changer leurs habitudes ?', 'Non. Ils écrivent leur commande avec leurs mots, en derja ou en français. L’agent s’adapte à eux.'],
     ['Et si l’agent comprend mal ?', 'Il pose une question. S’il ne comprend toujours pas, il vous passe la conversation. Et aucune commande ne part sans votre accord.'],
     ['Qui décide des prix ?', 'Vous. Ils viennent de votre catalogue et c’est le code qui calcule, jamais l’IA.'],
-    ['Je n’ai pas de catalogue propre.', 'Envoyez votre liste de prix comme elle est : photo, PDF, Excel ou vocal. L’agent prépare le catalogue, vous corrigez.'],
+    ['Je n’ai pas de catalogue propre.', 'Envoyez votre liste de prix comme elle est : photo, PDF ou Excel. L’agent prépare le catalogue, vous corrigez.'],
     ['Que deviennent les données de mes clients ?', 'Leurs noms, leurs numéros et vos prix ne sont pas envoyés à l’IA. Aucun autre grossiste ne voit vos données.'],
-    ['Est-ce déjà disponible ?', 'Nous préparons les premiers pilotes. La commande par WhatsApp et par vocal est en cours de mise en place, et les pilotes l’essaient en premier.'],
+    ['Est-ce déjà disponible ?', 'Nous préparons les premiers pilotes. La commande par WhatsApp est en cours de mise en place, et les pilotes l’essaient en premier.'],
     ['Combien ça coûte ?', 'Le pilote est gratuit. Le prix de l’abonnement sera fixé ensuite avec les premiers grossistes.']]
 },
 ar: {
-  dt: 'د.ت', rows: [['ماء معدني 1,5 ل', 'باكو × 6'], ['مشروب غازي 1 ل', 'باكو × 6'], ['سباغيتي 500 غ', 'كرتونة × 20']],
-  said: [['عسلامة،', -1], ['4 باكوات ماء', 0], ['،', -1], ['5 باكوات قازوز ليترة', 1], ['، وزيد', -1], ['4 كراطن سباغيتي', 2]],
+  dt: 'د.ت',
+  sec: [
+    { chip: 'مواد غذائية', rows: [['ماء 1,5 ل', 'باكو × 6'], ['قازوز 1 ل', 'باكو × 6'], ['سباغيتي 500 غ', 'كرتونة × 20']],
+      said: ['عسلامة،', '4 باكوات ماء', '،', '5 باكوات قازوز', '، وزيد', '4 كراطن سباغيتي'], who: ['عطرية بن صالح', 'عطرية تجريبية', 'سوبيرات ياسمين'] },
+    { chip: 'تجميل ونظافة', rows: [['صابون 500 مل', 'باكو × 12'], ['شامبو', 'كرتونة × 6'], ['غبرة صابون 3 كغ', 'كرتونة × 4']],
+      said: ['عسلامة،', '4 باكوات صابون', '،', '5 كراطن شامبو', '، وزيد', '4 كراطن غبرة'], who: ['عطور بن صالح', 'دروڨري تجريبي', 'بيوتي ياسمين'] },
+    { chip: 'خردة ومواد بناء', rows: [['دهن 5 ل', 'سطل'], ['براغي 4 × 40', 'حكّة × 200'], ['كابل 2,5 مم', 'لفّة']],
+      said: ['عسلامة،', '4 سطولة دهن أبيض', '،', '5 حكك براغي', '، وزيد', '4 لفّات كابل'], who: ['مواد بن صالح', 'خردة تجريبية', 'بريكولاج ياسمين'] },
+    { chip: 'قطع غيار', rows: [['فيلتر زيت', 'كرتونة × 10'], ['بلاكات فران', 'طقم × 4'], ['زيت 5W-40', 'كرتونة × 4']],
+      said: ['عسلامة،', '4 كراطن فيلتر', '،', '5 طقوم بلاكات', '، وزيد', '4 كراطن زيت'], who: ['أوتو بن صالح', 'ڨاراج تجريبي', 'قطع ياسمين'] }],
   dock: { go: 'تبّع الكوموند', film: 'فوّت', cont: 'كمّل', cards: 'شوف صباحك مع Mouaza', form: 'احجز البيلوت متاعي', back: 'ارجع للفورم' },
-  snd: 'الصوت',
   days: d => `يعني ${d} أيام خدمة بـ8 سوايع.`,
   left: n => n > 1 ? 'قرارات يستنّو فيك' : n ? 'قرار يستنّى فيك' : 'حتى قرار ما بقى. الباقي حاضر.',
   cards: [
-    { n: 'عطرية بن صالح', a: '54,900', tag: 'كيف العادة', c: '', why: '4 منتوجات، الكل موجودين في الستوك. نفس كوموند الجمعة اللي فاتت، والتوصيل غدوة الصباح.', b: ['أكّد'] },
-    { n: 'عطرية تجريبية', a: '120,663', tag: 'ناقصين 2 باكوات', c: 'w', why: 'مشروب غازي 1 ل: طلب 5، وعندك 3. شنوّة تقترح عليه؟', o: [['ابعث 3 باكوات', '104,241'], ['كمّل بماركة أخرى', '119,949']], b: ['أكّد'] },
-    { n: 'سوبيرات ياسمين', a: '312,480', tag: 'فاتت السقف متاعها', c: 'r', why: 'تسالها 820 د.ت من سقف 1000. بالكوموند هاذي تولّي 1132,480 د.ت.', bar: 1, b: ['اقبل', 'استنّى الخلاص'] }],
+    { a: '54,900', tag: 'كيف العادة', c: '', why: '4 منتوجات، الكل موجودين في الستوك. نفس كوموند الجمعة اللي فاتت، والتوصيل غدوة الصباح.', b: ['أكّد'] },
+    { tag: 'ناقصين 2', c: 'w', why: n => `${n}: طلب 5، وعندك 3. شنوّة تقترح عليه؟`, o: ['ابعث الـ3 الموجودين', 'كمّل بماركة أخرى'], b: ['أكّد'] },
+    { a: '312,480', tag: 'فاتت السقف متاعها', c: 'r', why: 'تسالها 820 د.ت من سقف 1000. بالكوموند هاذي تولّي 1 132,480 د.ت.', bar: 1, b: ['اقبل', 'استنّى الخلاص'] }],
   end: 'صباحك كمل. الوكيل يعلم الحرفاء، والديبو يحضّر.', endb: 'احجز البيلوت متاعي',
   fiche: 'فيشة البيلوت', fk: ['القطاع', 'الكوموند تجي بـ', 'العدد', 'البلاصة', 'الاتصال'], perday: n => `${n} كوموند في النهار`,
   step: (a, b) => `سؤال ${a} من ${b}`, prev: 'رجوع', next: 'كمّل',
@@ -61,259 +77,131 @@ ar: {
   send: 'ابعث الطلب', fine: 'النومرو متاعك باش نكلّموك على البيلوت برك، لا أكثر.',
   okT: n => `يعيّشك ${n}، الفيشة متاعك حاضرة.`, okP: 'فريق Mouaza يكلّمك باش تتّفقو على البداية. حضّر ليستة الأسوام متاعك: تصويرة تكفي.', okM: 'نسخة تجريبية: ما تبعث شي.',
   faq: [
-    ['حرفائي لازمهم يصبّو أبليكاسيون؟', 'لا. يبعثو فوكال ولا ميساج على واتساب، بالدارجة ولا بالفرنسي، كيما يعملو توّا.'],
+    ['لأنا قطاعات؟', 'لأي ڨروسيست يبيع بالقطعة، بالباكو ولا بالكرتونة: مواد غذائية، تجميل، خردة، قطع غيار وغيرهم. الوكيل يتعلّم الكاتالوڨ متاعك وكلام حرفائك.'],
+    ['حرفائي لازمهم يبدّلو عاداتهم؟', 'لا. يكتبو الكوموند بكلامهم، بالدارجة ولا بالفرنسي. الوكيل هو اللي يتأقلم معاهم.'],
     ['وكان الوكيل فهم بالغالط؟', 'يسأل. وكان ما فهمش مرّة أخرى، يعدّيلك المحادثة. وحتى كوموند ما تخرج من غير موافقتك.'],
     ['شكون يحدّد الأسوام؟', 'إنت. الأسوام تجي من الكاتالوڨ متاعك، والكود هو اللي يحسب، موش الذكاء الاصطناعي.'],
-    ['ما عنديش كاتالوڨ منظّم.', 'ابعث ليستة الأسوام كيما هي: تصويرة، PDF، Excel ولا فوكال. الوكيل يحضّر الكاتالوڨ وإنت تصلّح.'],
+    ['ما عنديش كاتالوڨ منظّم.', 'ابعث ليستة الأسوام كيما هي: تصويرة، PDF ولا Excel. الوكيل يحضّر الكاتالوڨ وإنت تصلّح.'],
     ['وين تمشي معطيات حرفائي؟', 'أساميهم، نوامرهم والأسوام متاعك ما يتبعثوش للذكاء الاصطناعي. وحتى ڨروسيست آخر ما يشوف معطياتك.'],
-    ['موجود توّا؟', 'قاعدين نحضّرو في أول البيلوتات. الكوموند بالواتساب وبالفوكال مازالت تتركّب، والبيلوتات هوما أول من يجرّبها.'],
+    ['موجود توّا؟', 'قاعدين نحضّرو في أول البيلوتات. الكوموند بالواتساب مازالت تتركّب، والبيلوتات هوما أول من يجرّبها.'],
     ['بقدّاش؟', 'البيلوت بلاش. سوم الأبونمون يتحدّد من بعد مع أول الڨروسيستية.']],
   t: {
-    nav: 'ولّي بيلوت', h1: 'يطلبو بالفوكال. Mouaza تكتب الكوموند.', sub: 'الوكيل يفهم الدارجة والفرنسي، يحسب المجموع ويمدّلك كوموند حاضرة، يلزمها كان موافقتك.', play: 'تبّع الكوموند',
-    c0: 'حريفك يحكي كيف العادة.', c1: 'الذكاء الاصطناعي يفهم.', c1p: 'المنتوج، النوع، والكمية. وكي تبدا كلمة موش واضحة، يسأل وما يخمّنش.',
-    c2: 'الكود يحسب.', c2p: 'أسوامك، الـTVA والستوك متاعك. الذكاء الاصطناعي ما يمسّش الأرقام.',
+    nav: 'ولّي بيلوت', h1: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', sub: 'لكل الڨروسيستية، في أي قطاع. بأسوامك، بكاتالوڨك، وبموافقتك قبل ما يخرج أي كميون.', pick: 'إنت تبيع:',
+    c0: 'حريفك يطلب كيف العادة.', c1: 'الوكيل يفهم.', c1p: 'المنتوج، النوع، والكمية. وكي تبدا كلمة موش واضحة، يسأل وما يخمّنش.',
+    c2: 'يحسب بأسوامك إنت.', c2p: 'أسوامك، الأداء والستوك متاعك. الذكاء الاصطناعي ما يخترع حتى رقم.',
     c3: 'القرار يبقى عندك.', c3p: 'الحريف يأكّد، ومن بعد إنت توافق. حتى شي ما يخرج وحدو.',
-    c4: 'والكميون يخرج.', c4p: 'بون التوصيل حاضر. وكي يوصل، كود بـ4 أرقام في بلاصة الإمضاء.',
-    order: 'كوموند', ht: 'المجموع دون أداء', tva: 'الأداء', ttc: 'المجموع', ok1: 'الحريف: «نكونفيرمي»', ok2: 'إنت: موافق',
+    c4: 'ويتبّعها حتى للتوصيل.', c4p: 'إنت وحريفك تعرفو الكوموند وين وصلت. وعند التسليم، كود بـ4 أرقام يأكّد.',
+    s0: 'موافق عليها', s1: 'محضّرة', s2: 'في الثنية', s3: 'وصلت',
+    order: 'كوموند', ht: 'المجموع دون أداء', tva: 'الأداء', ttc: 'المجموع', ok1: 'الحريف: أكّد', ok2: 'إنت: موافق',
     k1: 'وإنت، قدّاش من ساعة تعاود تكتب؟', kO: 'كوموندات في النهار', kM: 'دقايق باش تقرا، تقيّد وتدخّل كل وحدة', kH: 'ساعة في الشهر', kN: 'كل خط بساعة. الحساب متاعك، على 26 يوم خدمة.',
     m1: 'مع Mouaza، صباحك في ثلاثة كوارط.', m1p: 'الوكيل حضّر كل شي في الليل. بقالك كان اللي إنت وحدك تنجم تقرّر فيه. جرّب.',
     f1: 'قلنا كيفاش تخدم، وإحنا نكتبو الفيشة.', f1p: 'أول الڨروسيستية البيلوت يبداو في جانفي. والبيلوت بلاش.',
-    q0: 'شنوّة يسألو الڨروسيستية قبل ما يقولو إيه', ft: 'وكيل الكوموند متاع الڨروسيستية. الأسامي والأسوام والكوموندات في الصفحة هاذي أمثلة.'
+    q0: 'شنوّة يسألو الڨروسيستية قبل ما يقولو إيه', ft: 'الوكيل الذكي متاع الڨروسيستية. الأسامي والأسوام والكوموندات في الصفحة هاذي أمثلة.'
   }
 }};
-const FR0 = {}; $$('[data-t]').forEach(e => FR0[e.dataset.t] = e.innerHTML);
-FR0.play = 'Suivre la commande'; T.fr.t = FR0;
+const FR0 = { ...T.fr.t }; $$('[data-t]').forEach(e => FR0[e.dataset.t] = e.innerHTML);
+T.fr.t = FR0;
 
-const S = { lang: 'fr', o: 30, m: 3, oSet: 0, step: 0, a: {}, sent: 0, card: 0, seen: 0 };
-let L = T[S.lang], rtl = S.lang === 'ar';
+const S = { lang: 'fr', o: 30, oSet: 0, step: 0, a: {}, sent: 0, sec: 0, k: 0, alt: 0 };
+let L = T[S.lang], rtl = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const money = v => `${v.toFixed(3).replace('.', ',')} ${L.dt}`;
-
-/* ---------- the order's journey ---------- */
-const QTY = [4, 5, 4], UNIT = [3.6, 6.9, 15], GC = [C.tq, C.gr, C.ci], GH = ['#5FD9C4', '#7ADB97', '#B5EA7A'];
-const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), pin = $('.pin');
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
-const mixC = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
-
-// loudness of voix.mp3, one value per bar; WORDS = second each part of L.said starts (measured on the recording)
-const DUR = 7.22, ENV = [37, 71, 77, 89, 87, 77, 47, 79, 100, 93, 83, 58, 79, 84, 70, 51, 70, 89, 99, 79, 54, 81, 61, 49, 48, 66, 27, 66, 74, 53, 28, 49, 48, 17, 61, 47, 71, 14, 67, 28, 64, 36, 65, 51, 74, 64, 44, 69, 56, 62, 61, 12, 6, 56, 45, 52, 37, 60, 81, 47, 68, 60, 69, 67, 56, 43, 50, 71, 48, 51, 30, 56, 44, 6];
-const WORDS = [0, .72, 2.9, 2.95, 5.1, 5.58];
-const grpAt = t => t >= .72 && t < 2.93 ? 0 : t >= 2.95 && t < 5.04 ? 1 : t >= 5.58 ? 2 : -1;
-const bars = ENV.map((v, i) => ({ h: v / 100, grp: grpAt((i + .5) / ENV.length * DUR), d: Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, box: -1 }));
-QTY.forEach((q, k) => { const b = bars.filter(x => x.grp === k); b.forEach((x, i) => x.box = Math.floor(i * q / b.length)); });
-let W, H, slots = [], cargo = [], dirty = true, p = 0;
-
-function build() {
-  $('#said').innerHTML = L.said.map(([w, k]) => k < 0 ? `<span>${w}</span>` : `<span style="--g:${GH[k]}"><b>${w}</b></span>`).join(' ').replace(/ (<span>[,،])/g, '$1');
-  $('#rows').innerHTML = L.rows.map(([n, f], i) => `<div class="row"><div class="sl">${'<i></i>'.repeat(QTY[i])}</div><div><b>${n}</b><small>${f}</small></div><em></em></div>`).join('');
-  slots = $$('.sl').map(s => [...s.children]);
-}
-$('#cargo').innerHTML = '<i></i>'.repeat(14);
-{ const c = [...$('#cargo').children]; let n = 0; cargo = QTY.map(q => Array.from({ length: q }, () => c[(n % 2 ? 7 : 0) + Math.floor(n++ / 2)])); }
-$('.mark').innerHTML = petals();
-
-function size() {
-  const r = pin.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-  W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dirty = true;
-}
-const caps = $$('.cap'), capAt = [[.075, .27], [.30, .455], [.47, .605], [.62, .765], [.79, 1.2]];
-const show = (e, o, y = 0) => { e.style.opacity = o; e.style.visibility = o > .01 ? 'visible' : 'hidden'; e.style.transform = `translateY(${y}px)`; };
-const STOPS = [0, .24, .42, .58, .735, .9];
-
-function render(now) {
-  const top = stage.getBoundingClientRect().top, len = stage.offsetHeight - H;
-  p = clamp(-top / len);
-  if (calm.matches) p = STOPS.reduce((a, b) => Math.abs(b - p) < Math.abs(a - p) ? b : a);
-  const pr = pin.getBoundingClientRect();
-  g.clearRect(0, 0, W, H);
-
-  const out = seg(p, .03, .075);
-  show($('#hero'), 1 - out, -40 * out);
-  show($('#snd'), 1 - seg(p, .25, .27));
-  const pl = $('#play'); pl.style.opacity = 1 - out; pl.style.visibility = out > .95 ? 'hidden' : 'visible'; pl.style.transform = `scale(${1 - out * .5})`;
-  caps.forEach((c, i) => {
-    const [a, b] = capAt[i], t = seg(p, a, a + .025), u = seg(p, b - .02, b);
-    show(c, t * (1 - u), 30 * (1 - t) - 24 * u);
-  });
-
-  // playhead
-  const idle = calm.matches ? 0 : ((now / 6500) % 1.25);
-  const head = voice.on ? voice.t / DUR : mix(clamp(idle), clamp((p - .085) / .15) * 1.02, seg(p, .03, .08));
-  $$('#said span').forEach((s, i) => s.classList.toggle('on', head * DUR > WORDS[i] && (voice.on || p > .08)));
-
-  const wide = W > 860, sheet = $('#sheet'), sin = seg(p, .27, .33), sout = seg(p, .80, .86);
-  sheet.style.opacity = sin * (1 - sout); sheet.style.visibility = sin * (1 - sout) > .01 ? 'visible' : 'hidden';
-  sheet.style.transform = `translateY(calc(-50% + ${(1 - sin) * 120 - sout * 90}px))`;
-  $$('.row').forEach((r, i) => {
-    const t = seg(p, .36 + i * .02, .40 + i * .02), k = seg(p, .48 + i * .02, .53 + i * .02);
-    r.children[1].style.opacity = t;
-    r.children[2].style.opacity = k ? 1 : 0; r.children[2].textContent = money(QTY[i] * UNIT[i] * k);
-    r.querySelector('small').textContent = wide ? `${L.rows[i][1]} · ${QTY[i]} × ${UNIT[i].toFixed(3).replace('.', ',')}` : L.rows[i][1];
-  });
-  const k = seg(p, .53, .575);
-  $('#ht').textContent = money(108.9 * k); $('#tva').textContent = money(11.763 * k); $('#ttc').textContent = money(120.663 * k);
-  $('#ok1').classList.toggle('on', p > .665); $('#ok2').classList.toggle('on', p > .71);
-
-  const rd = seg(p, .77, .82), tin = seg(p, .775, .835), go = Math.pow(clamp((p - .925) / .075), 2.2), dir = rtl ? -1 : 1;
-  $('#road').style.transform = `translateY(${(1 - rd) * 100}%)`;
-  const tk = $('#truck'), x = dir * ((tin - 1) * W + go * W * 1.05);
-  tk.style.visibility = tin > 0 && go < 1 ? 'visible' : 'hidden';
-  tk.style.transform = `translateX(${x}px) scaleX(${dir})`;
-  $$('.wh').forEach(w => w.style.transform = `rotate(${dir * x / (tk.offsetWidth * .055)}rad)`);
-  $('.mark').style.transform = `scaleX(${dir})`;
-
-  // bars -> boxes -> truck
-  const n = bars.length, pitch = W / n, cy = H * (H < 700 && !wide ? .72 : .67), amp = Math.min(H * (H < 700 ? (wide ? .29 : .25) : .36), 330);
-  const bx = (el) => { const r = el.getBoundingClientRect(); return [r.left - pr.left, r.top - pr.top, r.width, r.height]; };
-  const S1 = p > .26 ? slots.map(s => s.map(bx)) : null, S2 = p > .78 ? cargo.map(s => s.map(bx)) : null;
-  for (let i = 0; i < n; i++) {
-    const b = bars[i], at = (i + .5) / n, w = pitch * .56;
-    const live = calm.matches ? 1 : 1 + .1 * Math.sin(now / 420 + i * .55) + (Math.abs(head - at) < .03 ? .16 : 0);
-    let h = Math.max(w, b.h * amp * live), X = (rtl ? 1 - at : at) * W - w / 2, Y = cy - h / 2, ww = w, r = w / 2;
-    let col = mixC(C.ink, b.grp < 0 ? C.mute : GC[b.grp], clamp((head - at) * 30)), al = 1;
-    if (b.grp < 0) { const f = seg(p, .25, .30); al = 1 - f; h *= 1 - f; Y = cy - h / 2; }
-    else if (S1) {
-      const t = seg(p, .285 + b.d * .025 + b.grp * .018, .355 + b.d * .025 + b.grp * .018), A = S1[b.grp][b.box];
-      const arc = Math.sin(Math.PI * t) * H * .07;
-      X = mix(X, A[0], t); Y = mix(Y, A[1], t) - arc; ww = mix(ww, A[2], t); h = mix(h, A[3], t); r = mix(r, 4, t);
-      if (S2) {
-        const t2 = seg(p, .825 + b.grp * .018 + b.box * .006, .872 + b.grp * .018 + b.box * .006), B = S2[b.grp][b.box];
-        X = mix(X, B[0], t2); Y = mix(Y, B[1], t2) - Math.sin(Math.PI * t2) * H * .12; ww = mix(ww, B[2], t2); h = mix(h, B[3], t2);
-      }
-    }
-    if (al < .01 || go >= 1) continue;
-    g.globalAlpha = al; g.fillStyle = `rgb(${col.map(Math.round)})`;
-    g.beginPath(); g.roundRect(X, Y, ww, h, Math.min(r, ww / 2, h / 2)); g.fill();
-    if (h < ww * 1.05 && ww > 12) { g.fillStyle = 'rgba(12,16,20,.28)'; g.fillRect(X + ww * .42, Y, ww * .16, h * .42); }
-  }
-  g.globalAlpha = 1;
-}
-function loop(now) {
-  const vis = stage.getBoundingClientRect().bottom > 0;
-  if (vis && (dirty || !calm.matches)) { render(now); dirty = false; }
-  requestAnimationFrame(loop);
-}
-
-/* ---------- the guide ---------- */
-const dock = $('#dock'), secs = ['heures', 'matin', 'pilote', 'faq'].map(i => $('#' + i));
-let film = 0, mode = 'go';
-const yOf = e => e.getBoundingClientRect().top + scrollY;
-/* the recorded order: its clock drives the scroll while it plays; if sound is refused, a silent clock takes over */
-const au = new Audio(); au.preload = 'auto';
-// loaded whole: iPhone refuses audio from servers without range requests
-fetch('voix.mp3').then(r => r.ok ? r.blob() : Promise.reject()).then(b => au.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))).catch(() => au.src = 'voix.mp3');
-const voice = { on: 0, t: 0, at: 0, base: 0, live: 0 };
-const pAt = t => t < .7 ? .088 * (1 - (1 - t / .7) ** 2) : .088 + (t - .7) / (DUR - .7) * .157;
-function speak(from) {
-  Object.assign(voice, { on: 1, t: from, base: from, at: performance.now(), live: 0 });
-  au.currentTime = from; au.muted = !!S.mute;
-  au.play().then(() => { if (voice.on) voice.live = 1; else au.pause(); }).catch(() => {});
-  const f = t => {
-    if (!voice.live) voice.t = voice.base + Math.max(0, t - voice.at) / 1000;
-    else voice.t = au.ended ? DUR : Math.max(voice.t, au.currentTime);
-    const to = stage.offsetTop + (stage.offsetHeight - H) * pAt(Math.min(voice.t, DUR));
-    if (to > scrollY) scrollTo(0, to);
-    if (voice.t < DUR - .03) { film = requestAnimationFrame(f); return; }
-    voice.on = 0; film = 0; roll();
-  };
-  film = requestAnimationFrame(f); guide();
-}
-function roll() { const end = yOf(secs[0]) - 63; travel(end, 12500 * clamp((end - scrollY) / ((end - stage.offsetTop) * .755), .06), true); }
-function stop() { if (voice.on) { voice.on = 0; au.pause(); } if (film) { cancelAnimationFrame(film); film = 0; guide(); } }
-function travel(to, ms, linear) {
-  stop();
-  if (calm.matches) { scrollTo(0, to); return; }
-  const from = scrollY, t0 = performance.now();
-  const f = t => {
-    const k = clamp((t - t0) / ms), e = linear ? k : k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
-    scrollTo(0, from + (to - from) * e);
-    film = k < 1 ? requestAnimationFrame(f) : 0;
-    if (!film) guide();
-  };
-  film = requestAnimationFrame(f); guide();
-}
-['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, ev => { if (e === 'wheel' || !ev.target.closest?.('#dock,#play,#snd')) stop(); }, { passive: true }));
-function play() {
-  stop();
-  if (calm.matches) {
-    const len = stage.offsetHeight - H, nx = STOPS.find(s => s > p + .01);
-    if (p < .05) { au.currentTime = 0; au.muted = !!S.mute; au.play().catch(() => {}); } else au.pause();
-    scrollTo(0, nx === undefined ? yOf(secs[0]) - 63 : stage.offsetTop + len * (nx + .005)); return;
-  }
-  if (p < .235) speak(clamp((p - .088) / .157) * DUR); else roll();
-}
-const toForm = () => { travel(yOf($('#pilote')) - 63, 1100); };
-dock.onclick = () => {
-  if (mode === 'film') travel(yOf(secs[0]) - 63, 700);
-  else if (mode === 'go' || mode === 'cont') play();
-  else if (mode === 'cards') travel(yOf(secs[1]) - 63, 1000);
-  else toForm();
-};
-$('#play').onclick = play;
-function sound() { const b = $('#snd'); au.muted = !!S.mute; b.setAttribute('aria-pressed', !S.mute); b.querySelector('span').textContent = L.snd; }
-$('#snd').onclick = () => { S.mute = S.mute ? 0 : 1; sound(); };
-$('.hcta').onclick = e => { e.preventDefault(); toForm(); };
-$('#home').onclick = e => { e.preventDefault(); travel(0, 900); };
-function guide() {
-  const m = innerHeight * .55, t = secs.map(s => s.getBoundingClientRect().top < m), i = t.lastIndexOf(true);
-  const inStage = i < 0, was = mode;
-  mode = inStage ? (film ? 'film' : scrollY < innerHeight * .25 ? 'go' : 'cont') : ['cards', 'form', 'form', 'back'][i];
-  dock.classList.toggle('hide', i === 2 || (i === 3 && !!S.sent) || (i === 1 && (S.card > 2 || innerWidth <= 860)));
-  dock.classList.toggle('up', i === 3);
-  dock.classList.toggle('film', inStage && !!film);
-  const reach = inStage ? (scrollY > innerHeight * .25 ? 1 : 0) : Math.min(i + 2, 4);
-  S.seen = Math.max(S.seen, reach);
-  const n = S.sent ? 6 : Math.max(S.seen, S.step >= 4 ? 5 : 0);
-  if (dock.dataset.n != n) { dock.dataset.n = n; $('#sym').innerHTML = petals(n); }
-  if (was !== mode || !dock.dataset.l || dock.dataset.l !== S.lang) { $('#dockT').textContent = L.dock[mode]; dock.dataset.l = S.lang; }
-}
-const nudge = () => { dock.classList.remove('nudge'); void dock.offsetWidth; dock.classList.add('nudge'); };
-
-/* ---------- hours ---------- */
-let nTally = 0, nudged = 0;
+const num = v => v.toFixed(3).replace('.', ',').replace(/(\d)(\d{3}),/, '$1\u00a0$2,'), money = v => `${num(v)} ${L.dt}`;
 const fill = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
-function hours() {
-  const h = Math.round(S.o * S.m * 26 / 60), dec = v => String(v).replace('.', ',');
-  $('#oO').textContent = S.o; $('#oM').textContent = dec(S.m); $('#hrs').textContent = h;
-  $('#rO').value = S.o; $('#rM').value = S.m; fill($('#rO')); fill($('#rM'));
-  $('#days').textContent = L.days(dec((h / 8).toFixed(1)));
-  const box = $('#tally'), ln = (i, j) => { const w = Math.sin(i * 7.3 + j * 3.1) * 2; return j < 4 ? `M${5 + j * 11 + w} 3L${5 + j * 11 - w} 43` : `M-2 ${34 + w}L47 ${11 - w}`; };
-  while (nTally > h) { nTally--; const s = box.lastChild; s.lastChild.remove(); if (!s.childNodes.length) s.remove(); }
-  while (nTally < h) {
-    const i = Math.floor(nTally / 5), j = nTally % 5; let s = box.children[i];
-    if (!s) { s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 46 46'); box.append(s); }
-    const q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); q.setAttribute('d', ln(i, j)); s.append(q); nTally++;
+const QTY = [4, 5, 4];
+// per sector: unit prices before tax, tax rates (examples)
+const NUM = [[[3.6, 6.9, 15], [.07, .19, .07]], [[28.8, 33, 46], [.19, .19, .19]], [[38, 9.5, 92], [.19, .19, .19]], [[65, 42, 148], [.19, .19, .19]]];
+const sums = () => { const [u, t] = NUM[S.sec], ht = u.reduce((a, x, i) => a + x * QTY[i], 0), tva = u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0); return { u, ht, tva, ttc: ht + tva, sub: Math.round(u[1] * 9.565) / 10, rate: 1 + t[1] }; };
+// the word the agent has to ask about: [name, price] for each answer (examples)
+const ASK = {
+  fr: [['Gazouz : quelle taille ?', ['1 L', '1,5 L'], ['Gazeuse 1 L', 'Gazeuse 1,5 L']], ['Shampoing : quelle taille ?', ['400 ml', '750 ml'], ['Shampooing 400 ml', 'Shampooing 750 ml']],
+    ['Vis 40 : quel diamètre ?', ['4 mm', '5 mm'], ['Vis 4 × 40', 'Vis 5 × 40']], ['Plaquettes : avant ou arrière ?', ['Avant', 'Arrière'], ['Plaquettes avant', 'Plaquettes arrière']]],
+  ar: [['القازوز: أنا حجم؟', ['1 ل', '1,5 ل'], ['قازوز 1 ل', 'قازوز 1,5 ل']], ['الشامبو: أنا حجم؟', ['400 مل', '750 مل'], ['شامبو 400 مل', 'شامبو 750 مل']],
+    ['البراغي: أنا قطر؟', ['4 مم', '5 مم'], ['براغي 4 × 40', 'براغي 5 × 40']], ['البلاكات: قدّام ولا تالي؟', ['قدّام', 'تالي'], ['بلاكات قدّام', 'بلاكات تالي']]]
+};
+const ALT = [8.4, 46, 11.2, 39];
+const W = {
+  fr: { h: 'Votre agent IA prend les commandes et les suit jusqu’à la livraison.', p: 'Pour tous les grossistes, quel que soit votre domaine. Choisissez le vôtre et passez une commande, maintenant.', go: 'Essayer l’agent',
+    tasks: ['Reçoit', 'Comprend', 'Calcule', 'Vérifie', 'Suit', 'Livre'], pick: 'Vous vendez :', you: 'Votre client', ag: 'L’agent',
+    s: [['Votre client commande avec ses mots.', 'Jouez le client : envoyez ce message.', 'Envoyer la commande'],
+      ['L’agent demande, il ne devine pas.', 'Répondez-lui, toujours à la place du client.'],
+      ['Il calcule avec vos prix.', 'Votre catalogue et votre TVA. Aucun chiffre inventé.', 'Confirmer la commande'],
+      ['Maintenant, c’est vous qui décidez.', 'Vous êtes le grossiste. L’agent a tout vérifié, il attend votre accord.', 'Valider la commande'],
+      ['Il suit la livraison.', 'Vous et votre client voyez où elle en est.', 'Remettre la commande'],
+      ['Livrée. Vous n’avez décidé qu’une fois.', 'L’agent a fait le reste, du premier message à la remise.', 'Réserver mon pilote']],
+    ok: ['Les 13 colis sont en stock', 'Le plafond du client est respecté', t => `Total à encaisser : ${t}`], road: ['Validée', 'Préparée', 'En route', 'Arrivée'], wait: 'En route', code: 'Code du client', again: 'Essayer un autre domaine' },
+  ar: { h: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', p: 'لكل الڨروسيستية، في أي قطاع. اختار متاعك وعدّي كوموند توّا.', go: 'جرّب الوكيل',
+    tasks: ['يستقبل', 'يفهم', 'يحسب', 'يثبّت', 'يتبّع', 'يوصّل'], pick: 'إنت تبيع:', you: 'حريفك', ag: 'الوكيل',
+    s: [['حريفك يطلب بكلامو.', 'العب دور الحريف: ابعث الميساج هذا.', 'ابعث الكوموند'],
+      ['الوكيل يسأل، ما يخمّنش.', 'جاوبو، مازلت في بلاصة الحريف.'],
+      ['يحسب بأسوامك إنت.', 'الكاتالوڨ والأداء متاعك. حتى رقم موش مخترع.', 'أكّد الكوموند'],
+      ['توّا القرار عندك إنت.', 'إنت الڨروسيست. الوكيل ثبّت كل شي ويستنّى في موافقتك.', 'وافق على الكوموند'],
+      ['يتبّع التوصيل.', 'إنت وحريفك تشوفو وين وصلت.', 'سلّم الكوموند'],
+      ['وصلت. وإنت قرّرت مرّة برك.', 'الوكيل عمل الباقي، من أول ميساج حتى للتسليم.', 'احجز البيلوت متاعي']],
+    ok: ['الـ13 كرذونة موجودين في الستوك', 'الحريف ما فاتش السقف متاعو', t => `المجموع: ${t}`], road: ['موافق عليها', 'محضّرة', 'في الثنية', 'وصلت'], wait: 'في الثنية', code: 'كود الحريف', again: 'جرّب قطاع آخر' }
+};
+let w = W.fr, timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, calm.matches ? 0 : ms));
+const yOf = e => e.getBoundingClientRect().top + scrollY;
+const travel = to => scrollTo({ top: to, behavior: calm.matches ? 'auto' : 'smooth' });
+const guide = () => {}, hours = () => {};
+function trade(i) { S.sec = i; S.alt = 0; if (S.k) { S.k = 0; step(); } else { picks(); } }
+function toForm() { if (S.step === 0 && S.a.sector !== undefined) { S.step = 1; form(); fiche(); } travel(yOf($('#pilote')) - 63); }
+
+/* ---------- the symbol: one petal for each thing the agent does ---------- */
+function wheel() {
+  $('#mk').innerHTML = petals();
+  $('#wheelA').innerHTML = HEX.map((c, i) => {
+    const a = (-112 + i * 60) * Math.PI / 180, x = Math.cos(a) * 93, y = Math.sin(a) * 93;
+    return `<g class="pt" data-i="${i}" style="--c:${c}"><use href="#petal" transform="rotate(${i * 60})"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${Math.abs(x) < 20 ? 'middle' : (x > 0) !== rtl ? 'start' : 'end'}">${w.tasks[i]}</text></g>`;
+  }).join('');
+  lit();
+}
+function lit() { $$('.pt').forEach((e, i) => { e.classList.toggle('on', i < S.k); e.classList.toggle('now', i === S.k - 1); }); $('#stage').dataset.k = S.k; }
+
+/* ---------- the trial: one screen, one action ---------- */
+const X = () => L.sec[S.sec], ask = () => ASK[S.lang][S.sec];
+const order = () => {
+  const [u0, t] = NUM[S.sec], u = [u0[0], S.alt ? ALT[S.sec] : u0[1], u0[2]];
+  return { u, ht: u.reduce((a, x, i) => a + x * QTY[i], 0), tva: u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0) };
+};
+const picksH = () => L.sec.map((x, i) => `<button type="button" aria-pressed="${i === S.sec}" data-s="${i}">${x.chip}</button>`).join('');
+const picks = () => { $('#picks').innerHTML = picksH(); };
+const COL = ['#5FD9C4', '#7ADB97', '#B5EA7A'];
+const said = () => X().said.map((t, i) => i % 2 ? `<b style="--g:${COL[(i - 1) / 2]}">${t}</b>` : t).join(' ').replace(/ ([,،])/g, '$1');
+const body = [
+  () => `<div class="pick"><span id="pickL">${w.pick}</span><div id="picks" role="group" aria-labelledby="pickL">${picksH()}</div></div>`,
+  () => `<p class="bub me">${said()}</p>`,
+  () => `<p class="bub me mini">${said()}</p><p class="bub ag">${ask()[0]}</p>`,
+  () => { const o = order(), n = X().rows.map(r => r[0]); n[1] = ask()[2][S.alt];
+    return `<div class="sheet">${n.map((t, i) => `<div class="ln" style="--d:${i}"><i style="background:${['#0FB89B', '#1FB04C', '#7CCF2A'][i]}"></i><b>${t}</b><span dir="ltr">${QTY[i]} × ${num(o.u[i])}</span><em>${money(o.u[i] * QTY[i])}</em></div>`).join('')}<div class="ln sum" style="--d:3"><b>${L.t.ttc}</b><span>${L.t.tva} ${num(o.tva)}</span><strong>${money(o.ht + o.tva)}</strong></div></div>`; },
+  () => { const o = order(); return `<ul class="chk">${w.ok.map((t, i) => `<li style="--d:${i}">${i < 2 ? t : t(money(o.ht + o.tva))}</li>`).join('')}</ul>`; },
+  () => `<div class="way"><svg class="lorry" viewBox="0 0 206 80" aria-hidden="true"><use href="#lorry"/></svg><ol>${w.road.map((t, i) => `<li class="${i ? '' : 'on'}">${t}</li>`).join('')}</ol></div>`,
+  () => ''
+];
+function step(focus) {
+  timers.forEach(clearTimeout); timers = [];
+  const k = S.k, t = k ? w.s[k - 1] : [w.h, w.p, w.go], H = k ? 'h2' : 'h1';
+  $('#step').innerHTML = `<div class="in"><${H} tabindex="-1">${t[0]}</${H}><p class="sub">${t[1]}</p>${body[k]()}<div class="act">${k === 2 ? ask()[1].map((a, i) => `<button type="button" class="btn" data-a="${i}">${a}</button>`).join('') : `<button type="button" class="btn" data-go ${k === 5 ? 'disabled' : ''}>${k === 5 ? w.wait : t[2]}</button>`}${k === 6 ? `<button type="button" class="txt" data-r>${w.again}</button>` : ''}</div></div>`;
+  lit();
+  if (focus) { $('#step').querySelector(H).focus({ preventScroll: true }); if (scrollY > 40) travel(0); }
+  if (k === 5) {
+    const way = $('.way'), li = [...way.querySelectorAll('li')], b = $('[data-go]');
+    later(() => way.classList.add('run'), 60);
+    [1, 2, 3].forEach(i => later(() => li[i].classList.add('on'), 700 + i * 850));
+    later(() => { b.disabled = false; b.textContent = t[2]; }, 3500);
   }
 }
-$('#rO').oninput = e => { S.o = +e.target.value; S.oSet = 1; hours(); fiche(); if (S.step === 2) form(); };
-$('#rM').oninput = e => { S.m = +e.target.value; hours(); };
-['#rO', '#rM'].forEach(s => $(s).addEventListener('change', () => { if (!nudged++) nudge(); }));
-
-/* ---------- three cards ---------- */
-function deck() {
-  const d = $('#deck');
-  d.innerHTML = L.cards.map((c, i) => i < S.card ? '' : `<div class="card" data-i="${i}" data-d="${i - S.card}"><div class="top"><h3>${c.n}</h3><span class="amt"><span class="v">${c.a}</span> ${L.dt}</span></div>
-  <span class="tag ${c.c}">${c.tag}</span><p class="why">${c.why}</p>
-  ${c.bar ? '<div class="bar"><i style="width:72.4%"></i><i style="inset-inline-start:72.4%;width:27.6%"></i></div>' : ''}
-  ${c.o ? `<div class="opts">${c.o.map(([t, v], j) => `<label><input type="radio" name="opt" value="${v}" id="opt${j}">${t}</label>`).join('')}</div>` : ''}
-  ${c.b.length > 1 ? `<div class="btns">${c.b.map((b, j) => `<button type="button" class="btn ${j ? 'alt' : ''}">${b}</button>`).join('')}</div>` : `<button type="button" class="btn" ${c.o ? 'disabled' : ''}>${c.b[0]}</button>`}</div>`).join('')
-  + `<div class="card end" data-i="3" data-d="${3 - S.card}"><svg viewBox="-80 -80 160 160" aria-hidden="true">${petals()}</svg><h3 tabindex="-1">${L.end}</h3><button type="button" class="btn" data-f>${L.endb}</button></div>`;
-  count();
-}
-function count() { const n = Math.max(0, 3 - S.card); $('#left').textContent = n; $('#leftT').textContent = L.left(n); $$('.card').forEach(c => c.inert = +c.dataset.i !== S.card); }
-$('#deck').onchange = e => { const c = e.target.closest('.card'); c.querySelector('.v').textContent = e.target.value; c.querySelector('.btn').disabled = false; };
-$('#deck').onclick = e => {
-  const b = e.target.closest('.btn'); if (!b) return;
-  if ('f' in b.dataset) return toForm();
-  const c = b.closest('.card'); c.classList.add('out'); S.card++;
-  $$('.card:not(.out)').forEach(x => x.dataset.d = +x.dataset.i - S.card);
-  count(); setTimeout(() => c.remove(), 600);
-  const nx = $(`.card[data-i="${S.card}"]`);
-  if (S.card > 2) { nx.querySelector('svg').classList.add('spin'); guide(); }
-  nx.querySelector('button:not(:disabled),input')?.focus({ preventScroll: true });
+$('#step').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.s) { S.secSet = 1; S.a.sector = +b.dataset.s; S.sec = S.a.sector; S.alt = 0; picks(); $(`#picks [data-s="${S.sec}"]`).focus({ preventScroll: true }); fiche(); if (!S.step) form(); return; }
+  if ('r' in b.dataset) { S.sec = (S.sec + 1) % 4; S.a.sector = undefined; S.k = 0; S.alt = 0; return step(true); }
+  if (b.dataset.a) S.alt = +b.dataset.a;
+  if (S.k === 6) return toForm();
+  if (!S.k && S.a.sector === undefined && S.secSet) S.a.sector = S.sec;
+  S.k++; step(true);
 };
+$('.hcta').onclick = e => { e.preventDefault(); toForm(); };
+$('#home').onclick = e => { e.preventDefault(); travel(0); };
 
 /* ---------- pilot form ---------- */
 const chips = (key, list, type) => `<div class="chips" role="group" aria-labelledby="fq">${list.map((t, i) => `<label><input type="${type}" name="${key}" id="${key}${i}" value="${i}" ${[].concat(S.a[key] ?? []).includes(i) ? 'checked' : ''}>${t}</label>`).join('')}</div>`;
@@ -355,6 +243,7 @@ F.onchange = e => {
   if (t.name === 'chan') { S.a.chan = [...F.querySelectorAll('[name=chan]:checked')].map(x => +x.value); F.querySelector('[data-n]').disabled = !S.a.chan.length; fiche(); }
   else if (t.type === 'radio') {
     S.a[t.name] = +t.value; fiche();
+    if (t.name === 'sector' && +t.value < 4) { S.secSet = 1; trade(+t.value); }
     // tap moves on by itself; with the keyboard, arrows only select
     if (auto) { const s = S.step; setTimeout(() => S.step === s && move(1), 320); }
     else if (!F.querySelector('[data-n]')) t.closest('.chips').insertAdjacentHTML('afterend', `<button type="button" class="btn" data-n>${L.next}</button>`);
@@ -377,17 +266,16 @@ F.onsubmit = e => {
 
 /* ---------- language ---------- */
 function lang() {
-  L = T[S.lang]; rtl = S.lang === 'ar';
+  L = T[S.lang]; w = W[S.lang]; rtl = S.lang === 'ar';
   const h = document.documentElement; h.lang = rtl ? 'ar-TN' : 'fr'; h.dir = rtl ? 'rtl' : 'ltr';
   $$('[data-t]').forEach(e => e.innerHTML = L.t[e.dataset.t]);
-  $('#play').setAttribute('aria-label', L.t.play);
   const b = $('#lang'); b.textContent = rtl ? 'Français' : 'عربي'; b.lang = rtl ? 'fr' : 'ar';
   $('#faqs').innerHTML = L.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-  build(); sound(); hours(); deck(); last = []; fiche(); form(); guide(); dirty = true;
+  wheel(); step(); last = []; fiche(); form();
 }
-$('#lang').onclick = () => { stop(); S.lang = rtl ? 'fr' : 'ar'; lang(); };
-
-addEventListener('scroll', () => { dirty = true; guide(); }, { passive: true });
-addEventListener('resize', () => { size(); guide(); });
-lang(); size(); requestAnimationFrame(loop);
+T.fr.t = { ...T.fr.t, ttc: 'Total TTC', tva: 'dont TVA' }; T.ar.t.tva = 'فيه الأداء';
+$('#lang').onclick = () => { S.lang = rtl ? 'fr' : 'ar'; lang(); };
+lang();
+// the petals light up once, to say what the agent does
+if (!calm.matches) [0, 1, 2, 3, 4, 5].forEach(i => { setTimeout(() => S.k || $$('.pt')[i].classList.add('on'), 500 + i * 230); setTimeout(() => S.k || $$('.pt')[i].classList.remove('on'), 3000 + i * 120); });
 }
