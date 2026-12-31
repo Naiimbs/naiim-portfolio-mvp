@@ -141,3 +141,21 @@ export function normalizeResourceLeadInput(
     },
   };
 }
+
+/** Validate an anonymous download event. Returns null when the slug is missing or a field is malformed. */
+export function normalizeDirectDownload(download: unknown) {
+  if (!isRecord(download)) return null;
+  const resourceSlug = trimmedString(download.resource_slug);
+  if (!resourceSlug || resourceSlug.length > 255) return null;
+  const optional = (value: unknown): string | null | undefined => {
+    if (value === undefined || value === null) return null;
+    const text = trimmedString(value);
+    return text === null || text.length > 255 ? undefined : text || null;
+  };
+  const assetName = optional(download.asset_name);
+  const utmSource = optional(download.utm_source);
+  const utmMedium = optional(download.utm_medium);
+  const utmCampaign = optional(download.utm_campaign);
+  if (assetName === undefined || utmSource === undefined || utmMedium === undefined || utmCampaign === undefined) return null;
+  return { resourceSlug, assetName, utmSource, utmMedium, utmCampaign };
+}

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-const [ingest, modal, cms, clarity, banner, policy, app, layout, marketing] = await Promise.all([
+const [ingest, resourcePage, cms, clarity, banner, policy, app, layout, marketing] = await Promise.all([
   read('../supabase/functions/resource-ingest/index.ts'),
-  read('../src/components/resources/ResourceLeadFormModal.jsx'),
+  read('../src/pages/ResourceDetailPage.jsx'),
   read('../supabase/functions/cms-mcp/index.ts'),
   read('../src/lib/clarity.js'),
   read('../src/components/common/AnalyticsConsentBanner.jsx'),
@@ -20,11 +20,11 @@ assert.ok(ingest.includes('readLimitedBody'), 'Resource ingestion must retain bo
 assert.ok(ingest.includes('checkPublicActionRateLimit(req, action)'), 'CV download must retain IP rate limiting');
 assert.ok(ingest.includes('checkPublicEmailRateLimit(validation.email, "cv_download")'), 'CV download must retain email rate limiting');
 
-assert.equal(modal.includes('getLeadByEmail'), false, 'Download modal must not enumerate existing leads');
-assert.ok(modal.includes('marketingConsent: false'), 'Marketing consent must default to false');
-assert.ok(modal.includes('Company (optional)') && modal.includes('formData.company'), 'Company must be optional and user-provided');
-assert.ok(modal.includes('phoneRequired') && modal.includes('phoneHelp'), 'Phone must be required only on flagged files, with a reason shown');
-assert.ok(ingest.includes('phone_required === true && !phone'), 'The server must enforce the phone rule of flagged files');
+assert.ok(resourcePage.includes('handleDownload') && !/LeadForm|type="(email|tel)"/.test(resourcePage), 'Free files must download directly, without any form');
+assert.equal(ingest.includes('phone_required'), false, 'No free file may require a phone number');
+const directDownload = ingest.slice(ingest.indexOf('if (action === "direct_download")'), ingest.indexOf('if (action !== "lead_and_download")'));
+assert.ok(directDownload.includes('checkPublicActionRateLimit') && directDownload.includes('lead_id: null'), 'Direct downloads must be rate limited and anonymous');
+assert.equal(/ip_hash|user_agent|marketing_leads/.test(directDownload), false, 'Direct downloads must not store who downloaded the file');
 assert.ok(policy.includes('phone number') && policy.includes('numéro de téléphone') && policy.includes('رقم الهاتف'), 'Privacy policy must mention the phone number in EN/FR/AR');
 assert.equal(marketing.includes('getLeadByEmail'), false, 'Obsolete client-side lead lookup helper must remain removed');
 
