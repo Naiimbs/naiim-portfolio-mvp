@@ -11,10 +11,10 @@ const T = {
 fr: {
   dt: 'DT',
   sec: [
-    { chip: 'Alimentation', rows: [['Eau 1,5 L', 'Pack × 6'], ['Gazeuse 1 L', 'Pack × 6'], ['Spaghetti 500 g', 'Carton × 20']],
+    { chip: 'Alimentation et boissons', rows: [['Eau 1,5 L', 'Pack × 6'], ['Gazeuse 1 L', 'Pack × 6'], ['Spaghetti 500 g', 'Carton × 20']],
       said: ['3aslema,', '4 paquets ma', ',', '5 paquets gazouz', ', w zid', '4 cartouns spaghetti'], who: ['Alimentation Ben Salah', 'Épicerie Démo', 'Supérette Yasmine'] },
-    { chip: 'Cosmétique', rows: [['Savon 500 ml', 'Pack × 12'], ['Shampooing', 'Carton × 6'], ['Lessive 3 kg', 'Carton × 4']],
-      said: ['3aslema,', '4 paquets saboun', ',', '5 cartouns shampoing', ', w zid', '4 cartouns lessive'], who: ['Parfumerie Ben Salah', 'Droguerie Démo', 'Beauté Yasmine'] },
+    { chip: 'Santé et beauté', rows: [['Savon 500 ml', 'Pack × 12'], ['Shampooing', 'Carton × 6'], ['Dentifrice 75 ml', 'Carton × 12']],
+      said: ['3aslema,', '4 paquets saboun', ',', '5 cartouns shampoing', ', w zid', '4 cartouns dentifrice'], who: ['Parfumerie Ben Salah', 'Droguerie Démo', 'Beauté Yasmine'] },
     { chip: 'Quincaillerie', rows: [['Peinture 5 L', 'Pot'], ['Vis 4 × 40', 'Boîte × 200'], ['Câble 2,5 mm²', 'Rouleau']],
       said: ['3aslema,', '4 pots dhen abyedh', ',', '5 boites vis 40', ', w zid', '4 rouleaux câble'], who: ['Matériaux Ben Salah', 'Quincaillerie Démo', 'Bricolage Yasmine'] },
     { chip: 'Pièces auto', rows: [['Filtre à huile', 'Carton × 10'], ['Plaquettes', 'Jeu × 4'], ['Huile 5W-40', 'Carton × 4']],
@@ -31,29 +31,30 @@ fr: {
   step: (a, b) => `Question ${a} sur ${b}`, prev: 'Retour', next: 'Continuer',
   q: ['Vous vendez quoi ?', 'Comment arrivent vos commandes ?', 'Combien de commandes par jour ?', 'Où est votre dépôt ?', 'À qui on téléphone ?'],
   hint: 'Plusieurs réponses possibles.',
-  sector: ['Alimentation et boissons', 'Hygiène et cosmétique', 'Quincaillerie et matériaux', 'Pièces auto', 'Autre'],
+  sector: ['Alimentation et boissons', 'Santé et beauté', 'Quincaillerie et matériaux', 'Pièces auto', 'Autre'],
+  secS: ['Épicerie, supérette, café, restaurant, hôtel, autre', 'Pharmacie, parapharmacie, cosmétiques, autre', 'Bientôt. On vous prévient à l’ouverture.', 'Bientôt. On vous prévient à l’ouverture.', ''],
   chan: ['Vocaux WhatsApp', 'Messages WhatsApp', 'Appels', 'Commercial', 'Sur place'],
   city: ['Grand Tunis', 'Sfax', 'Sousse et Monastir', 'Nabeul', 'Autre ville'],
   name: 'Votre nom', co: 'Votre société', tel: 'Téléphone', eN: 'Écrivez votre nom pour qu’on sache qui demander.', eC: 'Écrivez le nom de votre société.', eT: 'Il faut 8 chiffres, par exemple 20 123 456.',
   send: 'Envoyer ma demande', fine: 'Votre numéro sert à vous rappeler pour le pilote, rien d’autre.',
   okT: n => `Merci ${n}, votre fiche est prête.`, okP: 'L’équipe Mouaza vous rappelle pour fixer le démarrage. Gardez sous la main votre liste de prix : une photo suffit.', okM: 'Version de démonstration : rien n’a été envoyé.',
   faq: [
-    ['C’est pour quels domaines ?', 'Tous les grossistes qui vendent à la pièce, au pack ou au carton : alimentation, cosmétique, quincaillerie, pièces auto et les autres. L’agent apprend votre catalogue et les mots de vos clients.'],
+    ['C’est pour quels secteurs ?', 'Pour commencer : alimentation et boissons, santé et beauté. La quincaillerie, les matériaux et les pièces auto viennent ensuite. Amine apprend votre catalogue et les mots de vos clients.'],
     ['Mes clients doivent-ils changer leurs habitudes ?', 'Non. Ils écrivent leur commande avec leurs mots, en derja ou en français. L’agent s’adapte à eux.'],
     ['Et si l’agent comprend mal ?', 'Il pose une question. S’il ne comprend toujours pas, il vous passe la conversation. Et aucune commande ne part sans votre accord.'],
     ['Qui décide des prix ?', 'Vous. Ils viennent de votre catalogue et c’est le code qui calcule, jamais l’IA.'],
-    ['Je n’ai pas de catalogue propre.', 'Envoyez votre liste de prix comme elle est : photo, PDF ou Excel. L’agent prépare le catalogue, vous corrigez.'],
+    ['Je n’ai pas de catalogue propre.', 'Envoyez votre liste de prix comme elle est : photo, PDF ou Excel. Notre équipe prépare le catalogue avec vous, et vous vérifiez.'],
     ['Que deviennent les données de mes clients ?', 'Leurs noms, leurs numéros et vos prix ne sont pas envoyés à l’IA. Aucun autre grossiste ne voit vos données.'],
-    ['Est-ce déjà disponible ?', 'Nous préparons les premiers pilotes. La commande par WhatsApp est en cours de mise en place, et les pilotes l’essaient en premier.'],
-    ['Combien ça coûte ?', 'Le pilote est gratuit. Le prix de l’abonnement sera fixé ensuite avec les premiers grossistes.']]
+    ['Est-ce déjà disponible ?', 'La première version est prête et nous la testons. Les pilotes démarrent en janvier. Vos clients commandent dans l’application Mouaza ; WhatsApp viendra ensuite.'],
+    ['Combien ça coûte ?', 'Le pilote est gratuit pendant 2 mois, pour les 5 premiers grossistes. En échange, vous travaillez avec votre vrai catalogue et vous nous faites un retour chaque semaine. Le prix après le pilote vous est annoncé dès le début.']]
 },
 ar: {
   dt: 'د.ت',
   sec: [
-    { chip: 'مواد غذائية', rows: [['ماء 1,5 ل', 'باكو × 6'], ['قازوز 1 ل', 'باكو × 6'], ['سباغيتي 500 غ', 'كرتونة × 20']],
+    { chip: 'مواد غذائية ومشروبات', rows: [['ماء 1,5 ل', 'باكو × 6'], ['قازوز 1 ل', 'باكو × 6'], ['سباغيتي 500 غ', 'كرتونة × 20']],
       said: ['عسلامة،', '4 باكوات ماء', '،', '5 باكوات قازوز', '، وزيد', '4 كراطن سباغيتي'], who: ['عطرية بن صالح', 'عطرية تجريبية', 'سوبيرات ياسمين'] },
-    { chip: 'تجميل ونظافة', rows: [['صابون 500 مل', 'باكو × 12'], ['شامبو', 'كرتونة × 6'], ['غبرة صابون 3 كغ', 'كرتونة × 4']],
-      said: ['عسلامة،', '4 باكوات صابون', '،', '5 كراطن شامبو', '، وزيد', '4 كراطن غبرة'], who: ['عطور بن صالح', 'دروڨري تجريبي', 'بيوتي ياسمين'] },
+    { chip: 'صحة وتجميل', rows: [['صابون 500 مل', 'باكو × 12'], ['شامبو', 'كرتونة × 6'], ['معجون سنان 75 مل', 'كرتونة × 12']],
+      said: ['عسلامة،', '4 باكوات صابون', '،', '5 كراطن شامبو', '، وزيد', '4 كراطن معجون سنان'], who: ['عطور بن صالح', 'دروڨري تجريبي', 'بيوتي ياسمين'] },
     { chip: 'خردة ومواد بناء', rows: [['دهن 5 ل', 'سطل'], ['براغي 4 × 40', 'حكّة × 200'], ['كابل 2,5 مم', 'لفّة']],
       said: ['عسلامة،', '4 سطولة دهن أبيض', '،', '5 حكك براغي', '، وزيد', '4 لفّات كابل'], who: ['مواد بن صالح', 'خردة تجريبية', 'بريكولاج ياسمين'] },
     { chip: 'قطع غيار', rows: [['فيلتر زيت', 'كرتونة × 10'], ['بلاكات فران', 'طقم × 4'], ['زيت 5W-40', 'كرتونة × 4']],
@@ -70,21 +71,22 @@ ar: {
   step: (a, b) => `سؤال ${a} من ${b}`, prev: 'رجوع', next: 'كمّل',
   q: ['شنوّة تبيع؟', 'كيفاش توصلك الكوموندات؟', 'قدّاش من كوموند في النهار؟', 'وين الديبو متاعك؟', 'شكون نكلّمو؟'],
   hint: 'تنجم تختار أكثر من جواب.',
-  sector: ['مواد غذائية ومشروبات', 'نظافة وتجميل', 'خردة ومواد بناء', 'قطع غيار', 'حاجة أخرى'],
+  sector: ['مواد غذائية ومشروبات', 'صحة وتجميل', 'خردة ومواد بناء', 'قطع غيار', 'حاجة أخرى'],
+  secS: ['عطرية، سوبيرات، قهوة، مطعم، أوتيل، وغيرهم', 'صيدلية، بارافارماسي، تجميل، وغيرهم', 'قريبا. نعلموك وقت اللي يتحلّ.', 'قريبا. نعلموك وقت اللي يتحلّ.', ''],
   chan: ['فوكالات واتساب', 'ميساجات واتساب', 'تليفون', 'كوميرسيال', 'في الديبو'],
   city: ['تونس الكبرى', 'صفاقس', 'سوسة والمنستير', 'نابل', 'بلاصة أخرى'],
   name: 'اسمك', co: 'اسم الشركة', tel: 'نومرو التليفون', eN: 'اكتب اسمك باش نعرفو على شكون نسألو.', eC: 'اكتب اسم الشركة.', eT: 'لازم 8 أرقام، مثلا 20 123 456.',
   send: 'ابعث الطلب', fine: 'النومرو متاعك باش نكلّموك على البيلوت برك، لا أكثر.',
   okT: n => `يعيّشك ${n}، الفيشة متاعك حاضرة.`, okP: 'فريق Mouaza يكلّمك باش تتّفقو على البداية. حضّر ليستة الأسوام متاعك: تصويرة تكفي.', okM: 'نسخة تجريبية: ما تبعث شي.',
   faq: [
-    ['لأنا قطاعات؟', 'لأي ڨروسيست يبيع بالقطعة، بالباكو ولا بالكرتونة: مواد غذائية، تجميل، خردة، قطع غيار وغيرهم. الوكيل يتعلّم الكاتالوڨ متاعك وكلام حرفائك.'],
+    ['لأنا قطاعات؟', 'باش نبداو: مواد غذائية ومشروبات، صحة وتجميل. الخردة ومواد البناء وقطع الغيار يجيو من بعد. أمين يتعلّم الكاتالوڨ متاعك وكلام حرفائك.'],
     ['حرفائي لازمهم يبدّلو عاداتهم؟', 'لا. يكتبو الكوموند بكلامهم، بالدارجة ولا بالفرنسي. الوكيل هو اللي يتأقلم معاهم.'],
     ['وكان الوكيل فهم بالغالط؟', 'يسأل. وكان ما فهمش مرّة أخرى، يعدّيلك المحادثة. وحتى كوموند ما تخرج من غير موافقتك.'],
     ['شكون يحدّد الأسوام؟', 'إنت. الأسوام تجي من الكاتالوڨ متاعك، والكود هو اللي يحسب، موش الذكاء الاصطناعي.'],
-    ['ما عنديش كاتالوڨ منظّم.', 'ابعث ليستة الأسوام كيما هي: تصويرة، PDF ولا Excel. الوكيل يحضّر الكاتالوڨ وإنت تصلّح.'],
+    ['ما عنديش كاتالوڨ منظّم.', 'ابعث ليستة الأسوام كيما هي: تصويرة، PDF ولا Excel. الفريق متاعنا يحضّر معاك الكاتالوڨ، وإنت تثبّت.'],
     ['وين تمشي معطيات حرفائي؟', 'أساميهم، نوامرهم والأسوام متاعك ما يتبعثوش للذكاء الاصطناعي. وحتى ڨروسيست آخر ما يشوف معطياتك.'],
-    ['موجود توّا؟', 'قاعدين نحضّرو في أول البيلوتات. الكوموند بالواتساب مازالت تتركّب، والبيلوتات هوما أول من يجرّبها.'],
-    ['بقدّاش؟', 'البيلوت بلاش. سوم الأبونمون يتحدّد من بعد مع أول الڨروسيستية.']],
+    ['موجود توّا؟', 'أول نسخة حاضرة وقاعدين نجرّبو فيها. البيلوتات يبداو في جانفي. حرفاؤك يطلبو من تطبيقة Mouaza، والواتساب يجي من بعد.'],
+    ['بقدّاش؟', 'البيلوت بلاش لمدة شهرين، لأول 5 ڨروسيستية. في المقابل، تخدم بالكاتالوڨ الحقيقي متاعك وتعطينا رايك كل جمعة. والسوم بعد البيلوت تعرفو من الأول.']],
   t: {
     nav: 'ولّي بيلوت', h1: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', sub: 'لكل الڨروسيستية، في أي قطاع. بأسوامك، بكاتالوڨك، وبموافقتك قبل ما يخرج أي كميون.', pick: 'إنت تبيع:',
     c0: 'حريفك يطلب كيف العادة.', c1: 'الوكيل يفهم.', c1p: 'المنتوج، النوع، والكمية. وكي تبدا كلمة موش واضحة، يسأل وما يخمّنش.',
@@ -95,7 +97,7 @@ ar: {
     order: 'كوموند', ht: 'المجموع دون أداء', tva: 'الأداء', ttc: 'المجموع', ok1: 'الحريف: أكّد', ok2: 'إنت: موافق',
     k1: 'وإنت، قدّاش من ساعة تعاود تكتب؟', kO: 'كوموندات في النهار', kM: 'دقايق باش تقرا، تقيّد وتدخّل كل وحدة', kH: 'ساعة في الشهر', kN: 'كل خط بساعة. الحساب متاعك، على 26 يوم خدمة.',
     m1: 'مع Mouaza، صباحك في ثلاثة كوارط.', m1p: 'الوكيل حضّر كل شي في الليل. بقالك كان اللي إنت وحدك تنجم تقرّر فيه. جرّب.',
-    f1: 'قلنا كيفاش تخدم، وإحنا نكتبو الفيشة.', f1p: 'أول الڨروسيستية البيلوت يبداو في جانفي. والبيلوت بلاش.',
+    f1: 'قلنا كيفاش تخدم، وإحنا نكتبو الفيشة.', f1p: 'البيلوت بلاش لمدة شهرين، لأول 5 ڨروسيستية، في مقابل رايكم من الميدان. نبداو في جانفي.',
     q0: 'شنوّة يسألو الڨروسيستية قبل ما يقولو إيه', ft: 'الوكيل الذكي متاع الڨروسيستية. الأسامي والأسوام والكوموندات في الصفحة هاذي أمثلة.'
   }
 }};
@@ -108,8 +110,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = v => v.toFixed(3).replace('.', ',').replace(/(\d)(\d{3}),/, '$1\u00a0$2,'), money = v => `${num(v)} ${L.dt}`;
 const fill = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
 const QTY = [4, 5, 4];
+// sectors open for the first pilots; the others open later
+const OPEN = 2;
 // per sector: unit prices before tax, tax rates (examples)
-const NUM = [[[3.6, 6.9, 15], [.07, .19, .07]], [[28.8, 33, 46], [.19, .19, .19]], [[38, 9.5, 92], [.19, .19, .19]], [[65, 42, 148], [.19, .19, .19]]];
+const NUM = [[[3.6, 6.9, 15], [.07, .19, .07]], [[28.8, 33, 27], [.19, .19, .19]], [[38, 9.5, 92], [.19, .19, .19]], [[65, 42, 148], [.19, .19, .19]]];
 const sums = () => { const [u, t] = NUM[S.sec], ht = u.reduce((a, x, i) => a + x * QTY[i], 0), tva = u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0); return { u, ht, tva, ttc: ht + tva, sub: Math.round(u[1] * 9.565) / 10, rate: 1 + t[1] }; };
 // the word the agent has to ask about: [name, price] for each answer (examples)
 const ASK = {
@@ -120,24 +124,24 @@ const ASK = {
 };
 const ALT = [8.4, 46, 11.2, 39];
 const W = {
-  fr: { h: 'Votre agent IA prend les commandes et les suit jusqu’à la livraison.', p: 'Pour tous les grossistes, quel que soit votre domaine. Choisissez le vôtre et passez une commande, maintenant.', go: 'Essayer l’agent',
-    tasks: ['Reçoit', 'Comprend', 'Calcule', 'Vérifie', 'Suit', 'Livre'], pick: 'Vous vendez :', you: 'Votre client', ag: 'L’agent',
+  fr: { h: 'Votre agent IA prend les commandes et les suit jusqu’à la livraison.', p: 'Il s’appelle Amine. Choisissez votre secteur et passez-lui une commande, maintenant.', soon: 'Bientôt : quincaillerie et matériaux, pièces auto.', go: 'Essayer l’agent',
+    tasks: ['Reçoit', 'Comprend', 'Calcule', 'Vérifie', 'Suit', 'Livrée'], pick: 'Vous vendez :', you: 'Votre client', ia: 'IA', ag: 'Amine',
     s: [['Votre client commande avec ses mots.', 'Jouez le client : envoyez ce message.', 'Envoyer la commande'],
-      ['L’agent demande, il ne devine pas.', 'Répondez-lui, toujours à la place du client.'],
-      ['Il calcule avec vos prix.', 'Votre catalogue et votre TVA. Aucun chiffre inventé.', 'Confirmer la commande'],
+      ['Amine demande, il ne devine pas.', 'Répondez-lui, toujours à la place du client.'],
+      ['Il calcule avec vos prix.', 'Votre catalogue et votre TVA, aucun chiffre inventé. Le client décide : s’il ne touche pas « Confirmer », il n’y a pas de commande.', 'Confirmer'],
       ['Maintenant, c’est vous qui décidez.', 'Vous êtes le grossiste. L’agent a tout vérifié, il attend votre accord.', 'Valider la commande'],
       ['Il suit la livraison.', 'Vous et votre client voyez où elle en est.', 'Remettre la commande'],
       ['Livrée. Vous n’avez décidé qu’une fois.', 'L’agent a fait le reste, du premier message à la remise.', 'Réserver mon pilote']],
-    ok: ['Les 13 colis sont en stock', 'Le plafond du client est respecté', t => `Total à encaisser : ${t}`], road: ['Validée', 'Préparée', 'En route', 'Arrivée'], wait: 'En route', code: 'Code du client', again: 'Essayer un autre domaine' },
-  ar: { h: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', p: 'لكل الڨروسيستية، في أي قطاع. اختار متاعك وعدّي كوموند توّا.', go: 'جرّب الوكيل',
-    tasks: ['يستقبل', 'يفهم', 'يحسب', 'يثبّت', 'يتبّع', 'يوصّل'], pick: 'إنت تبيع:', you: 'حريفك', ag: 'الوكيل',
+    ok: ['Le client a confirmé', 'Les 13 colis sont en stock', 'Le plafond du client est respecté', t => `Total à encaisser : ${t}`], road: ['Validée', 'Préparée', 'En route', 'Arrivée'], wait: 'En route', code: 'Code du client', again: 'Essayer un autre secteur' },
+  ar: { h: 'وكيلك الذكي ياخو الكوموندات ويتبّعها حتى للتوصيل.', p: 'اسمو أمين. اختار القطاع متاعك وعدّيلو كوموند توّا.', soon: 'قريبا: خردة ومواد بناء، قطع غيار.', go: 'جرّب الوكيل',
+    tasks: ['يستقبل', 'يفهم', 'يحسب', 'يثبّت', 'يتبّع', 'وصلت'], pick: 'إنت تبيع:', you: 'حريفك', ia: 'AI', ag: 'أمين',
     s: [['حريفك يطلب بكلامو.', 'العب دور الحريف: ابعث الميساج هذا.', 'ابعث الكوموند'],
-      ['الوكيل يسأل، ما يخمّنش.', 'جاوبو، مازلت في بلاصة الحريف.'],
-      ['يحسب بأسوامك إنت.', 'الكاتالوڨ والأداء متاعك. حتى رقم موش مخترع.', 'أكّد الكوموند'],
+      ['أمين يسأل، ما يخمّنش.', 'جاوبو، مازلت في بلاصة الحريف.'],
+      ['يحسب بأسوامك إنت.', 'الكاتالوڨ والأداء متاعك، حتى رقم موش مخترع. والحريف هو اللي يقرّر: كان ما نزلش على «أكّد»، ما فمّاش كوموند.', 'أكّد'],
       ['توّا القرار عندك إنت.', 'إنت الڨروسيست. الوكيل ثبّت كل شي ويستنّى في موافقتك.', 'وافق على الكوموند'],
       ['يتبّع التوصيل.', 'إنت وحريفك تشوفو وين وصلت.', 'سلّم الكوموند'],
       ['وصلت. وإنت قرّرت مرّة برك.', 'الوكيل عمل الباقي، من أول ميساج حتى للتسليم.', 'احجز البيلوت متاعي']],
-    ok: ['الـ13 كرذونة موجودين في الستوك', 'الحريف ما فاتش السقف متاعو', t => `المجموع: ${t}`], road: ['موافق عليها', 'محضّرة', 'في الثنية', 'وصلت'], wait: 'في الثنية', code: 'كود الحريف', again: 'جرّب قطاع آخر' }
+    ok: ['الحريف أكّد', 'الـ13 كرذونة موجودين في الستوك', 'الحريف ما فاتش السقف متاعو', t => `المجموع: ${t}`], road: ['موافق عليها', 'محضّرة', 'في الثنية', 'وصلت'], wait: 'في الثنية', code: 'كود الحريف', again: 'جرّب قطاع آخر' }
 };
 let w = W.fr, timers = [];
 const later = (f, ms) => timers.push(setTimeout(f, calm.matches ? 0 : ms));
@@ -150,9 +154,10 @@ function toForm() { if (S.step === 0 && S.a.sector !== undefined) { S.step = 1; 
 /* ---------- the symbol: one petal for each thing the agent does ---------- */
 function wheel() {
   $('#mk').innerHTML = petals();
-  $('#wheelA').innerHTML = HEX.map((c, i) => {
-    const a = (-112 + i * 60) * Math.PI / 180, x = Math.cos(a) * 93, y = Math.sin(a) * 93;
-    return `<g class="pt" data-i="${i}" style="--c:${c}"><use href="#petal" transform="rotate(${i * 60})"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${Math.abs(x) < 20 ? 'middle' : (x > 0) !== rtl ? 'start' : 'end'}">${w.tasks[i]}</text></g>`;
+  $('#wheelA').innerHTML = HEX.map((_, n) => {
+    // the logo has two neighbouring petals per colour: start on the first turquoise one, so each colour is one moment
+    const i = (n + 5) % 6, c = HEX[i], a = (-112 + i * 60) * Math.PI / 180, x = Math.cos(a) * 93, y = Math.sin(a) * 93;
+    return `<g class="pt" data-i="${n}" style="--c:${c}"><use href="#petal" transform="rotate(${i * 60})"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${Math.abs(x) < 20 ? 'middle' : (x > 0) !== rtl ? 'start' : 'end'}">${w.tasks[n]}</text></g>`;
   }).join('');
   lit();
 }
@@ -164,17 +169,17 @@ const order = () => {
   const [u0, t] = NUM[S.sec], u = [u0[0], S.alt ? ALT[S.sec] : u0[1], u0[2]];
   return { u, ht: u.reduce((a, x, i) => a + x * QTY[i], 0), tva: u.reduce((a, x, i) => a + x * QTY[i] * t[i], 0) };
 };
-const picksH = () => L.sec.map((x, i) => `<button type="button" aria-pressed="${i === S.sec}" data-s="${i}">${x.chip}</button>`).join('');
+const picksH = () => L.sec.slice(0, OPEN).map((x, i) => `<button type="button" aria-pressed="${i === S.sec}" data-s="${i}">${x.chip}</button>`).join('');
 const picks = () => { $('#picks').innerHTML = picksH(); };
 const COL = ['#5FD9C4', '#7ADB97', '#B5EA7A'];
 const said = () => X().said.map((t, i) => i % 2 ? `<b style="--g:${COL[(i - 1) / 2]}">${t}</b>` : t).join(' ').replace(/ ([,،])/g, '$1');
 const body = [
-  () => `<div class="pick"><span id="pickL">${w.pick}</span><div id="picks" role="group" aria-labelledby="pickL">${picksH()}</div></div>`,
+  () => `<div class="pick"><span id="pickL">${w.pick}</span><div id="picks" role="group" aria-labelledby="pickL">${picksH()}</div><p class="soon">${w.soon}</p></div>`,
   () => `<p class="bub me">${said()}</p>`,
-  () => `<p class="bub me mini">${said()}</p><p class="bub ag">${ask()[0]}</p>`,
+  () => `<p class="bub me mini">${said()}</p><p class="bub ag"><span class="who">${w.ag} <i>${w.ia}</i></span>${ask()[0]}</p>`,
   () => { const o = order(), n = X().rows.map(r => r[0]); n[1] = ask()[2][S.alt];
     return `<div class="sheet">${n.map((t, i) => `<div class="ln" style="--d:${i}"><i style="background:${['#0FB89B', '#1FB04C', '#7CCF2A'][i]}"></i><b>${t}</b><span dir="ltr">${QTY[i]} × ${num(o.u[i])}</span><em>${money(o.u[i] * QTY[i])}</em></div>`).join('')}<div class="ln sum" style="--d:3"><b>${L.t.ttc}</b><span>${L.t.tva} ${num(o.tva)}</span><strong>${money(o.ht + o.tva)}</strong></div></div>`; },
-  () => { const o = order(); return `<ul class="chk">${w.ok.map((t, i) => `<li style="--d:${i}">${i < 2 ? t : t(money(o.ht + o.tva))}</li>`).join('')}</ul>`; },
+  () => { const o = order(); return `<ul class="chk">${w.ok.map((t, i) => `<li style="--d:${i}">${i < 3 ? t : t(money(o.ht + o.tva))}</li>`).join('')}</ul>`; },
   () => `<div class="way"><svg class="lorry" viewBox="0 0 206 80" aria-hidden="true"><use href="#lorry"/></svg><ol>${w.road.map((t, i) => `<li class="${i ? '' : 'on'}">${t}</li>`).join('')}</ol></div>`,
   () => ''
 ];
@@ -215,7 +220,7 @@ function form(focus) {
   }
   const total = skip() ? 4 : 5, num = skip() && S.step > 2 ? S.step : S.step + 1, v = k => esc(S.a[k] ?? '');
   const body = [
-    () => chips('sector', L.sector, 'radio'),
+    () => chips('sector', L.sector.map((t, i) => L.secS[i] ? `<span>${t}<small>${L.secS[i]}</small></span>` : t), 'radio'),
     () => `<p class="fine" style="margin:-12px 0 16px">${L.hint}</p>` + chips('chan', L.chan, 'checkbox') + `<button type="button" class="btn" data-n ${S.a.chan?.length ? '' : 'disabled'}>${L.next}</button>`,
     () => `<output class="rng" id="oV">${S.o}</output><input type="range" id="rV" min="5" max="100" step="5" value="${S.o}" aria-labelledby="fq"><button type="button" class="btn" data-n>${L.next}</button>`,
     () => chips('city', L.city, 'radio'),
@@ -243,7 +248,7 @@ F.onchange = e => {
   if (t.name === 'chan') { S.a.chan = [...F.querySelectorAll('[name=chan]:checked')].map(x => +x.value); F.querySelector('[data-n]').disabled = !S.a.chan.length; fiche(); }
   else if (t.type === 'radio') {
     S.a[t.name] = +t.value; fiche();
-    if (t.name === 'sector' && +t.value < 4) { S.secSet = 1; trade(+t.value); }
+    if (t.name === 'sector' && +t.value < OPEN) { S.secSet = 1; trade(+t.value); }
     // tap moves on by itself; with the keyboard, arrows only select
     if (auto) { const s = S.step; setTimeout(() => S.step === s && move(1), 320); }
     else if (!F.querySelector('[data-n]')) t.closest('.chips').insertAdjacentHTML('afterend', `<button type="button" class="btn" data-n>${L.next}</button>`);

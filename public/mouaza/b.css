@@ -69,3 +69,7 @@ header{background:var(--ink);color:#fff}
 .bub{margin-top:16px}.chk{font-size:17px}.way{margin-top:18px}.way ol{font-size:13px}
 }
 @media(max-width:860px) and (max-height:700px){#step h1{font-size:27px}#wheelA{height:96px}.bub.mini{display:none}}
+.soon{margin-top:12px;font-size:15px;color:#B9CBD0}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:#D3DFE2}.who i{font-style:normal;font-size:12px;background:var(--li);color:var(--mid);border-radius:10px;padding:0 8px}
+.chips label small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--soft)}
+#pilote .chips label:has(:checked) small{color:var(--mid)}
