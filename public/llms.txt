@@ -14,6 +14,7 @@ Background: about 10 years across graphic, web, UX/UI and front-end work; four y
 Details: https://naiimbsili.com/p/services
 
 ## Case studies
+- My Team HQ (/work/my-team-hq): eight AI agents that prepare the daily work, and the app where one person approves everything before it goes out. Built with Claude, Supabase and Telegram.
 - Saudi Banking (/work/saudi-banking): UX/UI and Mendix interface work in a regulated financial-services environment.
 - Saudi Government (/work/saudi-government), Regulatory / Healthcare (/work/saudi-regulatory), DGA (/work/dga): UX/UI, design systems and OutSystems interfaces for digital government services.
 - MHAF Accessibility (/work/mhaf-accessibility): independent accessibility-support widget product (in development; does not by itself make a site compliant).
@@ -21,6 +22,22 @@ Details: https://naiimbsili.com/p/services
 - Assestini (/work/assestini): operational intelligence concept connecting estimation, delivery, margins and AI-assisted decisions.
 - Cha9a9a (/work/cha9a9a): Figma-to-code responsive front-end for a community platform.
 Client names are intentionally omitted for confidentiality.
+
+## Recent articles (English, French /fr, Arabic /ar)
+- Eight AI agents, one person who decides: https://naiimbsili.com/blog/eight-ai-agents-one-person-decides
+- The robot on trial: was it really AI?: https://naiimbsili.com/blog/the-robot-on-trial-was-it-really-ai
+- The bill he forgot: what AI really costs: https://naiimbsili.com/blog/the-bill-he-forgot-real-cost-of-ai
+- Mourad and Sami: what to give AI, and what to keep with people: https://naiimbsili.com/blog/mourad-sami-what-to-give-ai-what-to-keep-human
+
+## Free files (direct download, no form)
+- Weekly household budget with AI: https://naiimbsili.com/resources/weekly-household-budget-with-ai
+- Task list, AI agent or person?: https://naiimbsili.com/resources/ai-agent-task-list
+- AI audit sheet, the real cost and 10 questions: https://naiimbsili.com/resources/ai-audit-sheet
+- Skills map, ask before you sign: https://naiimbsili.com/resources/skills-map
+
+## Related sites
+- i-vioo (https://ivioo.naiimbsili.com): Naïm's project and services for AI agents and digital work, in French, Arabic and English.
+- MHAF Accessibility (https://mhaf.naiimbsili.com): the accessibility product.
 
 ## Core links
 - Home: https://naiimbsili.com/
