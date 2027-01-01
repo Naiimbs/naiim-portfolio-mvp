@@ -23,7 +23,8 @@ const STATIC_ROUTES = [
   { route: '/work/saudi-government', title: 'Saudi Government Services — Case Study', description: 'A digital government services case study focused on clearer journeys and usable service interfaces.' },
   { route: '/work/saudi-banking', title: 'Saudi Banking — Product Case Study', description: 'A Saudi banking case study exploring trust, clarity, and usable digital service experiences.' },
   { route: '/work/saudi-regulatory', title: 'Saudi Regulatory Healthcare — Case Study', description: 'A regulatory healthcare case study focused on evidence, workflows, and decision support.' },
-  { route: '/work/dga', title: 'Digital Government Authority — Case Study', description: 'A digital government case study about designing clearer, more reliable public-service experiences.' },
+  { route: '/work/my-team-hq', title: 'My Team HQ: running 8 AI agents from a phone — Case Study', description: 'The mobile web app I designed and built to run my team of 8 AI agents from my phone, with one rule: nothing leaves without my approval.' },
+  { route: '/work/dga', title: 'DGA UI: a Saudi government design system — Case Study', description: 'Saudi government teams had a design system in Figma. While working with ENVNT, I contributed to turning it into OutSystems and Angular components.' },
   { route: '/work/mhaf-accessibility/', title: 'MHAF Accessibility — Case Study — Naïm Bsili', description: 'A case study about MHAF Accessibility, an independent product connecting proprietary configuration with a visitor tool.' },
 ];
 
@@ -56,6 +57,38 @@ const STATIC_I18N = {
   '/blog': {
     fr: { title: 'Blog — Design, IA et produit — Naïm Bsili', description: 'Articles sur le design produit, l’IA, les workflows et la fabrication numérique.' },
     ar: { title: 'المدونة — التصميم والذكاء الاصطناعي والمنتجات — Naïm Bsili', description: 'مقالات حول تصميم المنتجات والذكاء الاصطناعي ومسارات العمل والصناعة الرقمية.' },
+  },
+  '/work/my-team-hq': {
+    fr: { title: 'My Team HQ : piloter 8 agents IA depuis son téléphone — Étude de cas', description: 'L’application web mobile que j’ai conçue et développée pour piloter mes 8 agents IA depuis mon téléphone, avec une règle : rien ne part sans ma validation.' },
+    ar: { title: 'My Team HQ: إدارة 8 وكلاء ذكاء اصطناعي من الهاتف — دراسة حالة', description: 'تطبيق ويب للهاتف صمّمته وطوّرته لأدير فريقي من 8 وكلاء ذكاء اصطناعي، بقاعدة واحدة: لا يخرج شيء دون موافقتي.' },
+  },
+  '/work/dga': {
+    fr: { title: 'DGA UI : un design system gouvernemental saoudien — Étude de cas', description: 'Les équipes publiques saoudiennes avaient un design system dans Figma. Avec ENVNT, j’ai contribué à le transformer en composants OutSystems et Angular.' },
+    ar: { title: 'DGA UI: نظام تصميم حكومي سعودي — دراسة حالة', description: 'كان لدى الفرق الحكومية السعودية نظام تصميم في Figma. خلال عملي مع ENVNT، ساهمت في تحويله إلى مكوّنات OutSystems ثم Angular.' },
+  },
+  '/work/saudi-government': {
+    fr: { title: 'Services numériques publics en Arabie saoudite — Étude de cas', description: 'Conception UX/UI et écrans OutSystems pour des services numériques publics saoudiens, avec ENVNT / Wevioo. Les noms des clients restent confidentiels.' },
+    ar: { title: 'خدمات رقمية حكومية في السعودية — دراسة حالة', description: 'تصميم UX/UI وشاشات OutSystems لخدمات رقمية حكومية في السعودية، مع ENVNT / Wevioo. أسماء العملاء تبقى سرّية.' },
+  },
+  '/work/saudi-regulatory': {
+    fr: { title: 'Services numériques réglementés, santé, Arabie saoudite — Étude de cas', description: 'Conception UX/UI et interfaces OutSystems pour des services numériques réglementés en Arabie saoudite, avec ENVNT / Wevioo. Client non nommé.' },
+    ar: { title: 'خدمات رقمية خاضعة للتنظيم في قطاع الصحة بالسعودية — دراسة حالة', description: 'تصميم UX/UI وواجهات OutSystems لخدمات رقمية خاضعة للتنظيم في السعودية، مع ENVNT / Wevioo، دون ذكر اسم العميل.' },
+  },
+  '/work/saudi-banking': {
+    fr: { title: 'Banque en Arabie saoudite : UX/UI et Mendix — Étude de cas', description: 'Des exigences et cas d’usage aux parcours et designs Figma, puis aux écrans Mendix, au sein de l’équipe WEVIOO / ENVNT.' },
+    ar: { title: 'القطاع البنكي في السعودية: UX/UI وMendix — دراسة حالة', description: 'من المتطلبات وحالات الاستخدام إلى المسارات وتصاميم Figma، ثم شاشات Mendix، ضمن فريق WEVIOO / ENVNT.' },
+  },
+  '/work/winni': {
+    fr: { title: 'WINNI : retrouver un objet perdu avec un QR — Étude de cas' },
+    ar: { title: 'WINNI: استرجاع الأغراض الضائعة عبر QR — دراسة حالة' },
+  },
+  '/work/assestini': {
+    fr: { title: 'Assestini : estimer, planifier et suivre les marges — Étude de cas' },
+    ar: { title: 'Assestini: التقدير والتخطيط ومتابعة الهوامش — دراسة حالة' },
+  },
+  '/work/mhaf-accessibility/': {
+    fr: { title: 'MHAF Accessibility : widget, scanner et connecteur — Étude de cas', description: 'Un widget d’accessibilité pour les visiteurs, un scanner qui explique comment corriger ce qu’il trouve, et un connecteur pour interroger Claude sur ses sites.' },
+    ar: { title: 'MHAF Accessibility: أداة وفاحص وموصّل — دراسة حالة', description: 'أداة إتاحة يتحكّم فيها الزائر، وفاحص آلي يشرح كيف تُصلح ما يجده، وموصّل لسؤال Claude عن مواقعك.' },
   },
 };
 
@@ -307,7 +340,7 @@ try {
     const registryI18n = registryEntry?.metadata?.i18n && typeof registryEntry.metadata.i18n === 'object' ? registryEntry.metadata.i18n : {};
     // A route gets /fr and /ar copies when it is localizable and has translated copy or content.
     const locales = ['en', ...['fr', 'ar'].filter((locale) => LOCALIZABLE_ROUTE.test(baseEntry.route)
-      && (STATIC_I18N[baseEntry.route]?.[locale] || registryI18n[locale]))];
+      && (registryI18n[locale] || (STATIC_I18N[baseEntry.route]?.[locale] && !baseEntry.route.startsWith('/work/'))))];
     const routeEntry = { ...baseEntry, locales };
     for (const locale of locales) {
       const localizedRoute = localizeRoute(routeEntry.route, locale);
@@ -321,7 +354,7 @@ try {
       const registryCopy = registryI18n[locale] || {};
       const copy = locale === 'en' ? routeEntry : {
         title: translated?.title || registryCopy.title || routeEntry.title,
-        description: translated?.description || registryCopy.description || routeEntry.description,
+        description: translated?.description || trimDescription(registryCopy.description, routeEntry.description),
       };
       await writeFile(outputPath, buildStaticRouteHtml(template, routeEntry, [contentHtml, listHtml].filter(Boolean).join('\n'), locale, copy));
       sitemapUrls.push({

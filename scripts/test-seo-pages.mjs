@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,6 +12,7 @@ writeFileSync(join(dir, 'cms.json'), JSON.stringify({
   registry: [
     { slug: 'old', content_type: 'blog', title: 'Old post', updated_at: '2026-01-02', metadata: { publishedAt: '2026-01-01', excerpt: 'English only' } },
     { slug: 'new', content_type: 'blog', title: 'New </script> post', updated_at: '2026-03-02', metadata: { publishedAt: '2026-03-01', i18n: { fr: { title: 'Nouvel article' } } } },
+    { slug: 'dga', content_type: 'case-study', title: 'DGA Experience', public_route: '/work/dga', metadata: { i18n: { fr: { caseStudy: {} }, ar: { caseStudy: {} } } } },
     { slug: 'kit', content_type: 'resource', title: 'Kit', metadata: {} },
   ],
 }));
@@ -37,10 +38,18 @@ assert.equal(post.headline, 'New </script> post');
 assert.equal(post.datePublished, '2026-03-01T00:00:00.000Z');
 assert.ok(!page('resources/kit').includes('BlogPosting'));
 
+// Case studies: own page for each, translated head copy, and only where the CMS has the translation.
+assert.match(page('work/my-team-hq'), /<title>My Team HQ/);
+assert.match(page('work'), /href="\/work\/my-team-hq"/);
+assert.match(page('fr/work/dga'), /<title>DGA UI : un design system gouvernemental/);
+assert.match(page('ar/work/dga'), /<title>DGA UI: نظام تصميم/);
+assert.ok(!existsSync(join(dir, 'dist/fr/work/saudi-banking')), 'no French page without a CMS translation');
+
 const nginx = readFileSync('nginx.conf', 'utf8');
 for (const name of ['blog', 'resources']) {
   for (const path of [`/${name}`, `/${name}/`]) {
     assert.ok(new RegExp(`location = ${path} \\{[^}]*try_files /${name}/index\\.html /index\\.html`).test(nginx), `${path} serves its own page`);
   }
 }
+assert.match(nginx, /\(\?:work\|blog\|about\|contact\|p\)[^}]*try_files \$uri \$uri\/index\.html \/index\.html;/, 'prerendered pages answer without a redirect');
 console.log('SEO pages: OK');
